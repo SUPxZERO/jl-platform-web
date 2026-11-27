@@ -17,6 +17,7 @@ import {
   FolderKanban,
   Languages,
   LayoutDashboard,
+  MonitorCog,
   Moon,
   PieChart,
   Plus,
@@ -106,6 +107,14 @@ const allItems = computed<CommandItem[]>(() => {
       hint: '/hr',
       icon: Users,
       run: () => router.push('/hr'),
+    },
+    {
+      id: 'nav-it',
+      group: 'navigation',
+      label: t('nav.it'),
+      hint: '/it',
+      icon: MonitorCog,
+      run: () => router.push('/it'),
     },
     {
       id: 'nav-plan',

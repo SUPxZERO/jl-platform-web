@@ -358,6 +358,12 @@ onBeforeUnmount(() => {
           </div>
         </dl>
 
+        <DynamicCustomFields
+          :model-value="(detail.custom_fields as Record<string, unknown>) ?? {}"
+          entity-type="PAYMENT_REQUEST"
+          :readonly="true"
+        />
+
         <!-- Over-Budget / Emergency Override Notice -->
         <div
           v-if="detail.over_budget_justification"

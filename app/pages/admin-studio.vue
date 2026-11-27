@@ -7,19 +7,24 @@ import {
   Building2,
   CheckCircle2,
   Coins,
+  Hash,
+  ListChecks,
   Plus,
   RefreshCw,
   Save,
+  ShieldCheck,
+  UploadCloud,
   X,
 } from 'lucide-vue-next'
 import type { components } from '~/api/schema'
 import { useAppStore } from '~/stores/app'
-import { useApiClient } from '~/composables/useApiClient'
+import { extractApiError, useApiClient } from '~/composables/useApiClient'
 import { useServerTableQuery } from '~/composables/useServerTableQuery'
 import UiBadge from '~/components/ui/Badge.vue'
 
+type StudioTab = 'brandingCurrency' | 'customFields' | 'approvalRules' | 'numberingRoles'
 type Company = components['schemas']['Company']
-type UpdateCompanyRequest = components['schemas']['UpdateCompanyRequest']
+type UpdateBrandingRequest = components['schemas']['UpdateBrandingRequest']
 type Currency = components['schemas']['Currency']
 type CreateCurrencyRequest = components['schemas']['CreateCurrencyRequest']
 type PaginatedCurrencies = components['schemas']['PaginatedCurrencies']
@@ -37,8 +42,13 @@ const { t } = useI18n()
 const appStore = useAppStore()
 const api = useApiClient()
 
+const activeStudioTab = ref<StudioTab>('brandingCurrency')
+const provisionWizardOpen = ref(false)
+const logoUploading = ref(false)
+const logoInputRef = ref<HTMLInputElement | null>(null)
+
 // ---------------------------------------------------------------------------
-// Section 1: Company Profile & Branding (GET & PATCH /api/v1/companies/current)
+// Section 1: Company Profile & Branding (GET & PATCH /api/v1/admin/branding)
 // ---------------------------------------------------------------------------
 
 const companyForm = ref({
@@ -46,7 +56,7 @@ const companyForm = ref({
   legal_name: appStore.activeCompany.legalName,
   accent_color: appStore.activeCompany.accentColor || '#B3202F',
   fiscal_year_start_month: '1',
-  logo_url: '',
+  logo_url: appStore.activeCompany.logoUrl ?? '',
 })
 const companyFormDirty = ref(false)
 const companySaving = ref(false)
@@ -54,11 +64,11 @@ const companySaveError = ref<string | null>(null)
 const companySaved = ref(false)
 
 const companyQuery = useQuery<Company>({
-  queryKey: ['company-current', () => appStore.activeCompanyId],
+  queryKey: ['company-branding', () => appStore.activeCompanyId],
   queryFn: async () => {
-    const { data: payload, error } = await api.GET('/api/v1/companies/current')
+    const { data: payload, error } = await api.GET('/api/v1/admin/branding')
     if (error || !payload) {
-      throw new Error(error?.error.message ?? t('workspaces.adminStudio.companyLoadError'))
+      throw new Error(extractApiError(error, t('workspaces.adminStudio.companyLoadError')).message)
     }
     return payload.data
   },
@@ -88,10 +98,56 @@ watch(
       legalName: company.legal_name,
       accentColor: company.accent_color,
       baseCurrency: appStore.activeCompany.baseCurrency,
+      logoUrl: company.logo_url,
     })
   },
   { immediate: true },
 )
+
+async function handleLogoFileChange(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+
+  logoUploading.value = true
+  companySaveError.value = null
+  try {
+    const mimeType = file.type || 'image/png'
+    const { data, error } = await api.POST('/api/v1/admin/branding/logo-presign', {
+      body: {
+        file_name: file.name,
+        mime_type: mimeType,
+        size_bytes: file.size,
+      },
+    })
+    if (error || !data) {
+      companySaveError.value = extractApiError(error, t('receipts.uploadFailed')).message
+      return
+    }
+    if (data.data.storageProvider === 'R2') {
+      const putRes = await fetch(data.data.uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': mimeType },
+        body: file,
+      })
+      if (!putRes.ok) {
+        companySaveError.value = t('receipts.uploadFailed')
+        return
+      }
+    }
+    const att = data.data.attachment as { id?: string; object_key?: string }
+    const { data: dl } = att.id
+      ? await api.GET('/api/v1/documents/{id}/download', {
+          params: { path: { id: att.id } },
+        })
+      : { data: null }
+    companyForm.value.logo_url = dl?.data.downloadUrl ?? data.data.uploadUrl
+    markCompanyDirty()
+  } finally {
+    logoUploading.value = false
+  }
+}
 
 const isAccentValid = computed(() =>
   HEX_COLOR_PATTERN.test(companyForm.value.accent_color.trim()),
@@ -139,7 +195,7 @@ async function handleSaveCompany(): Promise<void> {
     return
   }
 
-  const body: UpdateCompanyRequest = {
+  const body: UpdateBrandingRequest = {
     name,
     legal_name: legalName,
     accent_color: accentColor,
@@ -149,12 +205,12 @@ async function handleSaveCompany(): Promise<void> {
 
   companySaving.value = true
   try {
-    const { data: payload, error } = await api.PATCH('/api/v1/companies/current', {
+    const { data: payload, error } = await api.PATCH('/api/v1/admin/branding', {
       body,
     })
     if (error || !payload) {
       companySaveError.value =
-        error?.error.message ?? t('workspaces.adminStudio.companyLoadError')
+        extractApiError(error, t('workspaces.adminStudio.companyLoadError')).message
       return
     }
 
@@ -167,6 +223,7 @@ async function handleSaveCompany(): Promise<void> {
       legalName: updated.legal_name,
       accentColor: updated.accent_color,
       baseCurrency: appStore.activeCompany.baseCurrency,
+      logoUrl: updated.logo_url,
     })
     void companyQuery.refetch()
   } catch (err) {
@@ -401,13 +458,70 @@ async function handleCreateCurrency(): Promise<void> {
   }
 }
 
-// Currency inspection drawer
+// Currency inspection & update drawer + FX sync
 const drawerOpen = ref(false)
 const selectedCurrency = ref<Currency | null>(null)
+const currencyEditRate = ref('')
+const currencyEditActive = ref(true)
+const currencyBusy = ref(false)
+const syncFxBusy = ref(false)
 
 function handleCurrencyRowClick(row: Currency): void {
   selectedCurrency.value = row
+  currencyEditRate.value = row.rate_to_base
+  currencyEditActive.value = row.is_active
   drawerOpen.value = true
+}
+
+async function handleSyncFx(): Promise<void> {
+  syncFxBusy.value = true
+  currencyCreateError.value = null
+  try {
+    const { data, error } = await api.POST('/api/v1/currencies/sync-fx', { body: {} })
+    if (error || !data) {
+      currencyCreateError.value = extractApiError(error, t('table.error')).message
+      return
+    }
+    currencyCreatedMessage.value = `${t('adminStudio.currency.fxSynced')} (${data.data.source})`
+    await currenciesQuery.refetch()
+  } finally {
+    syncFxBusy.value = false
+  }
+}
+
+async function handleSaveCurrencyDrawer(): Promise<void> {
+  if (!selectedCurrency.value) return
+  currencyBusy.value = true
+  try {
+    const { data, error } = await api.PATCH('/api/v1/currencies/{id}', {
+      params: { path: { id: selectedCurrency.value.id } },
+      body: {
+        rate_to_base: currencyEditRate.value.trim(),
+        is_active: currencyEditActive.value,
+      },
+    })
+    if (!error && data) {
+      selectedCurrency.value = data.data
+      await currenciesQuery.refetch()
+    }
+  } finally {
+    currencyBusy.value = false
+  }
+}
+
+async function handleSetBaseCurrency(currencyId: string): Promise<void> {
+  currencyBusy.value = true
+  try {
+    const { data, error } = await api.POST('/api/v1/currencies/{id}/set-base', {
+      params: { path: { id: currencyId } },
+    })
+    if (!error && data) {
+      selectedCurrency.value = data.data
+      await currenciesQuery.refetch()
+    }
+  } finally {
+    currencyBusy.value = false
+  }
 }
 </script>
 
@@ -427,8 +541,70 @@ function handleCurrencyRowClick(row: Currency): void {
           {{ t('workspaces.adminStudio.subtitle') }}
         </p>
       </div>
+
+      <UiButton variant="default" size="sm" @click="provisionWizardOpen = true">
+        <Building2 class="h-3.5 w-3.5" />
+        {{ t('adminStudio.companyWizard.openButton') }}
+      </UiButton>
     </div>
 
+    <!-- Studio Navigation Tabs -->
+    <div class="flex flex-wrap items-center gap-1.5 border-b border-[var(--jl-border)] pb-3">
+      <button
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium cursor-pointer"
+        :class="
+          activeStudioTab === 'brandingCurrency'
+            ? 'border-[var(--jl-accent)] bg-[#B3202F]/10 text-[var(--jl-accent)]'
+            : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)]'
+        "
+        @click="activeStudioTab = 'brandingCurrency'"
+      >
+        <Coins class="h-3.5 w-3.5" />
+        {{ t('adminStudio.tabs.brandingCurrency') }}
+      </button>
+      <button
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium cursor-pointer"
+        :class="
+          activeStudioTab === 'customFields'
+            ? 'border-[var(--jl-accent)] bg-[#B3202F]/10 text-[var(--jl-accent)]'
+            : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)]'
+        "
+        @click="activeStudioTab = 'customFields'"
+      >
+        <ListChecks class="h-3.5 w-3.5" />
+        {{ t('adminStudio.tabs.customFields') }}
+      </button>
+      <button
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium cursor-pointer"
+        :class="
+          activeStudioTab === 'approvalRules'
+            ? 'border-[var(--jl-accent)] bg-[#B3202F]/10 text-[var(--jl-accent)]'
+            : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)]'
+        "
+        @click="activeStudioTab = 'approvalRules'"
+      >
+        <ShieldCheck class="h-3.5 w-3.5" />
+        {{ t('adminStudio.tabs.approvalRules') }}
+      </button>
+      <button
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium cursor-pointer"
+        :class="
+          activeStudioTab === 'numberingRoles'
+            ? 'border-[var(--jl-accent)] bg-[#B3202F]/10 text-[var(--jl-accent)]'
+            : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)]'
+        "
+        @click="activeStudioTab = 'numberingRoles'"
+      >
+        <Hash class="h-3.5 w-3.5" />
+        {{ t('adminStudio.tabs.numberingRoles') }}
+      </button>
+    </div>
+
+    <template v-if="activeStudioTab === 'brandingCurrency'">
     <!-- Section 1: Company Profile & Branding -->
     <section class="jl-card rounded-lg">
       <div
@@ -601,18 +777,37 @@ function handleCurrencyRowClick(row: Currency): void {
               >
                 {{ t('workspaces.adminStudio.logoUrlLabel') }}
               </label>
-              <UiInput
-                id="company-logo-url"
-                type="url"
-                :model-value="companyForm.logo_url"
-                placeholder="https://example.com/logo.png"
-                @update:model-value="
-                  (val) => {
-                    companyForm.logo_url = val
-                    markCompanyDirty()
-                  }
-                "
-              />
+              <div class="flex items-center gap-2">
+                <UiInput
+                  id="company-logo-url"
+                  type="url"
+                  :model-value="companyForm.logo_url"
+                  placeholder="https://example.com/logo.png"
+                  @update:model-value="
+                    (val) => {
+                      companyForm.logo_url = val
+                      markCompanyDirty()
+                    }
+                  "
+                />
+                <input
+                  ref="logoInputRef"
+                  type="file"
+                  accept="image/*"
+                  class="hidden"
+                  @change="handleLogoFileChange"
+                />
+                <UiButton
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  :disabled="logoUploading"
+                  @click="logoInputRef?.click()"
+                >
+                  <UploadCloud class="h-3.5 w-3.5" />
+                  {{ logoUploading ? t('receipts.uploading') : t('adminStudio.branding.uploadLogo') }}
+                </UiButton>
+              </div>
             </div>
           </div>
         </div>
@@ -645,14 +840,25 @@ function handleCurrencyRowClick(row: Currency): void {
           </div>
         </div>
 
-        <UiButton
-          variant="default"
-          size="sm"
-          @click="toggleAddCurrencyForm"
-        >
-          <Plus class="h-3.5 w-3.5" />
-          {{ t('workspaces.adminStudio.addCurrencyButton') }}
-        </UiButton>
+        <div class="flex items-center gap-2">
+          <UiButton
+            variant="outline"
+            size="sm"
+            :disabled="syncFxBusy"
+            @click="handleSyncFx"
+          >
+            <RefreshCw class="h-3.5 w-3.5" :class="syncFxBusy ? 'animate-spin' : ''" />
+            {{ t('adminStudio.currency.syncFx') }}
+          </UiButton>
+          <UiButton
+            variant="default"
+            size="sm"
+            @click="toggleAddCurrencyForm"
+          >
+            <Plus class="h-3.5 w-3.5" />
+            {{ t('workspaces.adminStudio.addCurrencyButton') }}
+          </UiButton>
+        </div>
       </div>
 
       <div
@@ -941,7 +1147,44 @@ function handleCurrencyRowClick(row: Currency): void {
             </dd>
           </div>
         </dl>
+
+        <div v-if="selectedCurrency" class="space-y-3 rounded-md border border-[var(--jl-border)] p-4">
+          <div class="space-y-1">
+            <label class="block text-xs font-medium text-[var(--jl-text-muted)]">
+              {{ t('workspaces.adminStudio.rateToBaseLabel') }}
+            </label>
+            <UiInput v-model="currencyEditRate" class="font-mono tabular-nums" :disabled="selectedCurrency.is_base" />
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+            <input v-model="currencyEditActive" type="checkbox" class="h-4 w-4 accent-[var(--jl-accent)]" :disabled="selectedCurrency.is_base" />
+            <span>{{ t('workspaces.adminStudio.isActiveLabel') }}</span>
+          </label>
+          <div class="flex flex-wrap gap-2">
+            <UiButton size="sm" variant="default" :disabled="currencyBusy" @click="handleSaveCurrencyDrawer">
+              {{ t('it.actions.saveRecord') }}
+            </UiButton>
+            <UiButton
+              v-if="!selectedCurrency.is_base"
+              size="sm"
+              variant="outline"
+              :disabled="currencyBusy"
+              @click="handleSetBaseCurrency(selectedCurrency.id)"
+            >
+              {{ t('adminStudio.currency.setBase') }}
+            </UiButton>
+          </div>
+        </div>
       </template>
     </UiSlideOverDrawer>
+    </template>
+
+    <AdminCustomFieldsStudio v-else-if="activeStudioTab === 'customFields'" />
+    <AdminApprovalRulesStudio v-else-if="activeStudioTab === 'approvalRules'" />
+    <AdminNumberingAndRolesStudio v-else />
+
+    <AdminProvisionCompanyDrawer
+      :open="provisionWizardOpen"
+      @update:open="provisionWizardOpen = $event"
+    />
   </div>
 </template>

@@ -15,6 +15,7 @@
     "expenses": "ចំណាយ",
     "payments": "ការទូទាត់",
     "hr": "ធនធានមនុស្ស និងប្រាក់ខែ",
+    "it": "ព័ត៌មានវិទ្យា និងទ្រព្យសម្បត្តិ",
     "plan": "ផែនការ",
     "projects": "គម្រោង",
     "schedule": "កាលវិភាគ",
@@ -742,13 +743,17 @@
       "installment": "ដំណាក់កាលត្រូវទូទាត់",
       "leave": "ច្បាប់ឈប់សម្រាកអនុម័ត",
       "publicHoliday": "បុណ្យជាតិកម្ពុជា",
-      "companyHoliday": "ថ្ងៃឈប់សម្រាកក្រុមហ៊ុន"
+      "companyHoliday": "ថ្ងៃឈប់សម្រាកក្រុមហ៊ុន",
+      "saasRenewal": "បន្ត SaaS",
+      "domainExpiry": "ផុតកំណត់ Domain",
+      "sslExpiry": "ផុតកំណត់ SSL"
     },
     "drawer": {
       "eventType": "ប្រភេទព្រឹត្តិការណ៍",
       "referenceId": "លេខសម្គាល់យោង",
       "openPayments": "បើកកិច្ចសន្យា និងការទូទាត់",
-      "openLeave": "បើកបញ្ជីច្បាប់ឈប់សម្រាក HR"
+      "openLeave": "បើកបញ្ជីច្បាប់ឈប់សម្រាក HR",
+      "openIt": "បើកផ្នែក IT និងការបន្តសេវាកម្ម"
     },
     "icsModal": {
       "title": "តំណភ្ជាប់ប្រតិទិន iCal (.ics)",
@@ -773,6 +778,260 @@
       "dateCol": "កាលបរិច្ឆេទ",
       "nameCol": "ឈ្មោះថ្ងៃឈប់សម្រាក",
       "sourceCol": "ប្រភព"
+    }
+  },
+  "it": {
+    "title": "ព័ត៌មានវិទ្យា SaaS និងទ្រព្យសម្បត្តិ",
+    "subtitle": "តាមដានការជាវ SaaS ថ្ងៃផុតកំណត់ Domain/SSL បញ្ជីឧបករណ៍ភ្ជាប់ជាមួយ HR និងសំណើទិញ IT។",
+    "tabs": {
+      "subscriptions": "ការជាវ SaaS",
+      "domains": "Domain និង SSL",
+      "hardware": "បញ្ជីឧបករណ៍",
+      "tickets": "សំណើ IT",
+      "alerts": "ការជូនដំណឹងបន្តសេវា"
+    },
+    "actions": {
+      "new_subscriptions": "បន្ថែមការជាវ SaaS",
+      "new_domains": "បន្ថែម Domain / SSL",
+      "new_hardware": "ចុះបញ្ជីឧបករណ៍",
+      "new_tickets": "បង្កើតសំណើ IT",
+      "saveRecord": "រក្សាទុកការផ្លាស់ប្តូរ"
+    },
+    "severity": {
+      "expired": "ផុតកំណត់",
+      "critical": "បន្ទាន់បំផុត (≤1ថ្ងៃ)",
+      "urgent": "បន្ទាន់ (≤7ថ្ងៃ)",
+      "warning": "ព្រមាន (≤14ថ្ងៃ)",
+      "upcoming": "ជិតដល់ (≤30ថ្ងៃ)",
+      "healthy": "ប្រក្រតី"
+    },
+    "status": {
+      "paused": "ផ្អាក",
+      "expired": "ផុតកំណត់",
+      "cancelled": "បានបោះបង់",
+      "expiringSoon": "ជិតផុតកំណត់",
+      "inStock": "ក្នុងស្តុក",
+      "assigned": "បានប្រគល់",
+      "maintenance": "ជួសជុល",
+      "retired": "ឈប់ប្រើ",
+      "open": "បើក",
+      "inProgress": "កំពុងដំណើរការ",
+      "pendingFinance": "រង់ចាំហិរញ្ញវត្ថុ",
+      "resolved": "បានដោះស្រាយ"
+    },
+    "subscriptions": {
+      "name": "ឈ្មោះសេវាកម្ម",
+      "vendor": "អ្នកផ្គត់ផ្គង់",
+      "billingCycle": "វដ្តវិក្កយបត្រ",
+      "seats": "ចំនួនគណនី",
+      "renewalDate": "ថ្ងៃបន្តសេវា"
+    },
+    "domains": {
+      "domainName": "ឈ្មោះ Domain",
+      "registrar": "អ្នកចុះឈ្មោះ",
+      "domainExpiry": "ផុតកំណត់ Domain",
+      "sslExpiry": "ផុតកំណត់ SSL"
+    },
+    "hardware": {
+      "assetTag": "លេខសម្គាល់ទ្រព្យ",
+      "category": "ប្រភេទ",
+      "modelName": "ម៉ូដែល",
+      "device": "ឧបករណ៍ និងលេខសៀរៀល",
+      "serialNumber": "លេខសៀរៀល",
+      "assignedTo": "ប្រគល់ជូនបុគ្គលិក",
+      "unassigned": "មិនទាន់ប្រគល់",
+      "linkedPo": "កិច្ចសន្យាទិញ / PO",
+      "warrantyExpiry": "ផុតកំណត់ធានា",
+      "purchaseCost": "តម្លៃទិញ"
+    },
+    "tickets": {
+      "ticketNo": "លេខសំណើ",
+      "kind": "ប្រភេទ",
+      "priority": "អាទិភាព",
+      "estimatedCost": "តម្លៃប៉ាន់ស្មាន",
+      "routeImmediately": "បញ្ជូនភ្លាមទៅការអនុម័តទូទាត់ហិរញ្ញវត្ថុ",
+      "linkedFinanceRequest": "សំណើទូទាត់ហិរញ្ញវត្ថុដែលបានភ្ជាប់",
+      "financeRoutingTitle": "ការបញ្ជូនទៅអនុម័តហិរញ្ញវត្ថុ",
+      "routeToFinance": "បញ្ជូនទៅអនុម័តហិរញ្ញវត្ថុ",
+      "routedSuccess": "បានបញ្ជូនសំណើ IT ទៅជួរអនុម័តហិរញ្ញវត្ថុ។"
+    },
+    "alerts": {
+      "checkRenewals": "ពិនិត្យការជូនដំណឹង 30/14/7/1 ថ្ងៃ",
+      "checking": "កំពុងពិនិត្យ...",
+      "checkSummary": "បានពិនិត្យ {subs} SaaS និង {domains} Domain — បង្កើតការជូនដំណឹង {dispatched} (រំលងស្ទួន {skipped})។",
+      "viewAll": "មើលការជូនដំណឹង",
+      "alertTitle": "ការជូនដំណឹង",
+      "severity": "កម្រិត",
+      "threshold": "កម្រិតថ្ងៃ",
+      "unread": "មិនទាន់អាន",
+      "read": "បានអាន"
+    },
+    "fields": {
+      "notes": "កំណត់ចំណាំ"
+    },
+    "errors": {
+      "subRequired": "សូមបញ្ចូលឈ្មោះសេវាកម្ម អ្នកផ្គត់ផ្គង់ និងតម្លៃ។",
+      "domainRequired": "សូមបញ្ចូលឈ្មោះ Domain និងអ្នកចុះឈ្មោះ។",
+      "hardwareRequired": "សូមបញ្ចូលលេខសម្គាល់ទ្រព្យ និងម៉ូដែល។",
+      "ticketRequired": "សូមបញ្ចូលចំណងជើងសំណើ។"
+    },
+    "messages": {
+      "created": "បានបង្កើតកំណត់ត្រា IT។",
+      "updated": "បានធ្វើបច្ចុប្បន្នភាពកំណត់ត្រា IT។"
+    }
+  },
+  "projects": {
+    "views": {
+      "table": "តារាង",
+      "kanban": "Kanban"
+    },
+    "status": {
+      "planning": "កំពុងរៀបចំផែនការ",
+      "active": "កំពុងដំណើរការ",
+      "onHold": "ផ្អាកបណ្តោះអាសន្ន",
+      "completed": "បានបញ្ចប់"
+    },
+    "columns": {
+      "projectNo": "លេខគម្រោង",
+      "name": "ឈ្មោះគម្រោង",
+      "weightedProgress": "វឌ្ឍនភាព %",
+      "timeline": "កាលវិភាគគោល"
+    },
+    "actions": {
+      "newProject": "គម្រោងថ្មី",
+      "createProject": "បង្កើតគម្រោង",
+      "saveDetails": "រក្សាទុកព័ត៌មាន"
+    },
+    "fields": {
+      "startDate": "ថ្ងៃចាប់ផ្តើម",
+      "targetEndDate": "ថ្ងៃបញ្ចប់គោលដៅ",
+      "initialPhase": "ដំណាក់កាល WBS ដំបូង"
+    },
+    "tabs": {
+      "gantt": "Gantt និង WBS",
+      "risks": "បញ្ជីហានិភ័យ",
+      "details": "ព័ត៌មាន និងវាលបន្ថែម"
+    },
+    "gantt": {
+      "baselineBar": "កាលវិភាគគោល",
+      "actualBar": "វឌ្ឍនភាពជាក់ស្តែង",
+      "addActivity": "បន្ថែមសកម្មភាព",
+      "activityNamePlaceholder": "ឈ្មោះសកម្មភាព...",
+      "saveActivity": "បន្ថែម",
+      "noActivities": "មិនទាន់មានសកម្មភាពក្នុងដំណាក់កាលនេះទេ។",
+      "slip": "យឺតយ៉ាវ",
+      "phaseNamePlaceholder": "ឈ្មោះដំណាក់កាល WBS ថ្មី...",
+      "addPhase": "បន្ថែមដំណាក់កាល WBS"
+    },
+    "risks": {
+      "titlePlaceholder": "ការពិពណ៌នាហានិភ័យ...",
+      "addRisk": "បន្ថែមហានិភ័យ",
+      "mitigationPlaceholder": "ផែនការកាត់បន្ថយហានិភ័យ...",
+      "riskTitle": "ហានិភ័យ",
+      "exposure": "កម្រិតហានិភ័យ",
+      "dueDate": "កាលបរិច្ឆេទកំណត់",
+      "empty": "មិនទាន់មានហានិភ័យត្រូវបានកត់ត្រាទេ។"
+    },
+    "errors": {
+      "required": "សូមជ្រើសរើសផ្នែក និងបញ្ចូលឈ្មោះគម្រោង។"
+    },
+    "messages": {
+      "created": "បានបង្កើតគម្រោង។"
+    }
+  },
+  "adminStudio": {
+    "tabs": {
+      "brandingCurrency": "ម៉ាកសញ្ញា និងរូបិយប័ណ្ណ",
+      "customFields": "បង្កើតវាលទិន្នន័យ",
+      "approvalRules": "ច្បាប់អនុម័ត",
+      "numberingRoles": "លេខរៀង និងតួនាទី"
+    },
+    "branding": {
+      "uploadLogo": "ផ្ទុកឡូហ្គោ R2"
+    },
+    "currency": {
+      "syncFx": "សមកាលកម្មអត្រាប្តូរប្រាក់",
+      "fxSynced": "បានធ្វើសមកាលកម្មអត្រាប្តូរប្រាក់",
+      "setBase": "កំណត់ជារូបិយប័ណ្ណគោល"
+    },
+    "customFields": {
+      "dynamicSectionTitle": "វាលទិន្នន័យបន្ថែម",
+      "draft": "ព្រាង",
+      "title": "កម្មវិធីបង្កើតវាលទិន្នន័យតាមគ្រោងការណ៍",
+      "subtitle": "អូសដើម្បីរៀបចំលំដាប់វាល បោះពុម្ព/ដកការផ្សាយកំណែ និងមើលទម្រង់ជាក់ស្តែង។",
+      "livePreview": "មើលទម្រង់ជាក់ស្តែង",
+      "addField": "បន្ថែមវាលទិន្នន័យ",
+      "fieldKey": "កូដវាល",
+      "label": "ឈ្មោះបង្ហាញ",
+      "fieldType": "ប្រភេទទិន្នន័យ",
+      "optionsCsv": "ជម្រើស (បំបែកដោយសញ្ញាក្បៀស)",
+      "required": "ទាមទារ",
+      "saveField": "រក្សាទុកវាល",
+      "empty": "មិនទាន់មានវាលទិន្នន័យបន្ថែមសម្រាប់ប្រភេទនេះទេ។",
+      "unpublish": "ដកការផ្សាយ",
+      "publish": "បោះពុម្ពផ្សាយ",
+      "previewModeHint": "មើលរបៀបដែលទម្រង់នេះបង្ហាញដល់អ្នកប្រើប្រាស់។",
+      "includeDrafts": "រួមបញ្ចូលវាលព្រាង",
+      "errors": {
+        "required": "សូមបញ្ចូលកូដវាល និងឈ្មោះបង្ហាញ។"
+      },
+      "messages": {
+        "created": "បានបង្កើតវាលទិន្នន័យបន្ថែម។",
+        "reordered": "បានធ្វើបច្ចុប្បន្នភាពលំដាប់វាល។"
+      }
+    },
+    "approvalRules": {
+      "title": "កាតច្បាប់អនុម័តតាមជំហាន",
+      "subtitle": "កំណត់លំហូរអនុម័តតាមលក្ខខណ្ឌផ្នែក និងចំនួនទឹកប្រាក់គោល។",
+      "addRule": "បន្ថែមច្បាប់អនុម័ត",
+      "ruleName": "ឈ្មោះច្បាប់",
+      "priority": "អាទិភាព",
+      "minAmount": "ទឹកប្រាក់អប្បបរមា",
+      "maxAmount": "ទឹកប្រាក់អតិបរមា",
+      "stepsTitle": "ជំហានអនុម័តតាមលំដាប់",
+      "addStep": "បន្ថែមជំហាន",
+      "saveRule": "រក្សាទុកច្បាប់",
+      "empty": "មិនទាន់មានច្បាប់អនុម័តត្រូវបានកំណត់ទេ។",
+      "errors": {
+        "required": "សូមបញ្ចូលឈ្មោះច្បាប់ និងជំហានអនុម័តយ៉ាងតិចមួយ។"
+      }
+    },
+    "numbering": {
+      "title": "បុព្វបទលេខរៀងឯកសារ",
+      "subtitle": "កំណត់បុព្វបទលេខរៀង ឆ្នាំ និងចំនួនខ្ទង់សូន្យ។",
+      "entityType": "ប្រភេទឯកសារ",
+      "prefix": "បុព្វបទ",
+      "padding": "ចំនួនខ្ទង់",
+      "includeYear": "រួមបញ្ចូលឆ្នាំ",
+      "save": "រក្សាទុកបុព្វបទ",
+      "preview": "ទម្រង់សាកល្បង",
+      "nextSeq": "លេខបន្ទាប់",
+      "saved": "បានរក្សាទុកលំដាប់លេខរៀង។"
+    },
+    "roles": {
+      "title": "តារាងតួនាទី និងដែនកំណត់អនុម័ត",
+      "subtitle": "កំណត់ឈ្មោះតួនាទី ដែនកំណត់ទឹកប្រាក់ និងសិទ្ធិគ្រប់គ្រង Studio។",
+      "role": "តួនាទី",
+      "displayName": "ឈ្មោះបង្ហាញ",
+      "defaultLimit": "ដែនកំណត់លំនាំដើម",
+      "maxLimit": "ដែនកំណត់អតិបរមា",
+      "overBudget": "លើសថវិកា",
+      "manageStudio": "Studio",
+      "members": "សមាជិក",
+      "saved": "បានរក្សាទុកគោលការណ៍តួនាទី។"
+    },
+    "companyWizard": {
+      "openButton": "បន្ថែមក្រុមហ៊ុន (Tenant)",
+      "title": "បង្កើតក្រុមហ៊ុនឯករាជ្យថ្មី",
+      "subtitle": "បង្កើតក្រុមហ៊ុនដាច់ដោយឡែកជាមួយ RLS រូបិយប័ណ្ណ ផ្នែក និងម្ចាស់ក្រុមហ៊ុន។",
+      "success": "បានបង្កើតក្រុមហ៊ុនដាច់ដោយឡែកដោយជោគជ័យ។",
+      "stepEntity": "១. អត្តសញ្ញាណក្រុមហ៊ុន និង FX",
+      "stepDepartments": "២. ផ្នែកដំបូង",
+      "stepOwner": "៣. គណនីម្ចាស់ក្រុមហ៊ុន",
+      "provisionButton": "បង្កើតក្រុមហ៊ុន",
+      "errors": {
+        "required": "សូមបំពេញឈ្មោះក្រុមហ៊ុន ឈ្មោះផ្លូវការ ម្ចាស់ក្រុមហ៊ុន អ៊ីមែល និងពាក្យសម្ងាត់ ៨+ តួអក្សរ។"
+      }
     }
   }
 }

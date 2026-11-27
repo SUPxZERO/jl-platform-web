@@ -16,6 +16,7 @@ export interface CompanyProfile {
   legalName: string
   accentColor: string
   baseCurrency: string
+  logoUrl?: string | null
 }
 
 export interface SessionUser {

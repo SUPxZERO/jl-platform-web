@@ -6,9 +6,13 @@ import { type ColumnDef } from '@tanstack/vue-table'
 import {
   AlertTriangle,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Eye,
+  Kanban,
   Plus,
   ShieldAlert,
+  Table2,
   UploadCloud,
   X,
   XCircle,
@@ -27,6 +31,7 @@ import {
   type Payee,
   type PaymentRequest,
   type RequestType,
+  type RequestsKanbanResponse,
 } from '~/composables/useApiClient'
 import {
   computeBaseAmount,
@@ -46,6 +51,10 @@ const route = useRoute()
 const router = useRouter()
 const appStore = useAppStore()
 const api = useApiClient()
+
+const displayView = ref<'table' | 'kanban'>('table')
+type RequestKanbanColumn = RequestsKanbanResponse['data']['columns'][number]
+const kanbanColumnsOverride = ref<Record<string, RequestKanbanColumn>>({})
 
 const tableQuery = useServerTableQuery({
   tab: 'all',
@@ -71,6 +80,7 @@ const requestsQuery = useQuery<PaginatedPaymentRequests>({
     () => appStore.activeDepartment,
     () => appStore.activeCompanyId,
   ],
+  enabled: () => displayView.value === 'table',
   queryFn: async () => {
     const qState = tableQuery.state.value
     const { data, error } = await api.GET('/api/v1/requests', {
@@ -93,6 +103,66 @@ const requestsQuery = useQuery<PaginatedPaymentRequests>({
     return data
   },
 })
+
+const requestsKanbanQuery = useQuery<RequestsKanbanResponse>({
+  queryKey: [
+    'payment-requests-kanban',
+    () => tableQuery.state.value.dept,
+    () => tableQuery.state.value.q,
+    currencyParam,
+    () => appStore.activeDepartment,
+    () => appStore.activeCompanyId,
+  ],
+  enabled: () => displayView.value === 'kanban',
+  queryFn: async () => {
+    kanbanColumnsOverride.value = {}
+    const qState = tableQuery.state.value
+    const { data, error } = await api.GET('/api/v1/requests/kanban', {
+      params: {
+        query: {
+          dept: qState.dept !== 'all' ? qState.dept : appStore.activeDepartment,
+          q: qState.q || undefined,
+          currency: currencyParam.value,
+          page: 1,
+          pageSize: 10,
+        },
+      },
+    })
+    if (error || !data) {
+      throw new Error(extractApiError(error, t('table.error')).message)
+    }
+    return data
+  },
+})
+
+const kanbanColumns = computed<RequestKanbanColumn[]>(() => {
+  const base = requestsKanbanQuery.data.value?.data.columns ?? []
+  return base.map((col) => kanbanColumnsOverride.value[col.status] ?? col)
+})
+
+async function loadKanbanColumnPage(status: string, nextPage: number): Promise<void> {
+  const qState = tableQuery.state.value
+  const safePage = Math.max(1, nextPage)
+  const { data } = await api.GET('/api/v1/requests/kanban', {
+    params: {
+      query: {
+        dept: qState.dept !== 'all' ? qState.dept : appStore.activeDepartment,
+        q: qState.q || undefined,
+        currency: currencyParam.value,
+        column: status,
+        page: safePage,
+        pageSize: 10,
+      },
+    },
+  })
+  const updated = data?.data.columns.find((c) => c.status === status)
+  if (updated) {
+    kanbanColumnsOverride.value = {
+      ...kanbanColumnsOverride.value,
+      [status]: updated,
+    }
+  }
+}
 
 const budgetLinesQuery = useQuery<PaginatedBudgetLines>({
   queryKey: ['expenses-budget-lines', () => appStore.activeCompanyId],
@@ -394,6 +464,7 @@ const newReq = ref({
   tax_note: '',
   over_budget_justification: '',
   needed_by_date: '',
+  custom_fields: {} as Record<string, unknown>,
 })
 
 watch(
@@ -511,6 +582,7 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
         needed_by_date: newReq.value.needed_by_date
           ? new Date(newReq.value.needed_by_date).toISOString()
           : null,
+        custom_fields: newReq.value.custom_fields,
       },
     })
 
@@ -550,8 +622,12 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
     newReq.value.total_amount = ''
     newReq.value.tax_invoice_no = ''
     newReq.value.over_budget_justification = ''
+    newReq.value.custom_fields = {}
     createSuccess.value = `${reqRecord.request_no} — ${t('expenses.messages.created')}`
     await requestsQuery.refetch()
+    if (displayView.value === 'kanban') {
+      await requestsKanbanQuery.refetch()
+    }
   } finally {
     createSubmitting.value = false
   }
@@ -572,6 +648,37 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <div
+          class="hidden md:inline-flex items-center rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-0.5 text-xs"
+        >
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-medium cursor-pointer"
+            :class="
+              displayView === 'table'
+                ? 'bg-[var(--jl-card)] text-[var(--jl-text)] border border-[var(--jl-border)]'
+                : 'text-[var(--jl-text-muted)] border border-transparent'
+            "
+            @click="displayView = 'table'"
+          >
+            <Table2 class="h-3.5 w-3.5" />
+            {{ t('projects.views.table') }}
+          </button>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-medium cursor-pointer"
+            :class="
+              displayView === 'kanban'
+                ? 'bg-[var(--jl-card)] text-[var(--jl-text)] border border-[var(--jl-border)]'
+                : 'text-[var(--jl-text-muted)] border border-transparent'
+            "
+            @click="displayView = 'kanban'"
+          >
+            <Kanban class="h-3.5 w-3.5" />
+            {{ t('projects.views.kanban') }}
+          </button>
+        </div>
+
         <NuxtLink to="/hr?view=claims">
           <UiButton variant="outline" size="md">
             {{ t('hr.tabs.claims') }}
@@ -803,6 +910,8 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
         </div>
       </div>
 
+      <DynamicCustomFields v-model="newReq.custom_fields" entity-type="PAYMENT_REQUEST" />
+
       <div class="flex flex-wrap justify-end gap-2">
         <UiButton type="button" variant="outline" size="sm" @click="createOpen = false">
           {{ t('common.cancel') }}
@@ -822,9 +931,10 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
       </div>
     </form>
 
-    <!-- Desktop High-Density Server-Driven Table -->
+    <!-- Desktop High-Density Server-Driven Table or Kanban Board -->
     <div class="hidden md:block">
       <UiServerDataTable
+        v-if="displayView === 'table'"
         :columns="columns"
         :data="tableRows"
         :meta="tableMeta"
@@ -836,6 +946,88 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
         @row-click="openRequestDrawer"
         @retry="requestsQuery.refetch()"
       />
+
+      <div v-else class="space-y-3">
+        <div
+          v-if="requestsKanbanQuery.isLoading.value"
+          class="jl-card rounded-lg p-8 text-center text-xs text-[var(--jl-text-subtle)]"
+        >
+          {{ t('table.loading') }}
+        </div>
+
+        <div v-else class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+          <div
+            v-for="col in kanbanColumns"
+            :key="col.status"
+            class="jl-card flex flex-col rounded-lg overflow-hidden"
+          >
+            <div class="border-b border-[var(--jl-border)] bg-[var(--jl-surface)] px-3 py-2.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <UiBadge :variant="statusVariant(col.status)">{{ col.status }}</UiBadge>
+                <span class="font-mono text-xs font-semibold tabular-nums text-[var(--jl-text-muted)]">
+                  {{ col.total }}
+                </span>
+              </div>
+              <div class="font-mono text-[11px] font-semibold tabular-nums text-[var(--jl-text)]">
+                {{ formatMoney(col.totalBaseAmount, appStore.baseCurrencyCode, appStore.currencies) }}
+              </div>
+            </div>
+
+            <div class="flex-1 space-y-2 p-2.5">
+              <div
+                v-if="col.items.length === 0"
+                class="rounded border border-dashed border-[var(--jl-border)] p-4 text-center text-[11px] text-[var(--jl-text-subtle)]"
+              >
+                {{ t('table.empty') }}
+              </div>
+
+              <button
+                v-for="req in col.items"
+                :key="req.id"
+                type="button"
+                class="w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] p-2.5 text-left space-y-1.5 hover:border-[var(--jl-border-strong)] cursor-pointer"
+                @click="openRequestDrawer(req)"
+              >
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono text-[10px] font-semibold text-[var(--jl-text-subtle)] tabular-nums">
+                    {{ req.request_no }}
+                  </span>
+                  <UiBadge v-if="isRowOverBudget(req)" variant="warning">!</UiBadge>
+                </div>
+                <div class="text-xs font-medium text-[var(--jl-text)] line-clamp-2">
+                  {{ req.title }}
+                </div>
+                <div class="flex items-center justify-between text-[11px] font-mono tabular-nums">
+                  <span class="text-[var(--jl-text-subtle)]">{{ departmentNameFor(req.department_id) }}</span>
+                  <span class="font-semibold text-[var(--jl-accent)]">{{ displayRowAmount(req) }}</span>
+                </div>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between border-t border-[var(--jl-border)] bg-[var(--jl-surface)]/50 px-2.5 py-1.5 text-[10px] tabular-nums">
+              <span>{{ col.page }}/{{ Math.max(1, col.totalPages) }}</span>
+              <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  class="inline-flex h-6 w-6 items-center justify-center rounded border border-[var(--jl-border)] bg-[var(--jl-card)] disabled:opacity-40 cursor-pointer"
+                  :disabled="col.page <= 1"
+                  @click="loadKanbanColumnPage(col.status, col.page - 1)"
+                >
+                  <ChevronLeft class="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex h-6 w-6 items-center justify-center rounded border border-[var(--jl-border)] bg-[var(--jl-card)] disabled:opacity-40 cursor-pointer"
+                  :disabled="col.page >= col.totalPages"
+                  @click="loadKanbanColumnPage(col.status, col.page + 1)"
+                >
+                  <ChevronRight class="h-3 w-3" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Mobile (<768px) 1-Tap Manager Approval Cards -->
@@ -1013,7 +1205,7 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
       :request-id="selectedRequest?.id ?? null"
       :initial-request="selectedRequest"
       @update:open="drawerOpen = $event"
-      @updated="requestsQuery.refetch()"
+      @updated="requestsQuery.refetch(); if (displayView === 'kanban') requestsKanbanQuery.refetch()"
       @convert-commitment="router.push({ path: '/payments', query: { fromRequest: $event.id } })"
     />
   </div>

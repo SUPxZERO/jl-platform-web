@@ -84,6 +84,16 @@ describe('i18n translation parity', () => {
       'schedule.categories.',
       'schedule.icsModal.',
       'schedule.holidaysModal.',
+      'it.tabs.',
+      'it.severity.',
+      'it.hardware.',
+      'projects.gantt.',
+      'projects.risks.',
+      'adminStudio.customFields.',
+      'adminStudio.approvalRules.',
+      'adminStudio.numbering.',
+      'adminStudio.roles.',
+      'adminStudio.companyWizard.',
     ]
 
     for (const prefix of requiredPrefixes) {

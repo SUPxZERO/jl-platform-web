@@ -7,6 +7,9 @@ export type ScheduleCategory =
   | 'leave'
   | 'publicHoliday'
   | 'companyHoliday'
+  | 'saasRenewal'
+  | 'domainExpiry'
+  | 'sslExpiry'
 
 export function resolveScheduleCategory(event: ScheduleEvent): ScheduleCategory {
   if (event.event_type === 'INSTALLMENT_DUE') {
@@ -14,6 +17,15 @@ export function resolveScheduleCategory(event: ScheduleEvent): ScheduleCategory 
   }
   if (event.event_type === 'EMPLOYEE_LEAVE') {
     return 'leave'
+  }
+  if (event.event_type === 'SAAS_RENEWAL') {
+    return 'saasRenewal'
+  }
+  if (event.event_type === 'DOMAIN_EXPIRY') {
+    return 'domainExpiry'
+  }
+  if (event.event_type === 'SSL_EXPIRY') {
+    return 'sslExpiry'
   }
   const meta = event.metadata as Record<string, unknown> | undefined
   if (meta && meta.is_custom === true && meta.is_public_holiday !== true) {

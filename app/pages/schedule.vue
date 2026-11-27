@@ -39,6 +39,9 @@ const counts = ref({
   installments: 0,
   leaves: 0,
   holidays: 0,
+  saas_renewals: 0,
+  domain_expiries: 0,
+  ssl_expiries: 0,
   total: 0,
 })
 const currentRange = ref(formatMonthRange(new Date()))
@@ -114,6 +117,21 @@ const calendarApp = shallowRef(
         lightColors: { main: '#334155', container: '#e2e8f0', onContainer: '#0f172a' },
         darkColors: { main: '#94a3b8', container: '#1e293b', onContainer: '#e2e8f0' },
       },
+      saasRenewal: {
+        colorName: 'saasRenewal',
+        lightColors: { main: '#0284c7', container: '#e0f2fe', onContainer: '#0c4a6e' },
+        darkColors: { main: '#38bdf8', container: '#082f49', onContainer: '#bae6fd' },
+      },
+      domainExpiry: {
+        colorName: 'domainExpiry',
+        lightColors: { main: '#7c3aed', container: '#ede9fe', onContainer: '#4c1d95' },
+        darkColors: { main: '#a78bfa', container: '#2e1065', onContainer: '#ddd6fe' },
+      },
+      sslExpiry: {
+        colorName: 'sslExpiry',
+        lightColors: { main: '#d97706', container: '#fef3c7', onContainer: '#78350f' },
+        darkColors: { main: '#fbbf24', container: '#451a03', onContainer: '#fde68a' },
+      },
     },
     callbacks: {
       fetchEvents: async (range) => {
@@ -154,11 +172,12 @@ const selectedCategoryLabel = computed(() => {
 
 function categoryBadgeVariant(
   event: ScheduleEvent,
-): 'accent' | 'gold' | 'success' | 'default' {
+): 'accent' | 'gold' | 'success' | 'warning' | 'default' {
   const cat = resolveScheduleCategory(event)
   if (cat === 'installment') return 'accent'
-  if (cat === 'leave') return 'gold'
+  if (cat === 'leave' || cat === 'sslExpiry') return 'warning'
   if (cat === 'publicHoliday') return 'success'
+  if (cat === 'saasRenewal' || cat === 'domainExpiry') return 'gold'
   return 'default'
 }
 </script>
@@ -206,6 +225,18 @@ function categoryBadgeVariant(
         <UiBadge variant="default">
           <span class="h-2 w-2 rounded-full bg-slate-600" />
           {{ t('schedule.categories.companyHoliday') }}
+        </UiBadge>
+        <UiBadge variant="gold">
+          <span class="h-2 w-2 rounded-full bg-sky-600" />
+          {{ t('schedule.categories.saasRenewal') }} ({{ counts.saas_renewals }})
+        </UiBadge>
+        <UiBadge variant="gold">
+          <span class="h-2 w-2 rounded-full bg-violet-600" />
+          {{ t('schedule.categories.domainExpiry') }} ({{ counts.domain_expiries }})
+        </UiBadge>
+        <UiBadge variant="warning">
+          <span class="h-2 w-2 rounded-full bg-amber-600" />
+          {{ t('schedule.categories.sslExpiry') }} ({{ counts.ssl_expiries }})
         </UiBadge>
       </div>
 
@@ -282,6 +313,17 @@ function categoryBadgeVariant(
             class="text-xs font-medium text-[var(--jl-accent)] underline"
           >
             {{ t('schedule.drawer.openLeave') }}
+          </NuxtLink>
+          <NuxtLink
+            v-else-if="
+              selectedEvent.event_type === 'SAAS_RENEWAL' ||
+              selectedEvent.event_type === 'DOMAIN_EXPIRY' ||
+              selectedEvent.event_type === 'SSL_EXPIRY'
+            "
+            to="/it"
+            class="text-xs font-medium text-[var(--jl-accent)] underline"
+          >
+            {{ t('schedule.drawer.openIt') }}
           </NuxtLink>
         </div>
       </template>

@@ -15,6 +15,7 @@
     "expenses": "Expenses",
     "payments": "Payments",
     "hr": "HR & Payroll",
+    "it": "IT & Assets",
     "plan": "Plan",
     "projects": "Projects",
     "schedule": "Schedule",
@@ -742,13 +743,17 @@
       "installment": "Installment Due",
       "leave": "Approved Leave",
       "publicHoliday": "Cambodia Public Holiday",
-      "companyHoliday": "Company Holiday"
+      "companyHoliday": "Company Holiday",
+      "saasRenewal": "SaaS Renewal",
+      "domainExpiry": "Domain Expiry",
+      "sslExpiry": "SSL Expiry"
     },
     "drawer": {
       "eventType": "Event Category",
       "referenceId": "Reference ID",
       "openPayments": "Open Commitments & Payments",
-      "openLeave": "Open HR Leave Requests"
+      "openLeave": "Open HR Leave Requests",
+      "openIt": "Open IT & Renewal Tracker"
     },
     "icsModal": {
       "title": "Signed iCal (.ics) Calendar Feed",
@@ -773,6 +778,260 @@
       "dateCol": "Date",
       "nameCol": "Holiday Name",
       "sourceCol": "Source"
+    }
+  },
+  "it": {
+    "title": "IT Assets, SaaS & Renewals",
+    "subtitle": "Track SaaS subscriptions, Domain/SSL expiries, HR-linked hardware inventory, and IT purchase tickets.",
+    "tabs": {
+      "subscriptions": "SaaS Subscriptions",
+      "domains": "Domains & SSL",
+      "hardware": "Hardware Inventory",
+      "tickets": "IT Requests",
+      "alerts": "Renewal Alerts"
+    },
+    "actions": {
+      "new_subscriptions": "New Subscription",
+      "new_domains": "New Domain / SSL",
+      "new_hardware": "Register Hardware",
+      "new_tickets": "New IT Ticket",
+      "saveRecord": "Save Changes"
+    },
+    "severity": {
+      "expired": "Expired",
+      "critical": "Critical (≤1d)",
+      "urgent": "Urgent (≤7d)",
+      "warning": "Warning (≤14d)",
+      "upcoming": "Upcoming (≤30d)",
+      "healthy": "Healthy"
+    },
+    "status": {
+      "paused": "Paused",
+      "expired": "Expired",
+      "cancelled": "Cancelled",
+      "expiringSoon": "Expiring Soon",
+      "inStock": "In Stock",
+      "assigned": "Assigned",
+      "maintenance": "Maintenance",
+      "retired": "Retired",
+      "open": "Open",
+      "inProgress": "In Progress",
+      "pendingFinance": "Pending Finance",
+      "resolved": "Resolved"
+    },
+    "subscriptions": {
+      "name": "Subscription",
+      "vendor": "Vendor",
+      "billingCycle": "Billing Cycle",
+      "seats": "Seats",
+      "renewalDate": "Renewal Date"
+    },
+    "domains": {
+      "domainName": "Domain Name",
+      "registrar": "Registrar",
+      "domainExpiry": "Domain Expiry",
+      "sslExpiry": "SSL Expiry"
+    },
+    "hardware": {
+      "assetTag": "Asset Tag",
+      "category": "Category",
+      "modelName": "Model",
+      "device": "Device & Serial",
+      "serialNumber": "Serial Number",
+      "assignedTo": "Assigned Employee",
+      "unassigned": "Unassigned",
+      "linkedPo": "Purchase Commitment / PO",
+      "warrantyExpiry": "Warranty Expiry",
+      "purchaseCost": "Purchase Cost"
+    },
+    "tickets": {
+      "ticketNo": "Ticket #",
+      "kind": "Type",
+      "priority": "Priority",
+      "estimatedCost": "Estimated Cost",
+      "routeImmediately": "Route directly to Finance Payment Request approval",
+      "linkedFinanceRequest": "Linked Finance Payment Request",
+      "financeRoutingTitle": "Finance Approval Routing",
+      "routeToFinance": "Route to Finance Approval",
+      "routedSuccess": "IT request routed into Finance Payment Request queue."
+    },
+    "alerts": {
+      "checkRenewals": "Run 30/14/7/1d Alert Check",
+      "checking": "Checking renewals...",
+      "checkSummary": "Checked {subs} SaaS & {domains} domains — dispatched {dispatched} alerts ({skipped} deduplicated).",
+      "viewAll": "View Alerts",
+      "alertTitle": "Alert",
+      "severity": "Severity",
+      "threshold": "Threshold",
+      "unread": "Unread",
+      "read": "Read"
+    },
+    "fields": {
+      "notes": "Notes"
+    },
+    "errors": {
+      "subRequired": "Subscription name, vendor, and cost are required.",
+      "domainRequired": "Domain name and registrar are required.",
+      "hardwareRequired": "Asset tag and model name are required.",
+      "ticketRequired": "Ticket title is required."
+    },
+    "messages": {
+      "created": "IT record created.",
+      "updated": "IT record updated."
+    }
+  },
+  "projects": {
+    "views": {
+      "table": "Table",
+      "kanban": "Kanban"
+    },
+    "status": {
+      "planning": "Planning",
+      "active": "Active",
+      "onHold": "On Hold",
+      "completed": "Completed"
+    },
+    "columns": {
+      "projectNo": "Project #",
+      "name": "Project Name",
+      "weightedProgress": "Weighted %",
+      "timeline": "Baseline Timeline"
+    },
+    "actions": {
+      "newProject": "New Project",
+      "createProject": "Create Project",
+      "saveDetails": "Save Details"
+    },
+    "fields": {
+      "startDate": "Start Date",
+      "targetEndDate": "Target End Date",
+      "initialPhase": "Initial WBS Phase"
+    },
+    "tabs": {
+      "gantt": "Gantt & WBS",
+      "risks": "Risk Register",
+      "details": "Details & Custom Fields"
+    },
+    "gantt": {
+      "baselineBar": "Baseline Schedule",
+      "actualBar": "Actual / Active Progress",
+      "addActivity": "Add Activity",
+      "activityNamePlaceholder": "Activity title...",
+      "saveActivity": "Add",
+      "noActivities": "No activities in this WBS phase yet.",
+      "slip": "slip",
+      "phaseNamePlaceholder": "New WBS phase name...",
+      "addPhase": "Add WBS Phase"
+    },
+    "risks": {
+      "titlePlaceholder": "Risk description (e.g. Generator delivery delay)...",
+      "addRisk": "Add Risk",
+      "mitigationPlaceholder": "Mitigation plan...",
+      "riskTitle": "Risk",
+      "exposure": "Likelihood × Impact",
+      "dueDate": "Due Date",
+      "empty": "No project risks logged."
+    },
+    "errors": {
+      "required": "Department and project name are required."
+    },
+    "messages": {
+      "created": "Project created."
+    }
+  },
+  "adminStudio": {
+    "tabs": {
+      "brandingCurrency": "Branding & Currencies",
+      "customFields": "Custom Fields Builder",
+      "approvalRules": "Approval Rules",
+      "numberingRoles": "Numbering & Roles"
+    },
+    "branding": {
+      "uploadLogo": "Upload R2 Logo"
+    },
+    "currency": {
+      "syncFx": "Sync Daily FX",
+      "fxSynced": "FX rates synced",
+      "setBase": "Set as Base Currency"
+    },
+    "customFields": {
+      "dynamicSectionTitle": "Custom Fields",
+      "draft": "Draft",
+      "title": "Schema-Driven Custom Fields Builder",
+      "subtitle": "Drag to reorder fields, publish/unpublish schema versions, and preview live forms.",
+      "livePreview": "Live Form Preview",
+      "addField": "Add Custom Field",
+      "fieldKey": "Field Key",
+      "label": "Field Label",
+      "fieldType": "Input Type",
+      "optionsCsv": "Options (comma-separated)",
+      "required": "Required",
+      "saveField": "Save Field",
+      "empty": "No custom fields defined for this entity yet.",
+      "unpublish": "Unpublish",
+      "publish": "Publish",
+      "previewModeHint": "Preview how this entity form renders to end users.",
+      "includeDrafts": "Include Draft Fields",
+      "errors": {
+        "required": "Field key and label are required."
+      },
+      "messages": {
+        "created": "Custom field created.",
+        "reordered": "Field order updated."
+      }
+    },
+    "approvalRules": {
+      "title": "Step-by-Step Approval Rule Cards",
+      "subtitle": "Configure conditional multi-step approval routing by department and base amount.",
+      "addRule": "Add Approval Rule",
+      "ruleName": "Rule Name",
+      "priority": "Priority",
+      "minAmount": "Min Amount (Base)",
+      "maxAmount": "Max Amount (Base)",
+      "stepsTitle": "Sequential Approval Steps",
+      "addStep": "Add Step",
+      "saveRule": "Save Rule",
+      "empty": "No approval rules configured.",
+      "errors": {
+        "required": "Rule name and at least one approval step are required."
+      }
+    },
+    "numbering": {
+      "title": "Document Numbering Prefixes",
+      "subtitle": "Configure tenant numbering prefixes, year tokens, and zero-padding.",
+      "entityType": "Entity",
+      "prefix": "Prefix",
+      "padding": "Padding",
+      "includeYear": "Include Year",
+      "save": "Save Prefix",
+      "preview": "Format Preview",
+      "nextSeq": "Next Sequence",
+      "saved": "Numbering sequence saved."
+    },
+    "roles": {
+      "title": "Role & Approval Limit Matrix",
+      "subtitle": "Configure role display titles, base approval limits, and studio privileges.",
+      "role": "Role",
+      "displayName": "Display Name",
+      "defaultLimit": "Default Limit",
+      "maxLimit": "Max Limit",
+      "overBudget": "Over-Budget",
+      "manageStudio": "Studio",
+      "members": "members",
+      "saved": "Role policy saved."
+    },
+    "companyWizard": {
+      "openButton": "Add Company (Tenant)",
+      "title": "Provision Isolated Company Tenant",
+      "subtitle": "Create an independent company with RLS isolation, currencies, departments, and owner.",
+      "success": "Isolated company tenant provisioned successfully.",
+      "stepEntity": "1. Company Identity & FX",
+      "stepDepartments": "2. Initial Departments",
+      "stepOwner": "3. Initial Owner Account",
+      "provisionButton": "Provision Company",
+      "errors": {
+        "required": "Company name, legal name, owner name, email, and 8+ char password are required."
+      }
     }
   }
 }

@@ -732,6 +732,1934 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/it/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List SaaS subscriptions with server pagination and filtering */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated SaaS subscriptions */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedSaasSubscriptions"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a SaaS subscription */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateSaasSubscriptionRequest"];
+                };
+            };
+            responses: {
+                /** @description Created SaaS subscription */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SaasSubscriptionResponse"];
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/it/subscriptions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a SaaS subscription */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateSaasSubscriptionRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated SaaS subscription */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SaasSubscriptionResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/it/domains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List domain & SSL assets with server pagination */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated domain & SSL assets */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedDomainSslAssets"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a domain & SSL asset */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateDomainSslAssetRequest"];
+                };
+            };
+            responses: {
+                /** @description Created domain & SSL asset */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DomainSslAssetResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/it/domains/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a domain & SSL asset */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateDomainSslAssetRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated domain & SSL asset */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DomainSslAssetResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/it/hardware": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List IT hardware assets with assigned Employee and PO commitment links */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated hardware assets */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedHardwareAssets"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a hardware asset */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateHardwareAssetRequest"];
+                };
+            };
+            responses: {
+                /** @description Created hardware asset */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HardwareAssetResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/it/hardware/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update hardware asset (assignment, status, warranty, PO link) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateHardwareAssetRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated hardware asset */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HardwareAssetResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/it/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List IT purchase and support tickets */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                    request_kind?: "PURCHASE" | "SUPPORT";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated IT tickets */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedItTicketRequests"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create IT purchase or support ticket (optionally routing purchase to Finance) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateItTicketRequest"];
+                };
+            };
+            responses: {
+                /** @description Created IT ticket */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ItTicketRequestResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/it/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update IT ticket */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateItTicketRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated IT ticket */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ItTicketRequestResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/it/tickets/{id}/route-to-finance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Route a PURCHASE IT ticket into a Finance PaymentRequest */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RouteItTicketToFinanceRequest"];
+                };
+            };
+            responses: {
+                /** @description IT ticket linked to Finance PaymentRequest */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ItTicketRequestResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/it/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List in-app IT renewal expiry notifications */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated in-app notifications */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedInAppNotifications"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/it/alerts/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark an in-app IT alert as read */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Updated notification */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InAppNotificationResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/it/alerts/check-renewals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run 30/14/7/1-day SaaS & Domain/SSL renewal alert check without duplicate spam */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CheckRenewalsRequest"];
+                };
+            };
+            responses: {
+                /** @description Renewal alert check result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CheckRenewalsResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/kanban": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get server-paginated Kanban columns for PaymentRequests */
+        get: {
+            parameters: {
+                query?: {
+                    project_id?: string;
+                    dept?: string;
+                    q?: string;
+                    currency?: string;
+                    column?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Kanban columns for payment requests */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RequestsKanbanResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/kanban": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get server-paginated Kanban columns for Project WBS activities */
+        get: {
+            parameters: {
+                query?: {
+                    project_id?: string;
+                    dept?: string;
+                    q?: string;
+                    currency?: string;
+                    column?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Kanban columns for project activities */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectsKanbanResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List projects with weighted progress and server pagination */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated projects */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedProjects"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a project with optional initial WBS phases and activities */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateProjectRequest"];
+                };
+            };
+            responses: {
+                /** @description Created project */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get project detail with phases, activities, risks, and weighted progress */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Project detail */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update project metadata */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateProjectRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated project */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/gantt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Gantt timeline payload with baseline vs actual dates, slippage, and weighted progress */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Gantt timeline payload */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectGanttResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/phases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a WBS phase to a project */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** @default 0 */
+                        sort_order?: number;
+                        /** @default 1.0000 */
+                        weight?: string;
+                        activities?: {
+                            name: string;
+                            description?: string | null;
+                            /** @default 1.0000 */
+                            weight?: string;
+                            /** @default 0.00 */
+                            percent_complete?: string;
+                            baseline_start?: string | null;
+                            baseline_end?: string | null;
+                            actual_start?: string | null;
+                            actual_end?: string | null;
+                            /**
+                             * @default TODO
+                             * @enum {string}
+                             */
+                            status?: "TODO" | "IN_PROGRESS" | "BLOCKED" | "DONE";
+                            /** @default 0 */
+                            sort_order?: number;
+                            /** Format: uuid */
+                            assignee_user_id?: string | null;
+                            custom_fields?: {
+                                [key: string]: unknown;
+                            };
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Created phase */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectPhaseResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/phases/{phaseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a WBS phase and recalculate project weighted progress */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    phaseId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateProjectPhaseRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated phase */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectPhaseResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a WBS activity to a project phase and recalculate weighted progress */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateActivityForProjectRequest"];
+                };
+            };
+            responses: {
+                /** @description Created activity */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectActivityResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/activities/{activityId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a WBS activity (status, percent_complete, dates) and recalculate weighted progress */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    activityId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateProjectActivityRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated activity */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectActivityResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/risks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List project risk register items */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated risk items */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedRiskItems"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a risk item on a project */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateRiskItemRequest"];
+                };
+            };
+            responses: {
+                /** @description Created risk item */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RiskItemResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/risks/{riskId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a risk item on a project */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    riskId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateRiskItemRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated risk item */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RiskItemResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/admin/custom-fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List custom field definitions with draft/publish status */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                    entity_type?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated custom field definitions */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedCustomFieldDefinitions"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a custom field definition (DRAFT or PUBLISHED) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateCustomFieldDefinitionRequest"];
+                };
+            };
+            responses: {
+                /** @description Created custom field definition */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CustomFieldDefinitionResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/custom-fields/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reorder custom field definitions for an entity type */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReorderCustomFieldsRequest"];
+                };
+            };
+            responses: {
+                /** @description Reordered custom field definitions */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CustomFieldListResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/custom-fields/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a custom field definition */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeleteResultResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Update a custom field definition */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateCustomFieldDefinitionRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated custom field definition */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CustomFieldDefinitionResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/admin/custom-fields/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish a custom field definition so runtime Zod enforcement activates on writes */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Published custom field definition */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CustomFieldDefinitionResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/custom-fields/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revert a custom field definition back to DRAFT */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Unpublished custom field definition */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CustomFieldDefinitionResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/approval-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List approval rules */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated approval rules */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedApprovalRules"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create an approval rule (dept/request type/amount -> ordered approval steps) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateApprovalRuleRequest"];
+                };
+            };
+            responses: {
+                /** @description Created approval rule */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApprovalRuleResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/approval-rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an approval rule */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeleteResultResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Update an approval rule */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateApprovalRuleRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated approval rule */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApprovalRuleResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/admin/numbering-sequences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List document numbering sequences */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated numbering sequences */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedNumberingSequences"];
+                    };
+                };
+            };
+        };
+        /** Configure or update a numbering sequence prefix and padding */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpsertNumberingSequenceRequest"];
+                };
+            };
+            responses: {
+                /** @description Saved numbering sequence */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NumberingSequenceResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/branding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get current company branding settings */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Company branding profile */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanyResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update company branding (name, legal_name, accent_color, logo_url) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateBrandingRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated company branding */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanyResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/admin/branding/logo-presign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate R2 presigned upload/download URLs for company logo */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BrandingPresignRequest"];
+                };
+            };
+            responses: {
+                /** @description Presigned logo upload URL */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PresignDocumentResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List role policies and default approval limits */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Role policies */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RolePolicyListResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/roles/{role}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update role policy and approval limit */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    role: "DEVELOPER_ADMIN" | "COMPANY_OWNER" | "DEPARTMENT_LEAD" | "FINANCE_OFFICER" | "MEMBER";
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateRolePolicyRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated role policy */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RolePolicyResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/admin/companies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 1-click isolated Company 2 provisioning template (zero Group layer, USD/KHR, clean slate) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ProvisionCompanyRequest"];
+                };
+            };
+            responses: {
+                /** @description Provisioned isolated company */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProvisionCompanyResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/currencies/history": {
         parameters: {
             query?: never;
@@ -4149,6 +6077,1030 @@ export interface components {
             currencyCode?: string;
             amount?: string;
         };
+        PaginatedSaasSubscriptions: {
+            data: components["schemas"]["SaasSubscription"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        SaasSubscription: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            department_id: string | null;
+            name: string;
+            vendor: string;
+            /** @enum {string} */
+            billing_cycle: "MONTHLY" | "QUARTERLY" | "ANNUAL" | "CUSTOM";
+            seat_count: number;
+            cost: string;
+            currency_code: string;
+            exchange_rate_to_base: string;
+            base_currency_code: string;
+            base_cost: string;
+            renewal_date: string;
+            auto_renew: boolean;
+            /** @enum {string} */
+            status: "ACTIVE" | "PAUSED" | "CANCELLED" | "EXPIRED";
+            notes: string | null;
+            custom_fields?: unknown;
+            /** Format: uuid */
+            created_by_user_id: string | null;
+            created_at: string;
+            updated_at: string;
+        };
+        SaasSubscriptionResponse: {
+            data: components["schemas"]["SaasSubscription"];
+        };
+        CreateSaasSubscriptionRequest: {
+            /** Format: uuid */
+            department_id?: string | null;
+            name?: string;
+            vendor: string;
+            /**
+             * @default MONTHLY
+             * @enum {string}
+             */
+            billing_cycle: "MONTHLY" | "QUARTERLY" | "ANNUAL" | "CUSTOM";
+            /** @default 1 */
+            seat_count: number;
+            cost: string;
+            currency_code?: string;
+            renewal_date: string;
+            /** @default true */
+            auto_renew: boolean;
+            /**
+             * @default ACTIVE
+             * @enum {string}
+             */
+            status: "ACTIVE" | "PAUSED" | "CANCELLED" | "EXPIRED";
+            notes?: string | null;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        UpdateSaasSubscriptionRequest: {
+            /** Format: uuid */
+            department_id?: string | null;
+            name?: string;
+            vendor?: string;
+            /** @enum {string} */
+            billing_cycle?: "MONTHLY" | "QUARTERLY" | "ANNUAL" | "CUSTOM";
+            seat_count?: number;
+            cost?: string;
+            currency_code?: string;
+            renewal_date?: string;
+            auto_renew?: boolean;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PAUSED" | "CANCELLED" | "EXPIRED";
+            notes?: string | null;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        PaginatedDomainSslAssets: {
+            data: components["schemas"]["DomainSslAsset"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        DomainSslAsset: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            department_id: string | null;
+            domain_name: string;
+            registrar: string;
+            ssl_expiry_date: string | null;
+            domain_expiry_date: string;
+            auto_renew: boolean;
+            cost: string;
+            currency_code: string;
+            exchange_rate_to_base: string;
+            base_currency_code: string;
+            base_cost: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "EXPIRING_SOON" | "EXPIRED" | "TRANSFERRED" | "CANCELLED";
+            notes: string | null;
+            custom_fields?: unknown;
+            /** Format: uuid */
+            created_by_user_id: string | null;
+            created_at: string;
+            updated_at: string;
+        };
+        DomainSslAssetResponse: {
+            data: components["schemas"]["DomainSslAsset"];
+        };
+        CreateDomainSslAssetRequest: {
+            /** Format: uuid */
+            department_id?: string | null;
+            domain_name: string;
+            registrar: string;
+            ssl_expiry_date?: string | null;
+            domain_expiry_date: string;
+            /** @default true */
+            auto_renew: boolean;
+            /** @default 0.0000 */
+            cost: string;
+            currency_code?: string;
+            /**
+             * @default ACTIVE
+             * @enum {string}
+             */
+            status: "ACTIVE" | "EXPIRING_SOON" | "EXPIRED" | "TRANSFERRED" | "CANCELLED";
+            notes?: string | null;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        UpdateDomainSslAssetRequest: {
+            /** Format: uuid */
+            department_id?: string | null;
+            registrar?: string;
+            ssl_expiry_date?: string | null;
+            domain_expiry_date?: string;
+            auto_renew?: boolean;
+            cost?: string;
+            currency_code?: string;
+            /** @enum {string} */
+            status?: "ACTIVE" | "EXPIRING_SOON" | "EXPIRED" | "TRANSFERRED" | "CANCELLED";
+            notes?: string | null;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        PaginatedHardwareAssets: {
+            data: components["schemas"]["HardwareAsset"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        HardwareAsset: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            department_id: string | null;
+            asset_tag: string;
+            category: string;
+            model_name: string;
+            serial_number: string | null;
+            warranty_expiry: string | null;
+            purchase_cost: string | null;
+            currency_code: string;
+            /** Format: uuid */
+            purchase_commitment_id: string | null;
+            /** Format: uuid */
+            assigned_employee_id: string | null;
+            assigned_employee_name?: string | null;
+            /** @enum {string} */
+            status: "IN_STOCK" | "ASSIGNED" | "MAINTENANCE" | "RETIRED" | "LOST";
+            notes: string | null;
+            custom_fields?: unknown;
+            /** Format: uuid */
+            created_by_user_id: string | null;
+            created_at: string;
+            updated_at: string;
+        };
+        HardwareAssetResponse: {
+            data: components["schemas"]["HardwareAsset"];
+        };
+        CreateHardwareAssetRequest: {
+            /** Format: uuid */
+            department_id?: string | null;
+            asset_tag: string;
+            category: string;
+            model_name: string;
+            serial_number?: string | null;
+            warranty_expiry?: string | null;
+            purchase_cost?: string | null;
+            currency_code?: string;
+            /** Format: uuid */
+            purchase_commitment_id?: string | null;
+            /** Format: uuid */
+            assigned_employee_id?: string | null;
+            /** @enum {string} */
+            status?: "IN_STOCK" | "ASSIGNED" | "MAINTENANCE" | "RETIRED" | "LOST";
+            notes?: string | null;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        UpdateHardwareAssetRequest: {
+            /** Format: uuid */
+            department_id?: string | null;
+            category?: string;
+            model_name?: string;
+            serial_number?: string | null;
+            warranty_expiry?: string | null;
+            purchase_cost?: string | null;
+            currency_code?: string;
+            /** Format: uuid */
+            purchase_commitment_id?: string | null;
+            /** Format: uuid */
+            assigned_employee_id?: string | null;
+            /** @enum {string} */
+            status?: "IN_STOCK" | "ASSIGNED" | "MAINTENANCE" | "RETIRED" | "LOST";
+            notes?: string | null;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        PaginatedItTicketRequests: {
+            data: components["schemas"]["ItTicketRequest"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        ItTicketRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            ticket_no: string;
+            /** Format: uuid */
+            department_id: string | null;
+            /** Format: uuid */
+            requester_user_id: string;
+            /** Format: uuid */
+            assigned_to_user_id: string | null;
+            title: string;
+            description: string | null;
+            /** @enum {string} */
+            request_kind: "PURCHASE" | "SUPPORT";
+            /** @enum {string} */
+            priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+            estimated_cost: string | null;
+            currency_code: string;
+            /** Format: uuid */
+            budget_line_id: string | null;
+            /** Format: uuid */
+            linked_payment_request_id: string | null;
+            /** @enum {string} */
+            status: "OPEN" | "IN_PROGRESS" | "PENDING_FINANCE" | "RESOLVED" | "CLOSED" | "CANCELLED";
+            resolved_at: string | null;
+            custom_fields?: unknown;
+            created_at: string;
+            updated_at: string;
+        };
+        ItTicketRequestResponse: {
+            data: components["schemas"]["ItTicketRequest"];
+        };
+        CreateItTicketRequest: {
+            /** Format: uuid */
+            department_id?: string | null;
+            /** Format: uuid */
+            assigned_to_user_id?: string | null;
+            title: string;
+            description?: string | null;
+            /** @enum {string} */
+            request_kind: "PURCHASE" | "SUPPORT";
+            /**
+             * @default MEDIUM
+             * @enum {string}
+             */
+            priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+            estimated_cost?: string | null;
+            currency_code?: string;
+            /** Format: uuid */
+            budget_line_id?: string | null;
+            /** @default false */
+            route_to_finance: boolean;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        UpdateItTicketRequest: {
+            /** Format: uuid */
+            assigned_to_user_id?: string | null;
+            title?: string;
+            description?: string | null;
+            /** @enum {string} */
+            priority?: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+            estimated_cost?: string | null;
+            /** Format: uuid */
+            budget_line_id?: string | null;
+            /** @enum {string} */
+            status?: "OPEN" | "IN_PROGRESS" | "PENDING_FINANCE" | "RESOLVED" | "CLOSED" | "CANCELLED";
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        RouteItTicketToFinanceRequest: {
+            /** Format: uuid */
+            budget_line_id?: string | null;
+            /** Format: uuid */
+            department_id?: string;
+            estimated_cost?: string;
+            currency_code?: string;
+        };
+        PaginatedInAppNotifications: {
+            data: components["schemas"]["InAppNotification"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        InAppNotification: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            user_id: string | null;
+            category: string;
+            entity_type: string;
+            entity_id: string;
+            alert_threshold_days: number | null;
+            dedupe_key: string;
+            title: string;
+            message: string;
+            severity: string;
+            deep_link: string | null;
+            is_read: boolean;
+            telegram_sent: boolean;
+            created_at: string;
+        };
+        InAppNotificationResponse: {
+            data: components["schemas"]["InAppNotification"];
+        };
+        CheckRenewalsResponse: {
+            data: {
+                reference_date: string;
+                checked_subscriptions: number;
+                checked_domains: number;
+                dispatched_count: number;
+                skipped_duplicates: number;
+                telegram_sent_count: number;
+                alerts: components["schemas"]["InAppNotification"][];
+            };
+        };
+        CheckRenewalsRequest: {
+            reference_date?: string;
+        };
+        RequestsKanbanResponse: {
+            data: {
+                columns: {
+                    /** @enum {string} */
+                    status: "DRAFT" | "PENDING_APPROVAL" | "APPROVED" | "COMMITTED" | "PAID" | "REJECTED";
+                    total: number;
+                    page: number;
+                    pageSize: number;
+                    totalPages: number;
+                    totalBaseAmount: string;
+                    items: components["schemas"]["PaymentRequest"][];
+                }[];
+            };
+        };
+        PaymentRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            request_no: string;
+            /** Format: uuid */
+            department_id: string;
+            /** Format: uuid */
+            budget_line_id: string | null;
+            /** Format: uuid */
+            request_type_id: string | null;
+            /** Format: uuid */
+            payee_id: string | null;
+            /** Format: uuid */
+            requester_user_id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string} */
+            status: "DRAFT" | "PENDING_APPROVAL" | "APPROVED" | "REJECTED" | "CANCELLED" | "COMMITTED" | "PAID";
+            subtotal_amount: string;
+            tax_amount: string;
+            total_amount: string;
+            tax_invoice_no: string | null;
+            tax_note: string | null;
+            currency_code: string;
+            exchange_rate_to_base: string;
+            base_currency_code: string;
+            base_amount: string;
+            over_budget_justification: string | null;
+            /** Format: uuid */
+            emergency_override_by_user_id: string | null;
+            emergency_override_reason: string | null;
+            emergency_override_at: string | null;
+            needed_by_date: string | null;
+            submitted_at: string | null;
+            approved_at: string | null;
+            rejected_at: string | null;
+            cancelled_at: string | null;
+            cancel_reason: string | null;
+            custom_fields?: unknown;
+            approval_steps?: components["schemas"]["ApprovalStep"][];
+            created_at: string;
+            updated_at: string;
+        };
+        ApprovalStep: {
+            /** Format: uuid */
+            id: string;
+            step_order: number;
+            /** @enum {string} */
+            required_role: "DEVELOPER_ADMIN" | "COMPANY_OWNER" | "DEPARTMENT_LEAD" | "FINANCE_OFFICER" | "MEMBER";
+            /** Format: uuid */
+            approver_user_id: string | null;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "SKIPPED";
+            decision_note: string | null;
+            decided_at: string | null;
+        };
+        ProjectsKanbanResponse: {
+            data: {
+                columns: {
+                    /** @enum {string} */
+                    status: "TODO" | "IN_PROGRESS" | "BLOCKED" | "DONE";
+                    total: number;
+                    page: number;
+                    pageSize: number;
+                    totalPages: number;
+                    items: (components["schemas"]["ProjectActivity"] & {
+                        project_no: string;
+                        project_name: string;
+                        phase_name: string;
+                    })[];
+                }[];
+            };
+        };
+        ProjectActivity: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            project_id: string;
+            /** Format: uuid */
+            phase_id: string;
+            name: string;
+            description: string | null;
+            weight: string;
+            percent_complete: string;
+            baseline_start: string | null;
+            baseline_end: string | null;
+            actual_start: string | null;
+            actual_end: string | null;
+            /** @enum {string} */
+            status: "TODO" | "IN_PROGRESS" | "BLOCKED" | "DONE";
+            sort_order: number;
+            /** Format: uuid */
+            assignee_user_id: string | null;
+            custom_fields?: unknown;
+            created_at: string;
+            updated_at: string;
+        };
+        PaginatedProjects: {
+            data: components["schemas"]["Project"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        Project: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            project_no: string;
+            /** Format: uuid */
+            department_id: string;
+            department_name?: string;
+            /** Format: uuid */
+            budget_id: string | null;
+            name: string;
+            description: string | null;
+            /** @enum {string} */
+            status: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
+            start_date: string | null;
+            target_end_date: string | null;
+            actual_end_date: string | null;
+            weighted_progress: string;
+            custom_fields?: unknown;
+            /** Format: uuid */
+            created_by_user_id: string | null;
+            phases?: components["schemas"]["ProjectPhase"][];
+            risks?: components["schemas"]["RiskItem"][];
+            created_at: string;
+            updated_at: string;
+        };
+        ProjectPhase: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            project_id: string;
+            name: string;
+            sort_order: number;
+            weight: string;
+            weighted_progress?: string;
+            activities?: components["schemas"]["ProjectActivity"][];
+            created_at: string;
+            updated_at: string;
+        };
+        RiskItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            project_id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string} */
+            likelihood: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+            /** @enum {string} */
+            impact: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+            mitigation_plan: string | null;
+            /** Format: uuid */
+            owner_user_id: string | null;
+            due_date: string | null;
+            /** @enum {string} */
+            status: "OPEN" | "MITIGATING" | "CLOSED";
+            created_at: string;
+            updated_at: string;
+        };
+        ProjectResponse: {
+            data: components["schemas"]["Project"];
+        };
+        CreateProjectRequest: {
+            /** Format: uuid */
+            department_id: string;
+            /** Format: uuid */
+            budget_id?: string | null;
+            name: string;
+            description?: string | null;
+            /**
+             * @default PLANNING
+             * @enum {string}
+             */
+            status: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
+            start_date?: string | null;
+            target_end_date?: string | null;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+            phases?: {
+                name: string;
+                /** @default 0 */
+                sort_order: number;
+                /** @default 1.0000 */
+                weight: string;
+                activities?: {
+                    name: string;
+                    description?: string | null;
+                    /** @default 1.0000 */
+                    weight: string;
+                    /** @default 0.00 */
+                    percent_complete: string;
+                    baseline_start?: string | null;
+                    baseline_end?: string | null;
+                    actual_start?: string | null;
+                    actual_end?: string | null;
+                    /**
+                     * @default TODO
+                     * @enum {string}
+                     */
+                    status: "TODO" | "IN_PROGRESS" | "BLOCKED" | "DONE";
+                    /** @default 0 */
+                    sort_order: number;
+                    /** Format: uuid */
+                    assignee_user_id?: string | null;
+                    custom_fields?: {
+                        [key: string]: unknown;
+                    };
+                }[];
+            }[];
+        };
+        UpdateProjectRequest: {
+            /** Format: uuid */
+            department_id?: string;
+            /** Format: uuid */
+            budget_id?: string | null;
+            name?: string;
+            description?: string | null;
+            /** @enum {string} */
+            status?: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
+            start_date?: string | null;
+            target_end_date?: string | null;
+            actual_end_date?: string | null;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        ProjectGanttResponse: {
+            data: {
+                project: components["schemas"]["Project"];
+                weighted_progress: string;
+                phases: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    sort_order: number;
+                    weight: string;
+                    weighted_progress: string;
+                    baseline_start: string | null;
+                    baseline_end: string | null;
+                    actual_start: string | null;
+                    actual_end: string | null;
+                    activities: {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        phase_id: string;
+                        name: string;
+                        weight: string;
+                        percent_complete: string;
+                        /** @enum {string} */
+                        status: "TODO" | "IN_PROGRESS" | "BLOCKED" | "DONE";
+                        baseline_start: string | null;
+                        baseline_end: string | null;
+                        actual_start: string | null;
+                        actual_end: string | null;
+                        slippage_days: number;
+                        is_delayed: boolean;
+                        /** Format: uuid */
+                        assignee_user_id: string | null;
+                    }[];
+                }[];
+                summary: {
+                    total_phases: number;
+                    total_activities: number;
+                    completed_activities: number;
+                    delayed_activities: number;
+                };
+            };
+        };
+        ProjectPhaseResponse: {
+            data: components["schemas"]["ProjectPhase"];
+        };
+        UpdateProjectPhaseRequest: {
+            name?: string;
+            sort_order?: number;
+            weight?: string;
+        };
+        ProjectActivityResponse: {
+            data: components["schemas"]["ProjectActivity"];
+        };
+        CreateActivityForProjectRequest: {
+            name: string;
+            description?: string | null;
+            /** @default 1.0000 */
+            weight: string;
+            /** @default 0.00 */
+            percent_complete: string;
+            baseline_start?: string | null;
+            baseline_end?: string | null;
+            actual_start?: string | null;
+            actual_end?: string | null;
+            /**
+             * @default TODO
+             * @enum {string}
+             */
+            status: "TODO" | "IN_PROGRESS" | "BLOCKED" | "DONE";
+            /** @default 0 */
+            sort_order: number;
+            /** Format: uuid */
+            assignee_user_id?: string | null;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+            /** Format: uuid */
+            phase_id: string;
+        };
+        UpdateProjectActivityRequest: {
+            /** Format: uuid */
+            phase_id?: string;
+            name?: string;
+            description?: string | null;
+            weight?: string;
+            percent_complete?: string;
+            baseline_start?: string | null;
+            baseline_end?: string | null;
+            actual_start?: string | null;
+            actual_end?: string | null;
+            /** @enum {string} */
+            status?: "TODO" | "IN_PROGRESS" | "BLOCKED" | "DONE";
+            sort_order?: number;
+            /** Format: uuid */
+            assignee_user_id?: string | null;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        PaginatedRiskItems: {
+            data: components["schemas"]["RiskItem"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        RiskItemResponse: {
+            data: components["schemas"]["RiskItem"];
+        };
+        CreateRiskItemRequest: {
+            title: string;
+            description?: string | null;
+            /**
+             * @default MEDIUM
+             * @enum {string}
+             */
+            likelihood: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+            /**
+             * @default MEDIUM
+             * @enum {string}
+             */
+            impact: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+            mitigation_plan?: string | null;
+            /** Format: uuid */
+            owner_user_id?: string | null;
+            due_date?: string | null;
+            /**
+             * @default OPEN
+             * @enum {string}
+             */
+            status: "OPEN" | "MITIGATING" | "CLOSED";
+        };
+        UpdateRiskItemRequest: {
+            title?: string;
+            description?: string | null;
+            /** @enum {string} */
+            likelihood?: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+            /** @enum {string} */
+            impact?: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+            mitigation_plan?: string | null;
+            /** Format: uuid */
+            owner_user_id?: string | null;
+            due_date?: string | null;
+            /** @enum {string} */
+            status?: "OPEN" | "MITIGATING" | "CLOSED";
+        };
+        PaginatedCustomFieldDefinitions: {
+            data: components["schemas"]["CustomFieldDefinition"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        CustomFieldDefinition: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            entity_type: string;
+            field_key: string;
+            label: string;
+            field_type: string;
+            is_required: boolean;
+            options_json?: unknown;
+            validation_rules_json?: unknown;
+            sort_order: number;
+            version: number;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED";
+            created_at: string;
+            updated_at: string;
+        };
+        CustomFieldDefinitionResponse: {
+            data: components["schemas"]["CustomFieldDefinition"];
+        };
+        CreateCustomFieldDefinitionRequest: {
+            entity_type: string;
+            field_key: string;
+            label: string;
+            /** @enum {string} */
+            field_type: "TEXT" | "TEXTAREA" | "NUMBER" | "DECIMAL" | "BOOLEAN" | "DATE" | "SELECT" | "MULTI_SELECT" | "EMAIL" | "URL";
+            /** @default false */
+            is_required: boolean;
+            options_json?: unknown;
+            validation_rules_json?: {
+                [key: string]: unknown;
+            } | null;
+            /** @default 0 */
+            sort_order: number;
+            /**
+             * @default DRAFT
+             * @enum {string}
+             */
+            status: "DRAFT" | "PUBLISHED";
+        };
+        CustomFieldListResponse: {
+            data: components["schemas"]["CustomFieldDefinition"][];
+        };
+        ReorderCustomFieldsRequest: {
+            entity_type: string;
+            ordered_ids: string[];
+        };
+        UpdateCustomFieldDefinitionRequest: {
+            label?: string;
+            /** @enum {string} */
+            field_type?: "TEXT" | "TEXTAREA" | "NUMBER" | "DECIMAL" | "BOOLEAN" | "DATE" | "SELECT" | "MULTI_SELECT" | "EMAIL" | "URL";
+            is_required?: boolean;
+            options_json?: unknown;
+            validation_rules_json?: {
+                [key: string]: unknown;
+            } | null;
+            sort_order?: number;
+            /** @enum {string} */
+            status?: "DRAFT" | "PUBLISHED";
+        };
+        DeleteResultResponse: {
+            data: {
+                /** @enum {boolean} */
+                deleted: true;
+                /** Format: uuid */
+                id: string;
+            };
+        };
+        PaginatedApprovalRules: {
+            data: components["schemas"]["ApprovalRule"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        ApprovalRule: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            name: string;
+            /** Format: uuid */
+            department_id: string | null;
+            /** Format: uuid */
+            request_type_id: string | null;
+            min_amount_base: string;
+            max_amount_base: string | null;
+            steps_json: {
+                step_order: number;
+                /** @enum {string} */
+                required_role: "DEVELOPER_ADMIN" | "COMPANY_OWNER" | "DEPARTMENT_LEAD" | "FINANCE_OFFICER" | "MEMBER";
+            }[];
+            priority: number;
+            is_active: boolean;
+            version: number;
+            created_at: string;
+            updated_at: string;
+        };
+        ApprovalRuleResponse: {
+            data: components["schemas"]["ApprovalRule"];
+        };
+        CreateApprovalRuleRequest: {
+            name: string;
+            /** Format: uuid */
+            department_id?: string | null;
+            /** Format: uuid */
+            request_type_id?: string | null;
+            /** @default 0.0000 */
+            min_amount_base: string;
+            max_amount_base?: string | null;
+            steps_json: {
+                step_order: number;
+                /** @enum {string} */
+                required_role: "DEVELOPER_ADMIN" | "COMPANY_OWNER" | "DEPARTMENT_LEAD" | "FINANCE_OFFICER" | "MEMBER";
+            }[];
+            /** @default 0 */
+            priority: number;
+            /** @default true */
+            is_active: boolean;
+        };
+        UpdateApprovalRuleRequest: {
+            name?: string;
+            /** Format: uuid */
+            department_id?: string | null;
+            /** Format: uuid */
+            request_type_id?: string | null;
+            min_amount_base?: string;
+            max_amount_base?: string | null;
+            steps_json?: {
+                step_order: number;
+                /** @enum {string} */
+                required_role: "DEVELOPER_ADMIN" | "COMPANY_OWNER" | "DEPARTMENT_LEAD" | "FINANCE_OFFICER" | "MEMBER";
+            }[];
+            priority?: number;
+            is_active?: boolean;
+        };
+        PaginatedNumberingSequences: {
+            data: components["schemas"]["NumberingSequence"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        NumberingSequence: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            entity_type: string;
+            prefix: string;
+            include_year: boolean;
+            current_seq: number;
+            padding: number;
+            preview: string;
+            created_at: string;
+            updated_at: string;
+        };
+        NumberingSequenceResponse: {
+            data: components["schemas"]["NumberingSequence"];
+        };
+        UpsertNumberingSequenceRequest: {
+            entity_type: string;
+            prefix: string;
+            /** @default true */
+            include_year: boolean;
+            current_seq?: number;
+            /** @default 4 */
+            padding: number;
+        };
+        UpdateBrandingRequest: {
+            name?: string;
+            legal_name?: string;
+            logo_url?: string | null;
+            accent_color?: string;
+            fiscal_year_start_month?: number;
+        };
+        PresignDocumentResponse: {
+            data: {
+                attachment: components["schemas"]["DocumentAttachment"];
+                uploadUrl: string;
+                downloadUrl: string;
+                expiresInSeconds: number;
+                /** @enum {string} */
+                storageProvider: "R2" | "LOCAL_TEST";
+            };
+        };
+        DocumentAttachment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            entity_type: string;
+            entity_id: string;
+            doc_type: string;
+            file_name: string;
+            mime_type: string;
+            size_bytes: number;
+            storage_key: string;
+            storage_provider: string;
+            /** @enum {string} */
+            status: "PENDING_UPLOAD" | "UPLOADED" | "DELETED";
+            /** Format: uuid */
+            uploaded_by_user_id: string | null;
+            created_at: string;
+            updated_at: string;
+        };
+        BrandingPresignRequest: {
+            file_name: string;
+            mime_type: string;
+            size_bytes?: number;
+        };
+        RolePolicyListResponse: {
+            data: components["schemas"]["RolePolicy"][];
+        };
+        RolePolicy: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** @enum {string} */
+            role: "DEVELOPER_ADMIN" | "COMPANY_OWNER" | "DEPARTMENT_LEAD" | "FINANCE_OFFICER" | "MEMBER";
+            display_name: string;
+            default_approval_limit_base: string;
+            max_approval_limit_base: string | null;
+            can_approve_over_budget: boolean;
+            can_manage_studio: boolean;
+            permissions_json: {
+                [key: string]: unknown;
+            };
+            member_count?: number;
+            created_at: string;
+            updated_at: string;
+        };
+        RolePolicyResponse: {
+            data: components["schemas"]["RolePolicy"];
+        };
+        UpdateRolePolicyRequest: {
+            display_name?: string;
+            default_approval_limit_base?: string;
+            max_approval_limit_base?: string | null;
+            can_approve_over_budget?: boolean;
+            can_manage_studio?: boolean;
+            permissions_json?: {
+                [key: string]: unknown;
+            };
+        };
+        ProvisionCompanyResponse: {
+            data: {
+                company: components["schemas"]["Company"];
+                departments: components["schemas"]["Department"][];
+                currencies: components["schemas"]["Currency"][];
+                numbering_sequences: components["schemas"]["NumberingSequence"][];
+                role_policies: components["schemas"]["RolePolicy"][];
+                owner_membership: components["schemas"]["MembershipSummary"];
+            };
+        };
+        ProvisionCompanyRequest: {
+            name: string;
+            legal_name: string;
+            /** @default #1E293B */
+            accent_color: string;
+            /** @default 1 */
+            fiscal_year_start_month: number;
+            /** @default 4065.000000 */
+            khr_rate_to_base: string;
+            departments?: {
+                code: string;
+                name: string;
+            }[];
+            /** Format: email */
+            owner_email?: string;
+            owner_name?: string;
+            owner_password?: string;
+        };
         PaginatedExchangeRateHistory: {
             data: components["schemas"]["ExchangeRateHistory"][];
             meta: components["schemas"]["PaginationMeta"];
@@ -4521,64 +7473,6 @@ export interface components {
             data: components["schemas"]["PaymentRequest"][];
             meta: components["schemas"]["PaginationMeta"];
         };
-        PaymentRequest: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            company_id: string;
-            request_no: string;
-            /** Format: uuid */
-            department_id: string;
-            /** Format: uuid */
-            budget_line_id: string | null;
-            /** Format: uuid */
-            request_type_id: string | null;
-            /** Format: uuid */
-            payee_id: string | null;
-            /** Format: uuid */
-            requester_user_id: string;
-            title: string;
-            description: string | null;
-            /** @enum {string} */
-            status: "DRAFT" | "PENDING_APPROVAL" | "APPROVED" | "REJECTED" | "CANCELLED" | "COMMITTED" | "PAID";
-            subtotal_amount: string;
-            tax_amount: string;
-            total_amount: string;
-            tax_invoice_no: string | null;
-            tax_note: string | null;
-            currency_code: string;
-            exchange_rate_to_base: string;
-            base_currency_code: string;
-            base_amount: string;
-            over_budget_justification: string | null;
-            /** Format: uuid */
-            emergency_override_by_user_id: string | null;
-            emergency_override_reason: string | null;
-            emergency_override_at: string | null;
-            needed_by_date: string | null;
-            submitted_at: string | null;
-            approved_at: string | null;
-            rejected_at: string | null;
-            cancelled_at: string | null;
-            cancel_reason: string | null;
-            custom_fields?: unknown;
-            approval_steps?: components["schemas"]["ApprovalStep"][];
-            created_at: string;
-            updated_at: string;
-        };
-        ApprovalStep: {
-            /** Format: uuid */
-            id: string;
-            step_order: number;
-            /** @enum {string} */
-            required_role: "DEVELOPER_ADMIN" | "COMPANY_OWNER" | "DEPARTMENT_LEAD" | "FINANCE_OFFICER" | "MEMBER";
-            /** Format: uuid */
-            approver_user_id: string | null;
-            /** @enum {string} */
-            status: "PENDING" | "APPROVED" | "REJECTED" | "SKIPPED";
-            decision_note: string | null;
-            decided_at: string | null;
-        };
         PaymentRequestResponse: {
             data: components["schemas"]["PaymentRequest"];
         };
@@ -4818,36 +7712,6 @@ export interface components {
         PaginatedDocuments: {
             data: components["schemas"]["DocumentAttachment"][];
             meta: components["schemas"]["PaginationMeta"];
-        };
-        DocumentAttachment: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            company_id: string;
-            entity_type: string;
-            entity_id: string;
-            doc_type: string;
-            file_name: string;
-            mime_type: string;
-            size_bytes: number;
-            storage_key: string;
-            storage_provider: string;
-            /** @enum {string} */
-            status: "PENDING_UPLOAD" | "UPLOADED" | "DELETED";
-            /** Format: uuid */
-            uploaded_by_user_id: string | null;
-            created_at: string;
-            updated_at: string;
-        };
-        PresignDocumentResponse: {
-            data: {
-                attachment: components["schemas"]["DocumentAttachment"];
-                uploadUrl: string;
-                downloadUrl: string;
-                expiresInSeconds: number;
-                /** @enum {string} */
-                storageProvider: "R2" | "LOCAL_TEST";
-            };
         };
         PresignDocumentRequest: {
             entity_type: string;
@@ -5307,6 +8171,9 @@ export interface components {
                     installments: number;
                     leaves: number;
                     holidays: number;
+                    saas_renewals: number;
+                    domain_expiries: number;
+                    ssl_expiries: number;
                     total: number;
                 };
             };
@@ -5314,7 +8181,7 @@ export interface components {
         ScheduleEvent: {
             id: string;
             /** @enum {string} */
-            event_type: "INSTALLMENT_DUE" | "EMPLOYEE_LEAVE" | "HOLIDAY";
+            event_type: "INSTALLMENT_DUE" | "EMPLOYEE_LEAVE" | "HOLIDAY" | "SAAS_RENEWAL" | "DOMAIN_EXPIRY" | "SSL_EXPIRY";
             title: string;
             start_date: string;
             end_date: string;

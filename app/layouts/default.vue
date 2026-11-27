@@ -14,6 +14,7 @@ import {
   Languages,
   LayoutDashboard,
   LogOut,
+  MonitorCog,
   Moon,
   PieChart,
   Receipt,
@@ -28,7 +29,7 @@ import {
   type DepartmentFilter,
 } from '~/stores/app'
 import { useLocaleSwitcher } from '~/composables/useLocaleShortcut'
-import { useApiClient } from '~/composables/useApiClient'
+import { useApiClient, type InAppNotification } from '~/composables/useApiClient'
 
 const route = useRoute()
 const router = useRouter()
@@ -38,12 +39,46 @@ const { t } = useI18n()
 const { locale, toggleLocale } = useLocaleSwitcher()
 
 const notificationsOpen = ref(false)
+const alerts = ref<InAppNotification[]>([])
+const unreadAlertsCount = ref(0)
+
+async function loadAlerts(): Promise<void> {
+  try {
+    const { data } = await api.GET('/api/v1/it/alerts', {
+      params: { query: { pageSize: 10, tab: 'UNREAD' } },
+    })
+    if (data) {
+      alerts.value = data.data
+      unreadAlertsCount.value = data.meta.tabCounts?.UNREAD ?? data.meta.total
+    }
+  } catch {
+    // Ignore when unauthenticated
+  }
+}
+
+async function markAlertRead(alert: InAppNotification): Promise<void> {
+  try {
+    await api.POST('/api/v1/it/alerts/{id}/read', {
+      params: { path: { id: alert.id } },
+    })
+    await loadAlerts()
+    notificationsOpen.value = false
+    if (alert.deep_link) {
+      await router.push(alert.deep_link)
+    } else {
+      await router.push('/it?view=alerts')
+    }
+  } catch {
+    notificationsOpen.value = false
+  }
+}
 
 const workspaceLinks = computed(() => [
   { to: '/budget', label: t('nav.budget'), icon: PieChart },
   { to: '/expenses', label: t('nav.expenses'), icon: Receipt },
   { to: '/payments', label: t('nav.payments'), icon: CreditCard },
   { to: '/hr', label: t('nav.hr'), icon: Users },
+  { to: '/it', label: t('nav.it'), icon: MonitorCog },
   { to: '/plan', label: t('nav.plan'), icon: FileSpreadsheet },
   { to: '/projects', label: t('nav.projects'), icon: FolderKanban },
   { to: '/schedule', label: t('nav.schedule'), icon: CalendarDays },
@@ -98,7 +133,7 @@ const currentBreadcrumb = computed(() => {
   return match?.label ?? path.replace('/', '')
 })
 
-const DEPT_SYNCED_ROUTES = new Set(['/', '/budget', '/expenses', '/payments', '/hr', '/plan', '/schedule'])
+const DEPT_SYNCED_ROUTES = new Set(['/', '/budget', '/expenses', '/payments', '/hr', '/it', '/plan', '/projects', '/schedule'])
 
 function handleDepartmentChange(event: Event): void {
   const target = event.target as HTMLSelectElement
@@ -174,6 +209,7 @@ onMounted(() => {
         legalName: data.company.legal_name,
         accentColor: data.company.accent_color,
         baseCurrency: appStore.baseCurrencyCode,
+        logoUrl: data.company.logo_url,
       })
       appStore.setUser({
         id: data.user.id,
@@ -205,6 +241,8 @@ onMounted(() => {
       appStore.setDepartments(data.data)
     }
   }).catch(() => {})
+
+  void loadAlerts()
 })
 
 onBeforeUnmount(() => {
@@ -223,7 +261,14 @@ onBeforeUnmount(() => {
       >
         <div v-if="!appStore.sidebarCollapsed" class="min-w-0 flex-1">
           <div class="flex items-center gap-2">
+            <img
+              v-if="appStore.activeCompany.logoUrl"
+              :src="appStore.activeCompany.logoUrl"
+              :alt="appStore.activeCompany.name"
+              class="h-7 w-7 shrink-0 rounded-md border border-[var(--jl-border)] object-cover bg-white"
+            />
             <span
+              v-else
               class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--jl-accent)] text-xs font-bold text-white"
             >
               JL
@@ -389,7 +434,7 @@ onBeforeUnmount(() => {
             <Building2 class="h-3.5 w-3.5 text-[var(--jl-gold)]" />
             {{ appStore.baseCurrencyCode }}
           </span>
-          <span class="font-mono">M2</span>
+          <span class="font-mono">M3</span>
         </div>
       </div>
     </aside>
@@ -475,12 +520,49 @@ onBeforeUnmount(() => {
               @click="notificationsOpen = !notificationsOpen"
             >
               <Bell class="h-4 w-4" />
+              <span
+                v-if="unreadAlertsCount > 0"
+                class="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--jl-accent)] px-1 text-[10px] font-bold text-white tabular-nums"
+              >
+                {{ unreadAlertsCount }}
+              </span>
             </UiButton>
             <div
               v-if="notificationsOpen"
-              class="absolute right-0 mt-2 w-64 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] p-3 text-xs text-[var(--jl-text-muted)]"
+              class="absolute right-0 mt-2 w-80 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] p-2 text-xs text-[var(--jl-text-muted)] shadow-sm"
             >
-              {{ t('header.noNotifications') }}
+              <div class="flex items-center justify-between border-b border-[var(--jl-border)] px-2 py-1.5">
+                <span class="font-semibold text-[var(--jl-text)]">{{ t('header.notifications') }}</span>
+                <NuxtLink
+                  to="/it?view=alerts"
+                  class="text-[11px] font-medium text-[var(--jl-accent)] underline"
+                  @click="notificationsOpen = false"
+                >
+                  {{ t('it.alerts.viewAll') }}
+                </NuxtLink>
+              </div>
+              <div v-if="alerts.length === 0" class="px-2 py-4 text-center">
+                {{ t('header.noNotifications') }}
+              </div>
+              <div v-else class="max-h-72 divide-y divide-[var(--jl-border)] overflow-y-auto">
+                <button
+                  v-for="alert in alerts"
+                  :key="alert.id"
+                  type="button"
+                  class="flex w-full flex-col gap-0.5 px-2 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer"
+                  @click="markAlertRead(alert)"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-medium text-[var(--jl-text)] truncate">{{ alert.title }}</span>
+                    <UiBadge :variant="alert.severity === 'CRITICAL' ? 'destructive' : 'warning'">
+                      {{ alert.severity }}
+                    </UiBadge>
+                  </div>
+                  <p class="text-[11px] text-[var(--jl-text-subtle)] line-clamp-2">
+                    {{ alert.message }}
+                  </p>
+                </button>
+              </div>
             </div>
           </div>
 
