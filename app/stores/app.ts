@@ -114,6 +114,13 @@ export const useAppStore = defineStore('jl-app', {
         state.user.role === 'COMPANY_OWNER'
       )
     },
+    canManageSecurity(state): boolean {
+      if (!state.user) return false
+      return (
+        state.user.role === 'DEVELOPER_ADMIN' ||
+        state.user.role === 'COMPANY_OWNER'
+      )
+    },
     canManageHr(state): boolean {
       if (!state.user) return false
       return (

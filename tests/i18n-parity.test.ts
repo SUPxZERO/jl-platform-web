@@ -99,6 +99,11 @@ describe('i18n translation parity', () => {
       'forecast.',
       'changeOrders.',
       'telegram.',
+      'workspaces.securityBackups.archive.',
+      'workspaces.securityBackups.backups.',
+      'workspaces.securityBackups.sessions.',
+      'workspaces.securityBackups.filters.',
+      'workspaces.securityBackups.diff.',
     ]
 
     for (const prefix of requiredPrefixes) {

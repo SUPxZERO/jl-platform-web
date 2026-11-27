@@ -206,6 +206,19 @@ export type DeleteFilterPresetResponse = ApiSchemas['DeleteFilterPresetResponse'
 export type GlobalSearchResponse = ApiSchemas['GlobalSearchResponse']
 export type SearchResultItem = ApiSchemas['SearchResultItem']
 
+// M5 Hardening, Security & Backups Schemas
+export type AuditDiffEntry = ApiSchemas['AuditDiffEntry']
+export type AuditLogDiffResponse = ApiSchemas['AuditLogDiffResponse']
+export type BackupRun = ApiSchemas['BackupRun']
+export type PaginatedBackupRuns = ApiSchemas['PaginatedBackupRuns']
+export type BackupRunResponse = ApiSchemas['BackupRunResponse']
+export type ArchiveExportCreateResponse = ApiSchemas['ArchiveExportCreateResponse']
+export type RestoreDrillVerification = ApiSchemas['RestoreDrillVerification']
+export type VerifyBackupRestoreResponse = ApiSchemas['VerifyBackupRestoreResponse']
+export type SecuritySession = ApiSchemas['SecuritySession']
+export type PaginatedSecuritySessions = ApiSchemas['PaginatedSecuritySessions']
+export type SecuritySessionResponse = ApiSchemas['SecuritySessionResponse']
+
 export interface ParsedApiError {
   code?: string
   message: string
