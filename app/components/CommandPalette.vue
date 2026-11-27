@@ -24,6 +24,7 @@ import {
   Search,
   Settings2,
   ShieldCheck,
+  Users,
 } from 'lucide-vue-next'
 import { useAppStore, type DepartmentFilter } from '~/stores/app'
 import { useLocaleSwitcher } from '~/composables/useLocaleShortcut'
@@ -97,6 +98,14 @@ const allItems = computed<CommandItem[]>(() => {
       hint: '/payments',
       icon: CreditCard,
       run: () => router.push('/payments'),
+    },
+    {
+      id: 'nav-hr',
+      group: 'navigation',
+      label: t('nav.hr'),
+      hint: '/hr',
+      icon: Users,
+      run: () => router.push('/hr'),
     },
     {
       id: 'nav-plan',

@@ -78,6 +78,12 @@ describe('i18n translation parity', () => {
       'plan.actions.',
       'payees.actions.',
       'receipts.',
+      'hr.tabs.',
+      'hr.employees.',
+      'hr.payroll.',
+      'schedule.categories.',
+      'schedule.icsModal.',
+      'schedule.holidaysModal.',
     ]
 
     for (const prefix of requiredPrefixes) {

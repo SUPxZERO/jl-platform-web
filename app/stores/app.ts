@@ -113,6 +113,22 @@ export const useAppStore = defineStore('jl-app', {
         state.user.role === 'COMPANY_OWNER'
       )
     },
+    canManageHr(state): boolean {
+      if (!state.user) return false
+      return (
+        state.user.role === 'DEVELOPER_ADMIN' ||
+        state.user.role === 'COMPANY_OWNER' ||
+        state.user.role === 'DEPARTMENT_LEAD'
+      )
+    },
+    canApproveHr(state): boolean {
+      if (!state.user) return false
+      return (
+        state.user.role === 'DEVELOPER_ADMIN' ||
+        state.user.role === 'COMPANY_OWNER' ||
+        state.user.role === 'DEPARTMENT_LEAD'
+      )
+    },
   },
   actions: {
     setCompanyProfile(profile: CompanyProfile): void {

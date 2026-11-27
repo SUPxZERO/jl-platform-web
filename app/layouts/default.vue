@@ -20,6 +20,7 @@ import {
   Settings2,
   ShieldCheck,
   Sun,
+  Users,
 } from 'lucide-vue-next'
 import {
   useAppStore,
@@ -42,6 +43,7 @@ const workspaceLinks = computed(() => [
   { to: '/budget', label: t('nav.budget'), icon: PieChart },
   { to: '/expenses', label: t('nav.expenses'), icon: Receipt },
   { to: '/payments', label: t('nav.payments'), icon: CreditCard },
+  { to: '/hr', label: t('nav.hr'), icon: Users },
   { to: '/plan', label: t('nav.plan'), icon: FileSpreadsheet },
   { to: '/projects', label: t('nav.projects'), icon: FolderKanban },
   { to: '/schedule', label: t('nav.schedule'), icon: CalendarDays },
@@ -96,7 +98,7 @@ const currentBreadcrumb = computed(() => {
   return match?.label ?? path.replace('/', '')
 })
 
-const DEPT_SYNCED_ROUTES = new Set(['/', '/budget', '/expenses', '/payments', '/plan'])
+const DEPT_SYNCED_ROUTES = new Set(['/', '/budget', '/expenses', '/payments', '/hr', '/plan', '/schedule'])
 
 function handleDepartmentChange(event: Event): void {
   const target = event.target as HTMLSelectElement
@@ -387,7 +389,7 @@ onBeforeUnmount(() => {
             <Building2 class="h-3.5 w-3.5 text-[var(--jl-gold)]" />
             {{ appStore.baseCurrencyCode }}
           </span>
-          <span class="font-mono">M1</span>
+          <span class="font-mono">M2</span>
         </div>
       </div>
     </aside>

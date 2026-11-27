@@ -19,6 +19,10 @@
     "@fontsource/noto-sans-khmer": "^5.2.5",
     "@nuxtjs/i18n": "^9.5.3",
     "@pinia/nuxt": "^0.11.0",
+    "@schedule-x/calendar": "^4.9.2",
+    "@schedule-x/events-service": "^4.9.2",
+    "@schedule-x/theme-default": "^4.9.2",
+    "@schedule-x/vue": "^4.1.0",
     "@tanstack/vue-query": "^5.76.1",
     "@tanstack/vue-table": "^8.21.3",
     "@vueuse/core": "^13.1.0",
@@ -30,6 +34,7 @@
     "pinia": "^3.0.2",
     "reka-ui": "^2.2.1",
     "tailwind-merge": "^3.3.0",
+    "temporal-polyfill": "^1.0.8",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0"
   },

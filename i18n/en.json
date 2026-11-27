@@ -14,6 +14,7 @@
     "budget": "Budget",
     "expenses": "Expenses",
     "payments": "Payments",
+    "hr": "HR & Payroll",
     "plan": "Plan",
     "projects": "Projects",
     "schedule": "Schedule",
@@ -164,6 +165,10 @@
       "subtitle": "Approved payment runs, historical currency rate locking, and bank vouchers.",
       "scaffoldBadge": "M1 Finance Target",
       "scaffoldNotice": "Payment execution, exchange rate snapshots, and voucher exports will connect here in Milestone 1."
+    },
+    "hr": {
+      "title": "Human Resources & Payroll",
+      "subtitle": "Employee directory, R2 contract/ID vault, monthly payroll batches, expense claims, advances, and leave."
     },
     "plan": {
       "title": "Operational & Cash-Flow Plan",
@@ -587,6 +592,187 @@
     "messages": {
       "created": "Payee created.",
       "updated": "Payee updated."
+    }
+  },
+  "hr": {
+    "tabs": {
+      "employees": "Employees",
+      "payroll": "Payroll Batches",
+      "claims": "Expense Claims",
+      "advances": "Cash Advances",
+      "leave": "Leave & Attendance"
+    },
+    "status": {
+      "active": "Active",
+      "onLeave": "On Leave",
+      "suspended": "Suspended",
+      "terminated": "Terminated",
+      "submitted": "Submitted",
+      "pending": "Pending",
+      "partiallySettled": "Partially Settled",
+      "settled": "Settled"
+    },
+    "employees": {
+      "fields": {
+        "code": "Employee Code",
+        "name": "Full Name",
+        "jobTitle": "Job Title",
+        "email": "Email",
+        "phone": "Phone",
+        "hireDate": "Hire Date",
+        "baseSalary": "Base Salary"
+      },
+      "actions": {
+        "newEmployee": "New Employee",
+        "edit": "Edit Profile",
+        "save": "Save Employee"
+      },
+      "messages": {
+        "created": "Employee record created.",
+        "updated": "Employee profile updated."
+      },
+      "compensationTitle": "Compensation & Bank Details",
+      "redactedBadge": "Restricted",
+      "salaryRedactedNotice": "Salary and bank details are hidden for your current role (HR & Company Manager only).",
+      "documentsTitle": "R2 Employee Vault (Contract & ID)",
+      "docContract": "Employment Contract",
+      "docNationalId": "National ID / Passport",
+      "docUploaded": "Uploaded",
+      "docMissing": "Not Uploaded",
+      "uploadDoc": "Upload / Replace",
+      "docPreviewHint": "Upload or click Preview on Contract or National ID to inspect it side-by-side."
+    },
+    "payroll": {
+      "columns": {
+        "batchNo": "Batch #",
+        "title": "Payroll Batch"
+      },
+      "fields": {
+        "year": "Year",
+        "month": "Month",
+        "headcount": "Headcount",
+        "allowances": "Allowances",
+        "deductions": "Deductions",
+        "advanceDeductions": "Advance Deductions",
+        "otherDeductions": "Other Deductions",
+        "netTotal": "Net Payable",
+        "autoPopulate": "Auto-populate active employees & approved advances",
+        "submitNotePlaceholder": "Optional note for Finance & Company Manager approval..."
+      },
+      "actions": {
+        "newBatch": "New Payroll Batch",
+        "createBatch": "Create Draft Batch",
+        "submitToFinance": "Submit -> Finance Payment Request",
+        "openFinanceRequest": "Open Finance Payment Request",
+        "exportExcel": "Export .xlsx",
+        "previewPdf": "Preview Khmer Payroll PDF"
+      },
+      "messages": {
+        "created": "Payroll batch created.",
+        "submitted": "Payroll batch submitted and consolidated Finance Payment Request created."
+      },
+      "submitTitle": "Submit Batch to Finance Approval Queue",
+      "linesTitle": "Employee Payroll Lines",
+      "linesRedactedNotice": "Individual salary lines are restricted to HR and Company Manager.",
+      "pdfPrompt": "Generate confidential Khmer Payroll Summary PDF with Noto Sans Khmer & bank snapshots."
+    },
+    "claims": {
+      "columns": {
+        "claimNo": "Claim #"
+      },
+      "claimDate": "Claim Date",
+      "createFinanceRequest": "Also create linked Finance Payment Request on approval",
+      "actions": {
+        "newClaim": "New Expense Claim"
+      },
+      "messages": {
+        "created": "Expense claim submitted."
+      }
+    },
+    "advances": {
+      "columns": {
+        "advanceNo": "Advance #"
+      },
+      "requestedDate": "Requested Date",
+      "settledAmount": "Settled",
+      "settlementMethod": "Settlement Method",
+      "settlementNote": "Settlement reference or note...",
+      "reason": "Reason",
+      "settleTitle": "Record Cash Advance Settlement",
+      "actions": {
+        "newAdvance": "Request Cash Advance",
+        "settle": "Settle Advance"
+      },
+      "messages": {
+        "created": "Cash advance request submitted."
+      }
+    },
+    "leave": {
+      "fields": {
+        "leaveType": "Leave Type",
+        "dateRange": "Date Range",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "daysCount": "Days",
+        "reviewNote": "Review Note"
+      },
+      "actions": {
+        "newLeave": "Request Leave"
+      },
+      "messages": {
+        "created": "Leave request submitted."
+      }
+    },
+    "messages": {
+      "approved": "Approved successfully."
+    },
+    "errors": {
+      "employeeRequired": "Department, employee code, full name, job title, and base salary are required.",
+      "payrollRequired": "Payroll batch title is required.",
+      "claimRequired": "Employee, title, and amount are required.",
+      "leaveRequired": "Employee, start date, and end date are required."
+    }
+  },
+  "schedule": {
+    "actions": {
+      "icsFeed": "Subscribe .ics Feed",
+      "manageHolidays": "Holidays & Sync"
+    },
+    "categories": {
+      "installment": "Installment Due",
+      "leave": "Approved Leave",
+      "publicHoliday": "Cambodia Public Holiday",
+      "companyHoliday": "Company Holiday"
+    },
+    "drawer": {
+      "eventType": "Event Category",
+      "referenceId": "Reference ID",
+      "openPayments": "Open Commitments & Payments",
+      "openLeave": "Open HR Leave Requests"
+    },
+    "icsModal": {
+      "title": "Signed iCal (.ics) Calendar Feed",
+      "subtitle": "Subscribe in Google Calendar, Apple Calendar, or Outlook using your company-scoped signed token.",
+      "feedUrlLabel": "Subscription URL",
+      "copy": "Copy URL",
+      "copied": "Copied",
+      "instructions": "Add this URL as a subscribed calendar by URL. Rotating the token immediately invalidates previous feed URLs.",
+      "subscribeWebcal": "Open via webcal:// protocol",
+      "rotateHint": "Rotate if your calendar URL was shared unintentionally.",
+      "rotate": "Rotate Token"
+    },
+    "holidaysModal": {
+      "title": "Company & Cambodia Holidays",
+      "subtitle": "Sync official Cambodia public holidays or add custom company shutdown days.",
+      "syncTitle": "Sync Official Cambodia Public Holidays",
+      "syncButton": "Sync Cambodia Holidays",
+      "syncedPrefix": "Synced holidays:",
+      "namePlaceholder": "e.g. Company Khmer New Year Shutdown",
+      "addButton": "Add Holiday",
+      "created": "Custom holiday added.",
+      "dateCol": "Date",
+      "nameCol": "Holiday Name",
+      "sourceCol": "Source"
     }
   }
 }

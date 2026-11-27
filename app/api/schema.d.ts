@@ -2547,6 +2547,1398 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hr/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List employees with backend pagination and salary-line RBAC redaction */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated employee directory */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedEmployees"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create employee profile (HR and Company Manager only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateEmployeeRequest"];
+                };
+            };
+            responses: {
+                /** @description Created employee */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EmployeeResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/employees/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get employee detail with salary-line privacy RBAC */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Employee detail */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EmployeeResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update employee profile, salary, bank details, or doc keys (HR/Manager only) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateEmployeeRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated employee */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EmployeeResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/hr/employees/{id}/documents/presign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate R2 presigned upload/download URL for employee contract or national ID */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        doc_type: "CONTRACT" | "NATIONAL_ID";
+                        file_name: string;
+                        mime_type: string;
+                        size_bytes?: number;
+                        mark_uploaded?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Presigned employee document URLs */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PresignDocumentResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/employees/{id}/documents/{docType}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get fresh R2 presigned download URL for employee contract or national ID */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    docType: "CONTRACT" | "NATIONAL_ID";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Employee document presigned download URL */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                employee_id: string;
+                                /** @enum {string} */
+                                doc_type: "CONTRACT" | "NATIONAL_ID";
+                                storage_key: string;
+                                downloadUrl: string;
+                                expiresInSeconds: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List payroll batches (lines omitted from list; Finance sees totals only) */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated payroll batches */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedPayrollBatches"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Compile monthly payroll batch across active employees (HR/Manager only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreatePayrollBatchRequest"];
+                };
+            };
+            responses: {
+                /** @description Created draft payroll batch with line items */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PayrollBatchResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-batches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get payroll batch detail (lines included only for HR and Company Manager) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Payroll batch detail */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PayrollBatchResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-batches/{id}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get individual employee payroll lines (strictly HR and Company Manager only) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Payroll lines */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PayrollLinesResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/payroll-batches/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lock FX snapshot and generate consolidated Finance PaymentRequest for Company Manager approval */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SubmitPayrollBatchRequest"];
+                };
+            };
+            responses: {
+                /** @description Submitted payroll batch linked to generated Finance PaymentRequest */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PayrollBatchResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Invalid transition */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exports/payroll/{batchId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Payroll Summary Khmer + English PDF (strictly HR and Company Manager only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    batchId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Payroll summary PDF bytes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/pdf": string;
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exports/payroll/{batchId}/xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Payroll Batch ExcelJS workbook (strictly HR and Company Manager only) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    batchId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Payroll ExcelJS .xlsx workbook bytes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/expense-claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List employee expense claims with backend pagination and FX totals */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                    employee_id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated expense claims */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedExpenseClaims"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Submit employee expense claim with R2 receipt key and locked FX snapshot */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateExpenseClaimRequest"];
+                };
+            };
+            responses: {
+                /** @description Created expense claim */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpenseClaimResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/expense-claims/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve employee expense claim (optionally linking a Finance PaymentRequest) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ApproveExpenseClaimRequest"];
+                };
+            };
+            responses: {
+                /** @description Approved expense claim */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpenseClaimResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/expense-claims/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject employee expense claim with reason */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RejectWithReasonRequest"];
+                };
+            };
+            responses: {
+                /** @description Rejected expense claim */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpenseClaimResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/cash-advances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List employee cash advances with backend pagination and outstanding aggregates */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                    employee_id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated cash advances */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedCashAdvances"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Request employee cash advance with locked FX snapshot */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateCashAdvanceRequest"];
+                };
+            };
+            responses: {
+                /** @description Created cash advance */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CashAdvanceResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/cash-advances/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve employee cash advance */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Approved cash advance */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CashAdvanceResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/cash-advances/{id}/settle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Settle cash advance via receipt, cash return, or payroll deduction */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SettleCashAdvanceRequest"];
+                };
+            };
+            responses: {
+                /** @description Settled or partially settled cash advance */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CashAdvanceResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/leave-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List leave requests (ANNUAL, SICK, UNPAID) with backend pagination */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                    employee_id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated leave requests */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedLeaveRequests"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create employee leave request */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateLeaveRequest"];
+                };
+            };
+            responses: {
+                /** @description Created leave request */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeaveRequestResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/leave-requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve leave request (feeds directly into Schedule & iCal feed) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["LeaveDecisionOptional"];
+                };
+            };
+            responses: {
+                /** @description Approved leave request */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeaveRequestResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr/leave-requests/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject leave request with reason */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RejectWithReasonRequest"];
+                };
+            };
+            responses: {
+                /** @description Rejected leave request */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeaveRequestResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedule/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Aggregate Installment due dates, approved LeaveRequests, and Holidays for a date range */
+        get: {
+            parameters: {
+                query?: {
+                    start?: string;
+                    end?: string;
+                    dept?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Unified schedule events */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ScheduleEventsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedule/ics-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read or rotate current user signed read-only iCal (.ics) feed URL */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RotateIcsTokenRequest"];
+                };
+            };
+            responses: {
+                /** @description Signed iCal subscription token and URL */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["IcsTokenResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedule/feed.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Signed read-only RFC 5545 iCal (.ics) feed for Google/Apple/Outlook Calendar */
+        get: {
+            parameters: {
+                query: {
+                    token: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description RFC 5545 VCALENDAR feed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/calendar": string;
+                    };
+                };
+                /** @description Invalid or rotated token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Cambodia public and custom company holidays */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated holidays */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedHolidays"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a custom company or public holiday */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateHolidayRequest"];
+                };
+            };
+            responses: {
+                /** @description Created holiday */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HolidayResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/holidays/sync-cambodia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync official Cambodia public holidays via Nager.Date / Calendarific with offline fallback */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SyncCambodiaHolidaysRequest"];
+                };
+            };
+            responses: {
+                /** @description Cambodia holiday sync summary */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SyncCambodiaHolidaysResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3539,6 +4931,458 @@ export interface components {
                     }[];
                 };
             };
+        };
+        PaginatedEmployees: {
+            data: components["schemas"]["Employee"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        Employee: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            department_id: string;
+            department_name?: string;
+            /** Format: uuid */
+            user_id: string | null;
+            employee_code: string;
+            name: string;
+            job_title: string;
+            email: string | null;
+            phone: string | null;
+            hire_date: string | null;
+            contract_doc_key: string | null;
+            id_doc_key: string | null;
+            base_salary: string | null;
+            currency_code: string;
+            bank_name: string | null;
+            bank_account_no: string | null;
+            salary_redacted: boolean;
+            /** @enum {string} */
+            status: "ACTIVE" | "ON_LEAVE" | "SUSPENDED" | "TERMINATED";
+            custom_fields?: unknown;
+            created_at: string;
+            updated_at: string;
+        };
+        EmployeeResponse: {
+            data: components["schemas"]["Employee"];
+        };
+        CreateEmployeeRequest: {
+            /** Format: uuid */
+            department_id: string;
+            /** Format: uuid */
+            user_id?: string | null;
+            employee_code: string;
+            name: string;
+            job_title: string;
+            /** Format: email */
+            email?: string | null;
+            phone?: string | null;
+            hire_date?: string | null;
+            contract_doc_key?: string | null;
+            id_doc_key?: string | null;
+            base_salary: string;
+            currency_code?: string;
+            bank_name?: string | null;
+            bank_account_no?: string | null;
+            /** @enum {string} */
+            status?: "ACTIVE" | "ON_LEAVE" | "SUSPENDED" | "TERMINATED";
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        UpdateEmployeeRequest: {
+            /** Format: uuid */
+            department_id?: string;
+            /** Format: uuid */
+            user_id?: string | null;
+            name?: string;
+            job_title?: string;
+            /** Format: email */
+            email?: string | null;
+            phone?: string | null;
+            hire_date?: string | null;
+            contract_doc_key?: string | null;
+            id_doc_key?: string | null;
+            base_salary?: string;
+            currency_code?: string;
+            bank_name?: string | null;
+            bank_account_no?: string | null;
+            /** @enum {string} */
+            status?: "ACTIVE" | "ON_LEAVE" | "SUSPENDED" | "TERMINATED";
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        PaginatedPayrollBatches: {
+            data: components["schemas"]["PayrollBatch"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        PayrollBatch: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            batch_no: string;
+            period_year: number;
+            period_month: number;
+            /** Format: uuid */
+            department_id: string | null;
+            title: string;
+            description: string | null;
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED" | "APPROVED" | "PAID" | "CANCELLED";
+            currency_code: string;
+            exchange_rate_to_base: string;
+            base_currency_code: string;
+            total_base_salary: string;
+            total_allowances: string;
+            total_deductions: string;
+            total_net_amount: string;
+            base_amount: string;
+            headcount: number;
+            /** Format: uuid */
+            payment_request_id: string | null;
+            /** Format: uuid */
+            created_by_user_id: string | null;
+            submitted_at: string | null;
+            lines_redacted: boolean;
+            lines?: components["schemas"]["PayrollLine"][];
+            custom_fields?: unknown;
+            created_at: string;
+            updated_at: string;
+        };
+        PayrollLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            payroll_batch_id: string;
+            /** Format: uuid */
+            employee_id: string;
+            employee_code?: string;
+            employee_name?: string;
+            department_name?: string;
+            /** Format: uuid */
+            cash_advance_id: string | null;
+            base_salary: string;
+            allowances: string;
+            advance_deductions: string;
+            other_deductions: string;
+            net_amount: string;
+            currency_code: string;
+            exchange_rate_to_base: string;
+            base_currency_code: string;
+            base_net_amount: string;
+            bank_name_snapshot: string | null;
+            bank_account_no_snapshot: string | null;
+            note: string | null;
+            created_at: string;
+            updated_at: string;
+        };
+        PayrollBatchResponse: {
+            data: components["schemas"]["PayrollBatch"];
+        };
+        CreatePayrollBatchRequest: {
+            period_year: number;
+            period_month: number;
+            /** Format: uuid */
+            department_id?: string | null;
+            title: string;
+            description?: string | null;
+            currency_code?: string;
+            /** @default true */
+            auto_populate: boolean;
+            lines?: components["schemas"]["CreatePayrollLineInput"][];
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        CreatePayrollLineInput: {
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: uuid */
+            cash_advance_id?: string | null;
+            base_salary?: string;
+            allowances?: string;
+            advance_deductions?: string;
+            other_deductions?: string;
+            note?: string | null;
+        };
+        PayrollLinesResponse: {
+            data: components["schemas"]["PayrollLine"][];
+        };
+        SubmitPayrollBatchRequest: {
+            /** Format: uuid */
+            budget_line_id?: string | null;
+            needed_by_date?: string | null;
+            note?: string | null;
+        };
+        PaginatedExpenseClaims: {
+            data: components["schemas"]["ExpenseClaim"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        ExpenseClaim: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            claim_no: string;
+            /** Format: uuid */
+            employee_id: string;
+            employee_name?: string;
+            /** Format: uuid */
+            department_id: string;
+            title: string;
+            description: string | null;
+            claim_date: string;
+            amount: string;
+            currency_code: string;
+            exchange_rate_to_base: string;
+            base_currency_code: string;
+            base_amount: string;
+            receipt_doc_key: string | null;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "PAID";
+            /** Format: uuid */
+            approved_by_user_id: string | null;
+            approved_at: string | null;
+            rejection_reason: string | null;
+            /** Format: uuid */
+            payment_request_id: string | null;
+            custom_fields?: unknown;
+            created_at: string;
+            updated_at: string;
+        };
+        ExpenseClaimResponse: {
+            data: components["schemas"]["ExpenseClaim"];
+        };
+        CreateExpenseClaimRequest: {
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: uuid */
+            department_id?: string;
+            title: string;
+            description?: string | null;
+            claim_date?: string;
+            amount: string;
+            currency_code?: string;
+            receipt_doc_key?: string | null;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        ApproveExpenseClaimRequest: {
+            create_payment_request?: boolean;
+            /** Format: uuid */
+            budget_line_id?: string | null;
+        };
+        RejectWithReasonRequest: {
+            reason: string;
+        };
+        PaginatedCashAdvances: {
+            data: components["schemas"]["CashAdvance"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        CashAdvance: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            advance_no: string;
+            /** Format: uuid */
+            employee_id: string;
+            employee_name?: string;
+            /** Format: uuid */
+            department_id: string;
+            title: string;
+            reason: string | null;
+            requested_date: string;
+            amount: string;
+            settled_amount: string;
+            remaining_amount: string;
+            currency_code: string;
+            exchange_rate_to_base: string;
+            base_currency_code: string;
+            base_amount: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "PARTIALLY_SETTLED" | "SETTLED" | "REJECTED";
+            settlement_method: string | null;
+            settlement_note: string | null;
+            /** Format: uuid */
+            approved_by_user_id: string | null;
+            approved_at: string | null;
+            settled_at: string | null;
+            /** Format: uuid */
+            payroll_batch_id: string | null;
+            custom_fields?: unknown;
+            created_at: string;
+            updated_at: string;
+        };
+        CashAdvanceResponse: {
+            data: components["schemas"]["CashAdvance"];
+        };
+        CreateCashAdvanceRequest: {
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: uuid */
+            department_id?: string;
+            title: string;
+            reason?: string | null;
+            requested_date?: string;
+            amount: string;
+            currency_code?: string;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        SettleCashAdvanceRequest: {
+            settled_amount: string;
+            /** @enum {string} */
+            settlement_method: "RECEIPT" | "PAYROLL_DEDUCTION" | "CASH_RETURN";
+            settlement_note?: string | null;
+            /** Format: uuid */
+            payroll_batch_id?: string | null;
+        };
+        PaginatedLeaveRequests: {
+            data: components["schemas"]["LeaveRequest"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        LeaveRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            request_no: string;
+            /** Format: uuid */
+            employee_id: string;
+            employee_name?: string;
+            /** Format: uuid */
+            department_id: string;
+            /** @enum {string} */
+            leave_type: "ANNUAL" | "SICK" | "UNPAID";
+            start_date: string;
+            end_date: string;
+            days_count: string;
+            reason: string | null;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+            /** Format: uuid */
+            reviewed_by_user_id: string | null;
+            reviewed_at: string | null;
+            review_note: string | null;
+            custom_fields?: unknown;
+            created_at: string;
+            updated_at: string;
+        };
+        LeaveRequestResponse: {
+            data: components["schemas"]["LeaveRequest"];
+        };
+        CreateLeaveRequest: {
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: uuid */
+            department_id?: string;
+            /** @enum {string} */
+            leave_type: "ANNUAL" | "SICK" | "UNPAID";
+            start_date: string;
+            end_date: string;
+            days_count?: number;
+            reason?: string | null;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        LeaveDecisionOptional: {
+            note?: string;
+        };
+        ScheduleEventsResponse: {
+            data: components["schemas"]["ScheduleEvent"][];
+            meta: {
+                start: string;
+                end: string;
+                counts: {
+                    installments: number;
+                    leaves: number;
+                    holidays: number;
+                    total: number;
+                };
+            };
+        };
+        ScheduleEvent: {
+            id: string;
+            /** @enum {string} */
+            event_type: "INSTALLMENT_DUE" | "EMPLOYEE_LEAVE" | "HOLIDAY";
+            title: string;
+            start_date: string;
+            end_date: string;
+            all_day: boolean;
+            /** Format: uuid */
+            department_id: string | null;
+            status: string;
+            reference_id: string;
+            metadata: {
+                [key: string]: unknown;
+            };
+        };
+        IcsTokenResponse: {
+            data: {
+                token: string;
+                feedUrl: string;
+                rotated: boolean;
+                version: number;
+            };
+        };
+        RotateIcsTokenRequest: {
+            /** @default false */
+            rotate: boolean;
+            dept?: string;
+        };
+        PaginatedHolidays: {
+            data: components["schemas"]["Holiday"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        Holiday: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            date: string;
+            name: string;
+            is_public_holiday: boolean;
+            country_code: string;
+            is_custom: boolean;
+            source: string;
+            created_at: string;
+            updated_at: string;
+        };
+        HolidayResponse: {
+            data: components["schemas"]["Holiday"];
+        };
+        CreateHolidayRequest: {
+            date: string;
+            name: string;
+            /** @default false */
+            is_public_holiday: boolean;
+            /** @default KH */
+            country_code: string;
+            /** @default true */
+            is_custom: boolean;
+        };
+        SyncCambodiaHolidaysResponse: {
+            data: {
+                year: number;
+                source: string;
+                usedFallback: boolean;
+                syncedCount: number;
+                skippedCount: number;
+                holidays: components["schemas"]["Holiday"][];
+            };
+        };
+        SyncCambodiaHolidaysRequest: {
+            year?: number;
         };
     };
     responses: never;

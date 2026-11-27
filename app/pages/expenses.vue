@@ -571,10 +571,17 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
         </p>
       </div>
 
-      <UiButton variant="default" size="md" @click="createOpen = !createOpen">
-        <Plus class="h-4 w-4" />
-        {{ t('expenses.newRequest') }} (N)
-      </UiButton>
+      <div class="flex flex-wrap items-center gap-2">
+        <NuxtLink to="/hr?view=claims">
+          <UiButton variant="outline" size="md">
+            {{ t('hr.tabs.claims') }}
+          </UiButton>
+        </NuxtLink>
+        <UiButton variant="default" size="md" @click="createOpen = !createOpen">
+          <Plus class="h-4 w-4" />
+          {{ t('expenses.newRequest') }} (N)
+        </UiButton>
+      </div>
     </div>
 
     <div
