@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { dispatchShortcutEvent } from '~/composables/useShortcuts'
 import {
   AlertTriangle,
   Check,
@@ -227,28 +228,20 @@ async function handleCancelRequest(): Promise<void> {
   }
 }
 
-function isEditable(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false
-  return (
-    target.tagName === 'INPUT' ||
-    target.tagName === 'TEXTAREA' ||
-    target.tagName === 'SELECT' ||
-    target.isContentEditable
-  )
-}
-
 function handleDrawerKeydown(event: KeyboardEvent): void {
   if (!props.open || !detail.value || detail.value.status !== 'PENDING_APPROVAL') return
-  if (rejectModalOpen.value || overrideModalOpen.value || isEditable(event.target)) return
-  if (event.metaKey || event.ctrlKey || event.altKey) return
-
-  if (event.key === 'a' || event.key === 'A') {
-    event.preventDefault()
-    void handleApprove()
-  } else if (event.key === 'r' || event.key === 'R') {
-    event.preventDefault()
-    rejectModalOpen.value = true
-  }
+  dispatchShortcutEvent(
+    event,
+    {
+      onApprove: () => {
+        void handleApprove()
+      },
+      onReject: () => {
+        rejectModalOpen.value = true
+      },
+    },
+    { modalOrPaletteOpen: rejectModalOpen.value || overrideModalOpen.value },
+  )
 }
 
 onMounted(() => {

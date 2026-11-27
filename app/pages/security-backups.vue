@@ -2,10 +2,15 @@
 import { computed, h, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { type ColumnDef } from '@tanstack/vue-table'
-import { Activity, Lock, RefreshCw, ShieldCheck } from 'lucide-vue-next'
+import { Activity, Check, Copy, ExternalLink, Lock, RefreshCw, Send, ShieldCheck, Unlink } from 'lucide-vue-next'
 import type { components } from '~/api/schema'
 import { useAppStore } from '~/stores/app'
-import { useApiClient } from '~/composables/useApiClient'
+import {
+  extractApiError,
+  useApiClient,
+  type TelegramLinkStatusResponse,
+  type TelegramLinkToken,
+} from '~/composables/useApiClient'
 import { useServerTableQuery } from '~/composables/useServerTableQuery'
 import UiBadge from '~/components/ui/Badge.vue'
 
@@ -220,6 +225,66 @@ function handleRowClick(row: AuditLog): void {
   selectedAudit.value = row
   drawerOpen.value = true
 }
+
+const telegramTokenInfo = ref<TelegramLinkToken | null>(null)
+const telegramBusy = ref(false)
+const telegramError = ref<string | null>(null)
+const telegramCopied = ref(false)
+
+const telegramStatusQuery = useQuery<TelegramLinkStatusResponse['data']>({
+  queryKey: ['telegram-link-status', () => appStore.user?.id ?? ''],
+  queryFn: async () => {
+    const { data, error } = await api.GET('/api/v1/telegram/status')
+    if (error || !data) {
+      throw new Error(extractApiError(error, t('table.error')).message)
+    }
+    return data.data
+  },
+})
+
+const telegramStatus = computed(() => telegramStatusQuery.data.value)
+
+async function handleGenerateTelegramToken(): Promise<void> {
+  telegramError.value = null
+  telegramBusy.value = true
+  try {
+    const { data, error } = await api.POST('/api/v1/telegram/link-token')
+    if (error || !data) {
+      telegramError.value = extractApiError(error, t('table.error')).message
+      return
+    }
+    telegramTokenInfo.value = data.data
+    await telegramStatusQuery.refetch()
+  } finally {
+    telegramBusy.value = false
+  }
+}
+
+async function handleUnlinkTelegram(): Promise<void> {
+  telegramError.value = null
+  telegramBusy.value = true
+  try {
+    const { error } = await api.POST('/api/v1/telegram/unlink')
+    if (error) {
+      telegramError.value = extractApiError(error, t('table.error')).message
+      return
+    }
+    telegramTokenInfo.value = null
+    await telegramStatusQuery.refetch()
+  } finally {
+    telegramBusy.value = false
+  }
+}
+
+async function copyTelegramCommand(command: string): Promise<void> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard) {
+    await navigator.clipboard.writeText(command)
+    telegramCopied.value = true
+    setTimeout(() => {
+      telegramCopied.value = false
+    }, 2000)
+  }
+}
 </script>
 
 <template>
@@ -316,6 +381,121 @@ function handleRowClick(row: AuditLog): void {
 
         <div class="border-t border-[var(--jl-border)] pt-2.5 font-mono text-xs text-[var(--jl-text-subtle)] tabular-nums">
           GET /api/v1/audit-logs
+        </div>
+      </div>
+    </div>
+
+    <!-- Telegram Account Linking Card -->
+    <div class="jl-card rounded-lg p-5 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--jl-border)] pb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <Send class="h-4 w-4 text-[var(--jl-accent)]" />
+            <h2 class="text-sm font-semibold text-[var(--jl-text)]">
+              {{ t('telegram.title') }}
+            </h2>
+            <UiBadge :variant="telegramStatus?.linked ? 'success' : 'warning'">
+              {{ telegramStatus?.linked ? t('telegram.statusLinked') : t('telegram.statusUnlinked') }}
+            </UiBadge>
+          </div>
+          <p class="mt-1 text-xs text-[var(--jl-text-subtle)]">
+            {{ t('telegram.subtitle') }}
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <UiButton
+            variant="outline"
+            size="sm"
+            :disabled="telegramStatusQuery.isFetching.value"
+            @click="telegramStatusQuery.refetch()"
+          >
+            <RefreshCw class="h-3.5 w-3.5" :class="{ 'animate-spin': telegramStatusQuery.isFetching.value }" />
+            {{ t('telegram.actions.refresh') }}
+          </UiButton>
+          <UiButton
+            v-if="telegramStatus?.linked"
+            variant="destructive"
+            size="sm"
+            :disabled="telegramBusy"
+            @click="handleUnlinkTelegram"
+          >
+            <Unlink class="h-3.5 w-3.5" />
+            {{ t('telegram.actions.unlink') }}
+          </UiButton>
+          <UiButton
+            v-else
+            size="sm"
+            :disabled="telegramBusy"
+            @click="handleGenerateTelegramToken"
+          >
+            {{ t('telegram.actions.generateToken') }}
+          </UiButton>
+        </div>
+      </div>
+
+      <div
+        v-if="telegramError"
+        class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
+      >
+        {{ telegramError }}
+      </div>
+
+      <div v-if="telegramStatus?.linked" class="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
+        <div class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-3">
+          <div class="text-[11px] text-[var(--jl-text-subtle)]">{{ t('telegram.fields.username') }}</div>
+          <div class="mt-1 font-mono font-semibold text-[var(--jl-text)]">
+            {{ telegramStatus.telegram_username ? `@${telegramStatus.telegram_username}` : '—' }}
+          </div>
+        </div>
+        <div class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-3">
+          <div class="text-[11px] text-[var(--jl-text-subtle)]">{{ t('telegram.fields.chatId') }}</div>
+          <div class="mt-1 font-mono tabular-nums text-[var(--jl-text)]">
+            {{ telegramStatus.telegram_chat_id ?? '—' }}
+          </div>
+        </div>
+        <div class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-3">
+          <div class="text-[11px] text-[var(--jl-text-subtle)]">{{ t('telegram.fields.verifiedAt') }}</div>
+          <div class="mt-1 font-mono tabular-nums text-[var(--jl-text)]">
+            {{ telegramStatus.verified_at ? formatDateTime(telegramStatus.verified_at) : '—' }}
+          </div>
+        </div>
+      </div>
+
+      <div
+        v-else-if="telegramTokenInfo"
+        class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-4 space-y-3 text-xs"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-semibold text-[var(--jl-text)]">{{ t('telegram.tokenReady') }}</span>
+          <span class="font-mono text-[11px] text-[var(--jl-text-subtle)] tabular-nums">
+            {{ t('telegram.fields.expiresAt') }}: {{ formatDateTime(telegramTokenInfo.expires_at) }}
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <code class="rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 py-1.5 font-mono text-xs text-[var(--jl-text)]">
+            {{ telegramTokenInfo.command }}
+          </code>
+          <UiButton
+            size="sm"
+            variant="outline"
+            @click="copyTelegramCommand(telegramTokenInfo.command)"
+          >
+            <Check v-if="telegramCopied" class="h-3.5 w-3.5 text-emerald-600" />
+            <Copy v-else class="h-3.5 w-3.5" />
+            {{ telegramCopied ? t('schedule.icsModal.copied') : t('telegram.actions.copyCommand') }}
+          </UiButton>
+          <a
+            v-if="telegramTokenInfo.deep_link"
+            :href="telegramTokenInfo.deep_link"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-xs font-medium text-[var(--jl-accent)] hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            <ExternalLink class="h-3.5 w-3.5" />
+            {{ t('telegram.actions.openBot') }}
+          </a>
         </div>
       </div>
     </div>

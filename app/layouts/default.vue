@@ -2,9 +2,11 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
+  ArrowLeftRight,
   Bell,
   Building2,
   CalendarDays,
+  CalendarRange,
   ChevronLeft,
   ChevronRight,
   Command,
@@ -21,6 +23,7 @@ import {
   Settings2,
   ShieldCheck,
   Sun,
+  UploadCloud,
   Users,
 } from 'lucide-vue-next'
 import {
@@ -29,6 +32,7 @@ import {
   type DepartmentFilter,
 } from '~/stores/app'
 import { useLocaleSwitcher } from '~/composables/useLocaleShortcut'
+import { dispatchShortcutEvent } from '~/composables/useShortcuts'
 import { useApiClient, type InAppNotification } from '~/composables/useApiClient'
 
 const route = useRoute()
@@ -77,6 +81,9 @@ const workspaceLinks = computed(() => [
   { to: '/budget', label: t('nav.budget'), icon: PieChart },
   { to: '/expenses', label: t('nav.expenses'), icon: Receipt },
   { to: '/payments', label: t('nav.payments'), icon: CreditCard },
+  { to: '/reconciliation', label: t('nav.reconciliation'), icon: ArrowLeftRight },
+  { to: '/forecast', label: t('nav.forecast'), icon: CalendarRange },
+  { to: '/imports', label: t('nav.imports'), icon: UploadCloud },
   { to: '/hr', label: t('nav.hr'), icon: Users },
   { to: '/it', label: t('nav.it'), icon: MonitorCog },
   { to: '/plan', label: t('nav.plan'), icon: FileSpreadsheet },
@@ -169,34 +176,20 @@ async function handleSignOut(): Promise<void> {
   }
 }
 
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false
-  const tag = target.tagName
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true
-  return target.isContentEditable
-}
-
 function handleGlobalKeydown(event: KeyboardEvent): void {
-  if ((event.metaKey || event.ctrlKey) && (event.key === 'k' || event.key === 'K')) {
-    event.preventDefault()
-    appStore.setCommandPaletteOpen(!appStore.commandPaletteOpen)
-    return
-  }
-  if (event.altKey && (event.key === 'l' || event.key === 'L')) {
-    event.preventDefault()
-    void toggleLocale()
-    return
-  }
-  if (
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.altKey &&
-    (event.key === 'n' || event.key === 'N') &&
-    !isEditableTarget(event.target)
-  ) {
-    event.preventDefault()
-    void router.push({ path: '/expenses', query: { new: '1' } })
-  }
+  dispatchShortcutEvent(
+    event,
+    {
+      onCommandPalette: () => appStore.setCommandPaletteOpen(!appStore.commandPaletteOpen),
+      onToggleLocale: () => {
+        void toggleLocale()
+      },
+      onNewRequest: () => {
+        void router.push({ path: '/expenses', query: { new: '1' } })
+      },
+    },
+    { modalOrPaletteOpen: appStore.commandPaletteOpen },
+  )
 }
 
 onMounted(() => {
@@ -434,7 +427,7 @@ onBeforeUnmount(() => {
             <Building2 class="h-3.5 w-3.5 text-[var(--jl-gold)]" />
             {{ appStore.baseCurrencyCode }}
           </span>
-          <span class="font-mono">M3</span>
+          <span class="font-mono">M4</span>
         </div>
       </div>
     </aside>

@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="TData extends object">
 import { computed, ref, watch } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
 import {
   FlexRender,
   getCoreRowModel,
@@ -10,16 +11,25 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  BookmarkPlus,
   ChevronLeft,
   ChevronRight,
   Eye,
   RotateCcw,
   Search,
+  X,
 } from 'lucide-vue-next'
-import type {
-  ServerTableState,
-  UseServerTableQueryResult,
+import {
+  extractPresetPatch,
+  type ServerTableState,
+  type UseServerTableQueryResult,
 } from '~/composables/useServerTableQuery'
+import {
+  useApiClient,
+  type FilterPresetListResponse,
+  type SavedFilterPreset,
+} from '~/composables/useApiClient'
+import { useAppStore } from '~/stores/app'
 
 export interface ServerTableMeta {
   page: number
@@ -52,6 +62,7 @@ interface Props {
   searchPlaceholder?: string
   tabs?: ServerTableTab[]
   presets?: ServerTablePreset[]
+  pageKey?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -60,6 +71,7 @@ const props = withDefaults(defineProps<Props>(), {
   searchPlaceholder: undefined,
   tabs: undefined,
   presets: undefined,
+  pageKey: undefined,
 })
 
 const emit = defineEmits<{
@@ -68,6 +80,75 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const api = useApiClient()
+const appStore = useAppStore()
+
+const savedPresetsQuery = useQuery<FilterPresetListResponse>({
+  queryKey: ['filter-presets', () => props.pageKey ?? '', () => appStore.activeCompanyId],
+  enabled: () => Boolean(props.pageKey),
+  queryFn: async () => {
+    const { data, error } = await api.GET('/api/v1/filter-presets', {
+      params: { query: { page_key: props.pageKey } },
+    })
+    if (error || !data) {
+      return { data: [] }
+    }
+    return data
+  },
+})
+
+const savedPresets = computed<SavedFilterPreset[]>(() => savedPresetsQuery.data.value?.data ?? [])
+const savePresetOpen = ref(false)
+const savePresetName = ref('')
+const savePresetShared = ref(false)
+const savePresetBusy = ref(false)
+
+async function handleSavePreset(): Promise<void> {
+  if (!props.pageKey || !savePresetName.value.trim()) return
+  savePresetBusy.value = true
+  try {
+    const { error } = await api.POST('/api/v1/filter-presets', {
+      body: {
+        page_key: props.pageKey,
+        name: savePresetName.value.trim(),
+        query_params_json: {
+          tab: props.tableQuery.state.value.tab,
+          dept: props.tableQuery.state.value.dept,
+          q: props.tableQuery.state.value.q,
+          sortBy: props.tableQuery.state.value.sortBy,
+          sortDir: props.tableQuery.state.value.sortDir,
+          pageSize: props.tableQuery.state.value.pageSize,
+        },
+        is_shared: savePresetShared.value,
+      },
+    })
+    if (!error) {
+      savePresetName.value = ''
+      savePresetShared.value = false
+      savePresetOpen.value = false
+      await savedPresetsQuery.refetch()
+    }
+  } finally {
+    savePresetBusy.value = false
+  }
+}
+
+async function handleDeletePreset(presetId: string): Promise<void> {
+  savePresetBusy.value = true
+  try {
+    await api.DELETE('/api/v1/filter-presets/{id}', {
+      params: { path: { id: presetId } },
+    })
+    await savedPresetsQuery.refetch()
+  } finally {
+    savePresetBusy.value = false
+  }
+}
+
+function applySavedPreset(preset: SavedFilterPreset): void {
+  const patch = extractPresetPatch(preset.query_params_json)
+  void props.tableQuery.updateQuery(patch, { resetPage: true })
+}
 
 const localSearch = ref(props.tableQuery.state.value.q)
 let searchTimer: ReturnType<typeof setTimeout> | undefined
@@ -210,14 +291,14 @@ const rangeEnd = computed(() => {
     </div>
 
     <div
-      v-if="props.presets && props.presets.length > 0"
+      v-if="(props.presets && props.presets.length > 0) || Boolean(props.pageKey)"
       class="flex flex-wrap items-center gap-1.5 border-b border-[var(--jl-border)] bg-[var(--jl-surface)]/40 px-4 py-2"
     >
       <span class="mr-1 text-[11px] font-medium uppercase tracking-wide text-[var(--jl-text-subtle)]">
         {{ t('table.presets.label') }}
       </span>
       <button
-        v-for="preset in props.presets"
+        v-for="preset in props.presets ?? []"
         :key="preset.id"
         type="button"
         class="inline-flex items-center rounded border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer"
@@ -230,6 +311,73 @@ const rangeEnd = computed(() => {
       >
         {{ preset.label }}
       </button>
+
+      <div
+        v-for="saved in savedPresets"
+        :key="saved.id"
+        class="inline-flex items-center rounded border transition-colors"
+        :class="
+          isPresetActive(extractPresetPatch(saved.query_params_json))
+            ? 'border-[var(--jl-accent)] bg-[var(--jl-accent)]/10 text-[var(--jl-accent)]'
+            : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)] hover:border-[var(--jl-border-strong)]'
+        "
+      >
+        <button
+          type="button"
+          class="px-2.5 py-1 text-xs font-medium cursor-pointer"
+          @click="applySavedPreset(saved)"
+        >
+          {{ saved.name }}
+        </button>
+        <button
+          type="button"
+          class="pr-1.5 text-[var(--jl-text-subtle)] hover:text-red-600 cursor-pointer"
+          :aria-label="t('table.presets.delete')"
+          :disabled="savePresetBusy"
+          @click.stop="handleDeletePreset(saved.id)"
+        >
+          <X class="h-3 w-3" />
+        </button>
+      </div>
+
+      <template v-if="props.pageKey">
+        <button
+          v-if="!savePresetOpen"
+          type="button"
+          class="inline-flex items-center gap-1 rounded border border-dashed border-[var(--jl-border-strong)] bg-[var(--jl-card)] px-2 py-1 text-xs font-medium text-[var(--jl-text-muted)] hover:text-[var(--jl-text)] cursor-pointer"
+          @click="savePresetOpen = true"
+        >
+          <BookmarkPlus class="h-3 w-3" />
+          {{ t('table.presets.saveView') }}
+        </button>
+
+        <form
+          v-else
+          class="inline-flex flex-wrap items-center gap-1.5"
+          @submit.prevent="handleSavePreset"
+        >
+          <input
+            v-model="savePresetName"
+            type="text"
+            :placeholder="t('table.presets.namePlaceholder')"
+            class="h-7 w-36 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs text-[var(--jl-text)]"
+          />
+          <label class="inline-flex items-center gap-1 text-[11px] text-[var(--jl-text-muted)]">
+            <input v-model="savePresetShared" type="checkbox" />
+            {{ t('table.presets.shared') }}
+          </label>
+          <UiButton type="submit" size="sm" :disabled="savePresetBusy || !savePresetName.trim()">
+            {{ t('table.presets.saveButton') }}
+          </UiButton>
+          <button
+            type="button"
+            class="inline-flex h-7 w-7 items-center justify-center rounded border border-[var(--jl-border)] text-[var(--jl-text-subtle)] cursor-pointer"
+            @click="savePresetOpen = false"
+          >
+            <X class="h-3 w-3" />
+          </button>
+        </form>
+      </template>
     </div>
 
     <div class="max-h-[640px] overflow-auto">

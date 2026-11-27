@@ -4,22 +4,28 @@ import { useRoute } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { type ColumnDef } from '@tanstack/vue-table'
 import {
+  ArrowLeftRight,
   Ban,
+  Check,
   CreditCard,
   Download,
+  FileSpreadsheet,
   FileText,
   Plus,
   RotateCcw,
   Users,
   X,
+  XCircle,
 } from 'lucide-vue-next'
 import { useAppStore } from '~/stores/app'
 import { useServerTableQuery } from '~/composables/useServerTableQuery'
 import {
   extractApiError,
   useApiClient,
+  type ChangeOrder,
   type Commitment,
   type Installment,
+  type PaginatedChangeOrders,
   type PaginatedCommitments,
   type PaginatedPayees,
   type PaginatedPayments,
@@ -30,7 +36,10 @@ import {
   type PaymentRequest,
 } from '~/composables/useApiClient'
 import { formatMoney, parseDecimal, resolveDisplayMoney, sumManualTax } from '~/composables/useCurrencyFormat'
-import type { ServerTableTab } from '~/components/ui/ServerDataTable.vue'
+import type {
+  ServerTablePreset,
+  ServerTableTab,
+} from '~/components/ui/ServerDataTable.vue'
 import UiBadge from '~/components/ui/Badge.vue'
 
 type PaymentsViewMode = 'commitments' | 'disbursements' | 'payees'
@@ -239,6 +248,37 @@ const payeeTabs = computed<ServerTableTab[]>(() => [
   { id: 'all', label: t('table.tabs.all'), countKey: 'all' },
   { id: 'ACTIVE', label: t('table.tabs.active'), countKey: 'ACTIVE' },
   { id: 'INACTIVE', label: t('table.tabs.inactive'), countKey: 'INACTIVE' },
+])
+
+const commitmentPresets = computed<ServerTablePreset[]>(() => [
+  {
+    id: 'all',
+    label: t('table.tabs.all'),
+    patch: { tab: 'all', sortBy: 'created_at', sortDir: 'desc' },
+  },
+  {
+    id: 'overdue7d',
+    label: t('table.presets.overdue7d'),
+    patch: { tab: 'PARTIALLY_PAID', sortBy: 'created_at', sortDir: 'asc' },
+  },
+  {
+    id: 'thisMonthPaid',
+    label: t('table.presets.thisMonthPaid'),
+    patch: { tab: 'COMPLETED', sortBy: 'updated_at', sortDir: 'desc' },
+  },
+])
+
+const paymentPresets = computed<ServerTablePreset[]>(() => [
+  {
+    id: 'all',
+    label: t('table.tabs.all'),
+    patch: { tab: 'all', sortBy: 'paid_at', sortDir: 'desc' },
+  },
+  {
+    id: 'thisMonthPaid',
+    label: t('table.presets.thisMonthPaid'),
+    patch: { tab: 'POSTED', sortBy: 'paid_at', sortDir: 'desc' },
+  },
 ])
 
 const commitmentColumns = computed<ColumnDef<Commitment, unknown>[]>(() => [
@@ -631,13 +671,136 @@ const newInstallment = ref({
   is_retention_release: false,
 })
 
+const changeOrders = ref<ChangeOrder[]>([])
+const changeOrdersLoading = ref(false)
+const changeOrderError = ref<string | null>(null)
+const changeOrderForm = ref({
+  delta_amount: '',
+  reason: '',
+  over_budget_justification: '',
+})
+const rejectChangeOrderId = ref<string | null>(null)
+const rejectChangeOrderReason = ref('')
+
+async function loadChangeOrders(commitmentId: string): Promise<void> {
+  changeOrdersLoading.value = true
+  changeOrderError.value = null
+  try {
+    const { data, error } = await api.GET('/api/v1/change-orders', {
+      params: {
+        query: {
+          commitment_id: commitmentId,
+          pageSize: 50,
+          sortBy: 'created_at',
+          sortDir: 'desc',
+        },
+      },
+    })
+    if (error || !data) {
+      changeOrders.value = []
+      return
+    }
+    const payload: PaginatedChangeOrders = data
+    changeOrders.value = payload.data
+  } finally {
+    changeOrdersLoading.value = false
+  }
+}
+
+async function handleCreateChangeOrder(): Promise<void> {
+  if (!selectedCommitment.value) return
+  changeOrderError.value = null
+  if (!changeOrderForm.value.delta_amount.trim() || !changeOrderForm.value.reason.trim()) {
+    changeOrderError.value = t('changeOrders.errors.required')
+    return
+  }
+  formSubmitting.value = true
+  try {
+    const { error } = await api.POST('/api/v1/change-orders', {
+      body: {
+        commitment_id: selectedCommitment.value.id,
+        delta_amount: changeOrderForm.value.delta_amount.trim(),
+        reason: changeOrderForm.value.reason.trim(),
+        over_budget_justification:
+          changeOrderForm.value.over_budget_justification.trim() || null,
+      },
+    })
+    if (error) {
+      changeOrderError.value = extractApiError(error, t('table.error')).message
+      return
+    }
+    changeOrderForm.value = {
+      delta_amount: '',
+      reason: '',
+      over_budget_justification: '',
+    }
+    await Promise.all([
+      loadChangeOrders(selectedCommitment.value.id),
+      commitmentsQuery.refetch(),
+    ])
+  } finally {
+    formSubmitting.value = false
+  }
+}
+
+async function handleApproveChangeOrder(co: ChangeOrder): Promise<void> {
+  if (!selectedCommitment.value) return
+  changeOrderError.value = null
+  formSubmitting.value = true
+  try {
+    const { error } = await api.POST('/api/v1/change-orders/{id}/approve', {
+      params: { path: { id: co.id } },
+      body: {
+        over_budget_justification:
+          changeOrderForm.value.over_budget_justification.trim() ||
+          co.over_budget_justification ||
+          null,
+      },
+    })
+    if (error) {
+      changeOrderError.value = extractApiError(error, t('table.error')).message
+      return
+    }
+    await openCommitmentDrawer(selectedCommitment.value)
+    await commitmentsQuery.refetch()
+  } finally {
+    formSubmitting.value = false
+  }
+}
+
+async function handleConfirmRejectChangeOrder(): Promise<void> {
+  if (!selectedCommitment.value || !rejectChangeOrderId.value || !rejectChangeOrderReason.value.trim()) {
+    return
+  }
+  changeOrderError.value = null
+  formSubmitting.value = true
+  try {
+    const { error } = await api.POST('/api/v1/change-orders/{id}/reject', {
+      params: { path: { id: rejectChangeOrderId.value } },
+      body: { reason: rejectChangeOrderReason.value.trim() },
+    })
+    if (error) {
+      changeOrderError.value = extractApiError(error, t('table.error')).message
+      return
+    }
+    rejectChangeOrderId.value = null
+    rejectChangeOrderReason.value = ''
+    await loadChangeOrders(selectedCommitment.value.id)
+  } finally {
+    formSubmitting.value = false
+  }
+}
+
 async function openCommitmentDrawer(row: Commitment): Promise<void> {
   selectedCommitment.value = row
   commitmentDrawerOpen.value = true
+  changeOrderError.value = null
+  rejectChangeOrderId.value = null
   if (commitmentPdfUrl.value) {
     URL.revokeObjectURL(commitmentPdfUrl.value)
     commitmentPdfUrl.value = null
   }
+  void loadChangeOrders(row.id)
   const { data } = await api.GET('/api/v1/commitments/{id}', {
     params: { path: { id: row.id } },
   })
@@ -901,6 +1064,18 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <NuxtLink to="/reconciliation">
+          <UiButton variant="outline" size="md">
+            <ArrowLeftRight class="h-4 w-4" />
+            {{ t('reconciliation.navShort') }}
+          </UiButton>
+        </NuxtLink>
+        <NuxtLink to="/imports?entity=PAYEE">
+          <UiButton variant="outline" size="md">
+            <FileSpreadsheet class="h-4 w-4" />
+            {{ t('imports.quickPayees') }}
+          </UiButton>
+        </NuxtLink>
         <UiButton variant="outline" size="md" :disabled="exportLoading" @click="handleExportExcel">
           <Download class="h-4 w-4" />
           {{ exportLoading ? t('dashboard.exporting') : t('dashboard.exportExcel') }}
@@ -1221,11 +1396,13 @@ onBeforeUnmount(() => {
     <!-- Backend-Driven Tables -->
     <UiServerDataTable
       v-if="viewMode === 'commitments'"
+      page-key="payments-commitments"
       :columns="commitmentColumns"
       :data="commitmentsList"
       :meta="commitmentsMeta"
       :table-query="tableQuery"
       :tabs="commitmentTabs"
+      :presets="commitmentPresets"
       :is-loading="commitmentsQuery.isLoading.value"
       :is-error="commitmentsQuery.isError.value"
       @row-click="openCommitmentDrawer"
@@ -1234,11 +1411,13 @@ onBeforeUnmount(() => {
 
     <UiServerDataTable
       v-else-if="viewMode === 'disbursements'"
+      page-key="payments-disbursements"
       :columns="paymentColumns"
       :data="paymentsList"
       :meta="paymentsMeta"
       :table-query="tableQuery"
       :tabs="paymentTabs"
+      :presets="paymentPresets"
       :is-loading="paymentsQuery.isLoading.value"
       :is-error="paymentsQuery.isError.value"
       @row-click="openPaymentDrawer"
@@ -1247,6 +1426,7 @@ onBeforeUnmount(() => {
 
     <UiServerDataTable
       v-else
+      page-key="payments-payees"
       :columns="payeeColumns"
       :data="payeesList"
       :meta="payeesMeta"
@@ -1366,6 +1546,141 @@ onBeforeUnmount(() => {
                 <Plus class="h-3.5 w-3.5" />
                 {{ t('payments.installments.add') }}
               </UiButton>
+            </div>
+          </div>
+
+          <!-- Commitment Change Orders -->
+          <div class="space-y-2.5 border-t border-[var(--jl-border)] pt-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--jl-text-subtle)]">
+                {{ t('changeOrders.title') }}
+              </h3>
+              <UiBadge variant="default">{{ changeOrders.length }}</UiBadge>
+            </div>
+
+            <div
+              v-if="changeOrderError"
+              class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
+            >
+              {{ changeOrderError }}
+            </div>
+
+            <div v-if="changeOrdersLoading" class="text-xs text-[var(--jl-text-subtle)]">
+              {{ t('table.loading') }}
+            </div>
+            <div
+              v-else-if="changeOrders.length === 0"
+              class="rounded-md border border-[var(--jl-border)] p-3 text-xs text-[var(--jl-text-subtle)]"
+            >
+              {{ t('changeOrders.empty') }}
+            </div>
+            <div v-else class="space-y-2">
+              <div
+                v-for="co in changeOrders"
+                :key="co.id"
+                class="rounded-md border border-[var(--jl-border)] px-3 py-2.5 text-xs space-y-1.5"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono font-semibold text-[var(--jl-text)] tabular-nums">
+                      {{ co.change_order_no }}
+                    </span>
+                    <UiBadge
+                      :variant="
+                        co.status === 'APPROVED'
+                          ? 'success'
+                          : co.status === 'REJECTED'
+                            ? 'destructive'
+                            : 'warning'
+                      "
+                    >
+                      {{ co.status }}
+                    </UiBadge>
+                  </div>
+                  <span class="font-mono font-semibold tabular-nums text-[var(--jl-accent)]">
+                    {{ parseDecimal(co.delta_amount) >= 0 ? '+' : '' }}{{ formatMoney(co.delta_amount, co.currency_code, appStore.currencies) }}
+                  </span>
+                </div>
+                <p class="text-[var(--jl-text-muted)]">{{ co.reason }}</p>
+                <div v-if="co.rejection_reason" class="text-[11px] text-red-600 dark:text-red-400">
+                  {{ co.rejection_reason }}
+                </div>
+
+                <div
+                  v-if="rejectChangeOrderId === co.id"
+                  class="rounded border border-red-200 bg-red-50/60 p-2 space-y-1.5 dark:border-red-900 dark:bg-red-950/30"
+                >
+                  <input
+                    v-model="rejectChangeOrderReason"
+                    type="text"
+                    :placeholder="t('changeOrders.fields.rejectReason')"
+                    class="h-7 w-full rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs"
+                  />
+                  <div class="flex justify-end gap-1.5">
+                    <UiButton size="sm" variant="outline" @click="rejectChangeOrderId = null">
+                      {{ t('common.cancel') }}
+                    </UiButton>
+                    <UiButton
+                      size="sm"
+                      variant="destructive"
+                      :disabled="formSubmitting || !rejectChangeOrderReason.trim()"
+                      @click="handleConfirmRejectChangeOrder"
+                    >
+                      {{ t('expenses.actions.confirmReject') }}
+                    </UiButton>
+                  </div>
+                </div>
+
+                <div v-if="co.status === 'PENDING'" class="flex items-center justify-end gap-1.5 pt-1">
+                  <UiButton
+                    size="sm"
+                    variant="outline"
+                    :disabled="formSubmitting"
+                    @click="rejectChangeOrderId = co.id; rejectChangeOrderReason = ''"
+                  >
+                    <XCircle class="h-3.5 w-3.5" />
+                    {{ t('expenses.actions.reject') }}
+                  </UiButton>
+                  <UiButton
+                    size="sm"
+                    :disabled="formSubmitting"
+                    @click="handleApproveChangeOrder(co)"
+                  >
+                    <Check class="h-3.5 w-3.5" />
+                    {{ t('expenses.actions.approve') }}
+                  </UiButton>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-3 space-y-2">
+              <div class="text-xs font-semibold">{{ t('changeOrders.actions.new') }}</div>
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <input
+                  v-model="changeOrderForm.delta_amount"
+                  type="text"
+                  :placeholder="t('changeOrders.fields.deltaPlaceholder')"
+                  class="h-8 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs font-mono tabular-nums"
+                />
+                <input
+                  v-model="changeOrderForm.reason"
+                  type="text"
+                  :placeholder="t('changeOrders.fields.reasonPlaceholder')"
+                  class="h-8 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs"
+                />
+              </div>
+              <input
+                v-model="changeOrderForm.over_budget_justification"
+                type="text"
+                :placeholder="t('changeOrders.fields.overBudgetPlaceholder')"
+                class="h-8 w-full rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs"
+              />
+              <div class="flex justify-end">
+                <UiButton size="sm" :disabled="formSubmitting" @click="handleCreateChangeOrder">
+                  <Plus class="h-3.5 w-3.5" />
+                  {{ t('changeOrders.actions.submit') }}
+                </UiButton>
+              </div>
             </div>
           </div>
         </template>

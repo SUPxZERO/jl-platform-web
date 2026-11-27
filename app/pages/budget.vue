@@ -2,7 +2,7 @@
 import { computed, h, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { type ColumnDef } from '@tanstack/vue-table'
-import { ArrowRightLeft, Plus, ShieldAlert, X } from 'lucide-vue-next'
+import { ArrowRightLeft, FileSpreadsheet, Plus, ShieldAlert, X } from 'lucide-vue-next'
 import { useAppStore } from '~/stores/app'
 import { useServerTableQuery } from '~/composables/useServerTableQuery'
 import {
@@ -20,7 +20,7 @@ import { formatMoney, parseDecimal, resolveDisplayMoney } from '~/composables/us
 import type { ServerTableTab } from '~/components/ui/ServerDataTable.vue'
 import UiBadge from '~/components/ui/Badge.vue'
 
-type BudgetViewMode = 'lines' | 'budgets' | 'transfers'
+type BudgetViewMode = 'lines' | 'budgets' | 'transfers' | 'forecast'
 
 const { t } = useI18n()
 const appStore = useAppStore()
@@ -537,6 +537,12 @@ function openTransferFromLine(line: BudgetLine): void {
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <NuxtLink to="/imports?entity=BUDGET_LINE">
+          <UiButton variant="outline" size="md">
+            <FileSpreadsheet class="h-4 w-4" />
+            {{ t('imports.quickBudget') }}
+          </UiButton>
+        </NuxtLink>
         <UiButton variant="outline" size="md" @click="openModal('transfer')">
           <ArrowRightLeft class="h-4 w-4" />
           {{ t('budget.actions.transfer') }}
@@ -590,6 +596,18 @@ function openTransferFromLine(line: BudgetLine): void {
           @click="viewMode = 'transfers'"
         >
           {{ t('budget.views.transfers') }}
+        </button>
+        <button
+          type="button"
+          class="rounded px-3 py-1.5 font-medium cursor-pointer"
+          :class="
+            viewMode === 'forecast'
+              ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
+              : 'text-[var(--jl-text-muted)]'
+          "
+          @click="viewMode = 'forecast'"
+        >
+          {{ t('forecast.tabLabel') }}
         </button>
       </div>
 
@@ -844,6 +862,7 @@ function openTransferFromLine(line: BudgetLine): void {
     <!-- Main Backend-Driven ServerDataTable -->
     <UiServerDataTable
       v-if="viewMode === 'lines'"
+      page-key="budget-lines"
       :columns="lineColumns"
       :data="linesList"
       :meta="linesMeta"
@@ -857,6 +876,7 @@ function openTransferFromLine(line: BudgetLine): void {
 
     <UiServerDataTable
       v-else-if="viewMode === 'budgets'"
+      page-key="budgets"
       :columns="budgetColumns"
       :data="budgetsList"
       :meta="budgetsMeta"
@@ -869,7 +889,8 @@ function openTransferFromLine(line: BudgetLine): void {
     />
 
     <UiServerDataTable
-      v-else
+      v-else-if="viewMode === 'transfers'"
+      page-key="budget-transfers"
       :columns="transferColumns"
       :data="transfersList"
       :meta="transfersMeta"
@@ -878,6 +899,8 @@ function openTransferFromLine(line: BudgetLine): void {
       :is-error="transfersQuery.isError.value"
       @retry="transfersQuery.refetch()"
     />
+
+    <FinanceCashFlowForecastPanel v-else />
 
     <!-- Budget Line Inspection Drawer -->
     <UiSlideOverDrawer

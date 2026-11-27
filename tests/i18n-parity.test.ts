@@ -94,6 +94,11 @@ describe('i18n translation parity', () => {
       'adminStudio.numbering.',
       'adminStudio.roles.',
       'adminStudio.companyWizard.',
+      'imports.',
+      'reconciliation.',
+      'forecast.',
+      'changeOrders.',
+      'telegram.',
     ]
 
     for (const prefix of requiredPrefixes) {

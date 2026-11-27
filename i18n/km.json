@@ -14,6 +14,9 @@
     "budget": "ថវិកា",
     "expenses": "ចំណាយ",
     "payments": "ការទូទាត់",
+    "reconciliation": "ផ្ទៀងផ្ទាត់ធនាគារ",
+    "forecast": "ព្យាករណ៍លំហូរសាច់ប្រាក់",
+    "imports": "នាំចូលទិន្នន័យ",
     "hr": "ធនធានមនុស្ស និងប្រាក់ខែ",
     "it": "ព័ត៌មានវិទ្យា និងទ្រព្យសម្បត្តិ",
     "plan": "ផែនការ",
@@ -54,14 +57,17 @@
   },
   "commandPalette": {
     "title": "ផ្ទាំងបញ្ជារហ័ស",
-    "placeholder": "ទៅកាន់កន្លែងការងារ ផ្នែក ឬសកម្មភាព...",
-    "empty": "រកមិនឃើញពាក្យបញ្ជាដែលត្រូវគ្នាទេ។",
+    "placeholder": "ស្វែងរកសំណើ អ្នកផ្គត់ផ្គង់ បុគ្គលិក ទ្រព្យសម្បត្តិ ឬសកម្មភាព...",
+    "empty": "រកមិនឃើញពាក្យបញ្ជា ឬទិន្នន័យដែលត្រូវគ្នាទេ។",
+    "searching": "កំពុងស្វែងរក...",
+    "groupSearchResults": "លទ្ធផលស្វែងរក",
     "groupNavigation": "កន្លែងការងារ និងទិដ្ឋភាព",
     "groupDepartments": "តម្រងតាមផ្នែក",
     "groupActions": "សកម្មភាពរហ័ស",
     "actionToggleLanguage": "ប្តូរភាសា (ខ្មែរ / អង់គ្លេស)",
     "actionToggleTheme": "ប្តូរផ្ទៃភ្លឺ / ងងឹត",
     "actionNewRequest": "បង្កើតសំណើចំណាយថ្មី",
+    "actionExportVoucher": "នាំចេញប័ណ្ណទូទាត់",
     "actionExportPdf": "បង្កើត PDF ភាសាខ្មែរសាកល្បង",
     "shortcutHint": "ចុច ESC ដើម្បីបិទ"
   },
@@ -91,7 +97,14 @@
     "presets": {
       "label": "តម្រងរហ័ស",
       "activeAlpha": "សកម្ម (A–Z)",
-      "latestUpdated": "កែប្រែចុងក្រោយ"
+      "latestUpdated": "កែប្រែចុងក្រោយ",
+      "overdue7d": "ហួសកំណត់ > ៧ថ្ងៃ",
+      "thisMonthPaid": "បានទូទាត់ខែនេះ",
+      "delete": "លុបតម្រង",
+      "saveView": "រក្សាទុកតម្រង",
+      "namePlaceholder": "ឈ្មោះតម្រង...",
+      "shared": "ចែករំលែក",
+      "saveButton": "រក្សាទុក"
     },
     "columns": {
       "code": "កូដ",
@@ -1032,6 +1045,195 @@
       "errors": {
         "required": "សូមបំពេញឈ្មោះក្រុមហ៊ុន ឈ្មោះផ្លូវការ ម្ចាស់ក្រុមហ៊ុន អ៊ីមែល និងពាក្យសម្ងាត់ ៨+ តួអក្សរ។"
       }
+    }
+  },
+  "imports": {
+    "title": "កម្មវិធីនាំចូល Excel / CSV / JSON",
+    "subtitle": "ជំហាននាំចូលទិន្នន័យជាជម្រើស ជាមួយការផ្គូផ្គងជួរឈរ និងការផ្ទៀងផ្ទាត់មុនពេលរក្សាទុក។",
+    "quickPayees": "នាំចូលអ្នកផ្គត់ផ្គង់",
+    "quickBudget": "នាំចូលបន្ទាត់ថវិកា",
+    "steps": {
+      "upload": "ផ្ទុកឯកសារ",
+      "mapColumns": "ផ្គូផ្គងជួរឈរ",
+      "dryRun": "មើលលទ្ធផលសាកល្បង",
+      "commit": "បញ្ជាក់ការនាំចូល"
+    },
+    "fields": {
+      "entityType": "ប្រភេទទិន្នន័យ",
+      "targetBudget": "ថវិកាគោលដៅ",
+      "autoBudget": "ជ្រើសរើសថវិកាសកម្មចុងក្រោយដោយស្វ័យប្រវត្តិ"
+    },
+    "entities": {
+      "payee": "អ្នកផ្គត់ផ្គង់ និងអ្នកទទួលប្រាក់",
+      "budgetLine": "បន្ទាត់ថវិកា",
+      "paymentRequest": "សំណើទូទាត់"
+    },
+    "dropzone": {
+      "title": "អូស និងទម្លាក់ឯកសារ .xlsx, .csv, ឬ .json នៅទីនេះ",
+      "formats": "គាំទ្រ Excel (.xlsx), UTF-8 CSV (.csv) និង JSON (.json)"
+    },
+    "actions": {
+      "chooseFile": "ជ្រើសរើសឯកសារ",
+      "loadTemplate": "ផ្ទុកគំរូ CSV",
+      "startOver": "ចាប់ផ្តើមឡើងវិញ",
+      "validating": "កំពុងផ្ទៀងផ្ទាត់...",
+      "runDryRun": "ដំណើរការសាកល្បង",
+      "backToMap": "ត្រឡប់ទៅការផ្គូផ្គង",
+      "commitImport": "បញ្ជាក់រក្សាទុកទិន្នន័យត្រឹមត្រូវ",
+      "committing": "កំពុងរក្សាទុក...",
+      "importAnother": "នាំចូលឯកសារផ្សេងទៀត"
+    },
+    "mapping": {
+      "subtitle": "ផ្គូផ្គងជួរឈរពីឯកសាររបស់អ្នកទៅវាលទិន្នន័យក្នុងប្រព័ន្ធ។",
+      "targetField": "វាលគោលដៅ",
+      "required": "ភាពចាំបាច់",
+      "sourceColumn": "ជួរឈរប្រភព",
+      "yes": "ទាមទារ",
+      "optional": "ស្រេចចិត្ត",
+      "unmapped": "មិនផ្គូផ្គង"
+    },
+    "summary": {
+      "totalRows": "ជួរសរុប",
+      "validRows": "ជួរត្រឹមត្រូវ",
+      "errorRows": "កំហុសផ្ទៀងផ្ទាត់",
+      "duplicateWarnings": "ការព្រមានស្ទួន",
+      "baseTotal": "សរុបជារូបិយប័ណ្ណគោល",
+      "errorsTableTitle": "កំហុស និងការព្រមានតាមជួរ",
+      "previewTableTitle": "ទិន្នន័យសាកល្បងបន្ទាប់ពីផ្គូផ្គង"
+    },
+    "errorsTable": {
+      "row": "ជួរទី",
+      "field": "វាល",
+      "code": "កូដ",
+      "message": "សារ"
+    },
+    "committed": {
+      "title": "បាននាំចូលទិន្នន័យដោយជោគជ័យ",
+      "countLabel": "ចំនួនកំណត់ត្រាបាននាំចូល"
+    },
+    "status": {
+      "previewed": "បានសាកល្បង",
+      "committed": "បានរក្សាទុក",
+      "failed": "បរាជ័យ"
+    },
+    "history": {
+      "title": "ប្រវត្តិការនាំចូលថ្មីៗ",
+      "subtitle": "កំណត់ត្រាការងារនាំចូលទិន្នន័យសម្រាប់ក្រុមហ៊ុននេះ។",
+      "filename": "ឈ្មោះឯកសារ",
+      "entityType": "ប្រភេទ",
+      "format": "ទម្រង់",
+      "rowsSummary": "ត្រឹមត្រូវ / សរុប"
+    },
+    "errors": {
+      "parseFailed": "បរាជ័យក្នុងការអានឯកសារ។",
+      "previewFailed": "ការផ្ទៀងផ្ទាត់សាកល្បងបរាជ័យ។",
+      "commitFailed": "ការរក្សាទុកទិន្នន័យបរាជ័យ។"
+    }
+  },
+  "reconciliation": {
+    "title": "ផ្ទៀងផ្ទាត់របាយការណ៍ធនាគារដោយដៃ",
+    "subtitle": "ផ្គូផ្គងជួររបាយការណ៍ធនាគារជាមួយប័ណ្ណទូទាត់ដែលបានកត់ត្រា។",
+    "navShort": "ផ្ទៀងផ្ទាត់ធនាគារ",
+    "reconciledBadge": "បានផ្ទៀងផ្ទាត់ពេញលេញ",
+    "emptyLines": "មិនមានជួររបាយការណ៍ធនាគារត្រូវនឹងតម្រងនេះទេ។",
+    "linkedTo": "បានផ្គូផ្គងជាមួយប័ណ្ណ",
+    "suggestedMatch": "ការណែនាំផ្គូផ្គង",
+    "tabs": {
+      "unmatched": "មិនទាន់ផ្គូផ្គង",
+      "suggested": "បានណែនាំ",
+      "matched": "បានផ្គូផ្គង"
+    },
+    "actions": {
+      "autoSuggest": "ណែនាំផ្គូផ្គងស្វ័យប្រវត្តិ",
+      "uploadBatch": "ផ្ទុករបាយការណ៍ធនាគារ",
+      "confirmMatch": "ផ្គូផ្គង",
+      "unmatch": "ផ្តាច់ការផ្គូផ្គង",
+      "match": "ផ្គូផ្គងជួរនេះ"
+    },
+    "fields": {
+      "bankName": "ឈ្មោះធនាគារ",
+      "accountNo": "លេខគណនី",
+      "chooseStatementFile": "ជ្រើសរើសឯកសារ .csv, .xlsx ឬ .json",
+      "csvPlaceholder": "statement_date,reference,description,amount,currency_code",
+      "activeBatch": "កញ្ចប់របាយការណ៍",
+      "allBatches": "កញ្ចប់របាយការណ៍ទាំងអស់"
+    },
+    "summary": {
+      "totalLines": "ជួរសរុប",
+      "matched": "បានផ្គូផ្គង",
+      "totalAmount": "ទឹកប្រាក់សរុប"
+    },
+    "panes": {
+      "bankLines": "ជួររបាយការណ៍ធនាគារ",
+      "bankLinesHint": "ជ្រើសរើសជួរខាងឆ្វេង ដើម្បីផ្គូផ្គងជាមួយការទូទាត់ខាងស្តាំ។",
+      "recordedPayments": "ការទូទាត់ដែលបានកត់ត្រា",
+      "matchingLine": "កំពុងផ្គូផ្គងជួរ #{lineNo} ({amount})",
+      "selectLinePrompt": "ចុចលើជួររបាយការណ៍ខាងឆ្វេង ដើម្បីផ្គូផ្គងដោយដៃ។",
+      "searchPayments": "ស្វែងរកលេខប័ណ្ណ ឬយោងធនាគារ..."
+    },
+    "errors": {
+      "bankRequired": "សូមបញ្ចូលឈ្មោះធនាគារ។"
+    },
+    "messages": {
+      "batchUploaded": "បានផ្ទុករបាយការណ៍ធនាគារដោយជោគជ័យ។",
+      "suggestSummary": "បានពិនិត្យ {evaluated} ជួរ — រកឃើញការណែនាំ {suggested}។",
+      "matched": "បានផ្គូផ្គងជួររបាយការណ៍ធនាគារជាមួយការទូទាត់។",
+      "unmatched": "បានផ្តាច់ការផ្គូផ្គងជួររបាយការណ៍ធនាគារ។"
+    }
+  },
+  "forecast": {
+    "title": "ព្យាករណ៍លំហូរសាច់ប្រាក់ ៣–៦ ខែ",
+    "subtitle": "ការព្យាករណ៍ចំណាយប្រចាំខែសម្រាប់ដំណាក់កាលទូទាត់ ប្រាក់ខែ បន្តសេវា SaaS និងកិច្ចសន្យា។",
+    "tabLabel": "ព្យាករណ៍លំហូរសាច់ប្រាក់",
+    "threeMonths": "៣ ខែ",
+    "sixMonths": "៦ ខែ",
+    "totalProjected": "សរុបចំណាយព្យាករណ៍",
+    "categories": {
+      "installments": "ដំណាក់កាលទូទាត់",
+      "payroll": "ប្រាក់ខែ",
+      "saasRenewals": "ការបន្ត SaaS",
+      "commitments": "កិច្ចសន្យាប្តេជ្ញា"
+    },
+    "columns": {
+      "month": "ខែ",
+      "total": "សរុបព្យាករណ៍"
+    }
+  },
+  "changeOrders": {
+    "title": "ការផ្លាស់ប្តូរទំហំកិច្ចសន្យា (Change Orders)",
+    "empty": "មិនទាន់មានការផ្លាស់ប្តូរសម្រាប់កិច្ចសន្យានេះទេ។",
+    "fields": {
+      "rejectReason": "មូលហេតុបដិសេធ (ទាមទារ)...",
+      "deltaPlaceholder": "ទឹកប្រាក់ផ្លាស់ប្តូរ (ឧ. 500.00 ឬ -200.00)",
+      "reasonPlaceholder": "មូលហេតុនៃការកែសម្រួល...",
+      "overBudgetPlaceholder": "ហេតុផលលើសថវិកា (ស្រេចចិត្ត)..."
+    },
+    "actions": {
+      "new": "ស្នើការផ្លាស់ប្តូរកិច្ចសន្យា",
+      "submit": "ដាក់ស្នើការផ្លាស់ប្តូរ"
+    },
+    "errors": {
+      "required": "សូមបញ្ចូលទឹកប្រាក់ផ្លាស់ប្តូរ និងមូលហេតុ។"
+    }
+  },
+  "telegram": {
+    "title": "ការភ្ជាប់គណនី Telegram",
+    "subtitle": "ភ្ជាប់គណនី Telegram ដើម្បីទទួលការជូនដំណឹង និងអនុម័តរហ័ស។",
+    "statusLinked": "បានភ្ជាប់",
+    "statusUnlinked": "មិនទាន់ភ្ជាប់",
+    "tokenReady": "ផ្ញើពាក្យបញ្ជាផ្ទៀងផ្ទាត់នេះទៅកាន់ JL Telegram Bot៖",
+    "actions": {
+      "refresh": "ធ្វើបច្ចុប្បន្នភាពស្ថានភាព",
+      "unlink": "ផ្តាច់ Telegram",
+      "generateToken": "បង្កើតកូដភ្ជាប់",
+      "copyCommand": "ចម្លងពាក្យបញ្ជា",
+      "openBot": "បើក Telegram Bot"
+    },
+    "fields": {
+      "username": "ឈ្មោះអ្នកប្រើ Telegram",
+      "chatId": "លេខសម្គាល់ Chat ID",
+      "verifiedAt": "បានផ្ទៀងផ្ទាត់នៅ",
+      "expiresAt": "ផុតកំណត់នៅ"
     }
   }
 }

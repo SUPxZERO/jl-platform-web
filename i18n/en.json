@@ -14,6 +14,9 @@
     "budget": "Budget",
     "expenses": "Expenses",
     "payments": "Payments",
+    "reconciliation": "Reconciliation",
+    "forecast": "Cash-Flow Forecast",
+    "imports": "Import Wizard",
     "hr": "HR & Payroll",
     "it": "IT & Assets",
     "plan": "Plan",
@@ -54,14 +57,17 @@
   },
   "commandPalette": {
     "title": "Command Palette",
-    "placeholder": "Jump to workspace, department, or action...",
-    "empty": "No matching commands found.",
+    "placeholder": "Search requests, payees, employees, assets, or run an action...",
+    "empty": "No matching commands or records found.",
+    "searching": "Searching...",
+    "groupSearchResults": "Search Results",
     "groupNavigation": "Workspaces & Views",
     "groupDepartments": "Filter by Department",
     "groupActions": "Quick Actions",
     "actionToggleLanguage": "Switch Language (Khmer / English)",
     "actionToggleTheme": "Toggle Dark / Light Mode",
     "actionNewRequest": "New Expense Request",
+    "actionExportVoucher": "Export Payment Voucher",
     "actionExportPdf": "Generate Khmer PDF Preview",
     "shortcutHint": "ESC to close"
   },
@@ -91,7 +97,14 @@
     "presets": {
       "label": "Quick Presets",
       "activeAlpha": "Active (A–Z)",
-      "latestUpdated": "Latest Updated"
+      "latestUpdated": "Latest Updated",
+      "overdue7d": "Overdue > 7d",
+      "thisMonthPaid": "This Month Paid",
+      "delete": "Delete preset",
+      "saveView": "Save Preset",
+      "namePlaceholder": "Preset name...",
+      "shared": "Shared",
+      "saveButton": "Save"
     },
     "columns": {
       "code": "Code",
@@ -1032,6 +1045,195 @@
       "errors": {
         "required": "Company name, legal name, owner name, email, and 8+ char password are required."
       }
+    }
+  },
+  "imports": {
+    "title": "Excel / CSV / JSON Import Wizard",
+    "subtitle": "Optional Clean-Slate onboarding with column mapping, dry-run Zod validation, and atomic commit.",
+    "quickPayees": "Import Payees",
+    "quickBudget": "Import Budget Lines",
+    "steps": {
+      "upload": "Upload File",
+      "mapColumns": "Map Columns",
+      "dryRun": "Dry-Run Preview",
+      "commit": "Commit"
+    },
+    "fields": {
+      "entityType": "Target Entity",
+      "targetBudget": "Target Budget",
+      "autoBudget": "Auto-select latest active budget"
+    },
+    "entities": {
+      "payee": "Payees & Suppliers",
+      "budgetLine": "Budget Lines",
+      "paymentRequest": "Payment Requests"
+    },
+    "dropzone": {
+      "title": "Drag & drop .xlsx, .csv, or .json file here",
+      "formats": "Supports Excel (.xlsx), UTF-8 CSV (.csv), and structured JSON (.json)"
+    },
+    "actions": {
+      "chooseFile": "Choose File",
+      "loadTemplate": "Load Sample CSV",
+      "startOver": "Start Over",
+      "validating": "Validating...",
+      "runDryRun": "Run Dry-Run Preview",
+      "backToMap": "Back to Column Map",
+      "commitImport": "Commit Valid Rows",
+      "committing": "Committing...",
+      "importAnother": "Import Another File"
+    },
+    "mapping": {
+      "subtitle": "Map source columns from your file to target platform schema fields.",
+      "targetField": "Target Field",
+      "required": "Requirement",
+      "sourceColumn": "Source Column",
+      "yes": "Required",
+      "optional": "Optional",
+      "unmapped": "Unmapped"
+    },
+    "summary": {
+      "totalRows": "Total Rows",
+      "validRows": "Valid Rows",
+      "errorRows": "Validation Errors",
+      "duplicateWarnings": "Duplicate Warnings",
+      "baseTotal": "Base Currency Total",
+      "errorsTableTitle": "Row-Level Validation Errors & Warnings",
+      "previewTableTitle": "Mapped Preview Rows"
+    },
+    "errorsTable": {
+      "row": "Row #",
+      "field": "Field",
+      "code": "Code",
+      "message": "Message"
+    },
+    "committed": {
+      "title": "Import Committed Successfully",
+      "countLabel": "Committed Records"
+    },
+    "status": {
+      "previewed": "Previewed",
+      "committed": "Committed",
+      "failed": "Failed"
+    },
+    "history": {
+      "title": "Recent Import Jobs",
+      "subtitle": "Server-persisted import job audit log for this company.",
+      "filename": "Filename",
+      "entityType": "Entity",
+      "format": "Format",
+      "rowsSummary": "Valid / Total"
+    },
+    "errors": {
+      "parseFailed": "Failed to parse uploaded file.",
+      "previewFailed": "Dry-run validation failed.",
+      "commitFailed": "Import commit failed."
+    }
+  },
+  "reconciliation": {
+    "title": "Manual Bank Statement Matching",
+    "subtitle": "Reconcile uploaded bank statement lines against posted payment vouchers.",
+    "navShort": "Reconciliation",
+    "reconciledBadge": "Batch Fully Reconciled",
+    "emptyLines": "No bank statement lines match this filter.",
+    "linkedTo": "Matched Voucher",
+    "suggestedMatch": "Suggested Match",
+    "tabs": {
+      "unmatched": "Unmatched",
+      "suggested": "Suggested",
+      "matched": "Matched"
+    },
+    "actions": {
+      "autoSuggest": "Auto-Suggest Matches",
+      "uploadBatch": "Upload Bank Statement",
+      "confirmMatch": "Match",
+      "unmatch": "Unmatch",
+      "match": "Match Selected"
+    },
+    "fields": {
+      "bankName": "Bank Name",
+      "accountNo": "Account Number",
+      "chooseStatementFile": "Choose .csv, .xlsx, or .json statement",
+      "csvPlaceholder": "statement_date,reference,description,amount,currency_code",
+      "activeBatch": "Statement Batch",
+      "allBatches": "All Statement Batches"
+    },
+    "summary": {
+      "totalLines": "Total Lines",
+      "matched": "Matched",
+      "totalAmount": "Statement Total"
+    },
+    "panes": {
+      "bankLines": "Bank Statement Lines",
+      "bankLinesHint": "Select a line to pair it manually with a recorded payment on the right.",
+      "recordedPayments": "Recorded Payments (Posted)",
+      "matchingLine": "Matching Line #{lineNo} ({amount})",
+      "selectLinePrompt": "Click a statement line on the left to match manually.",
+      "searchPayments": "Search voucher #, bank ref, or note..."
+    },
+    "errors": {
+      "bankRequired": "Bank name is required."
+    },
+    "messages": {
+      "batchUploaded": "Bank statement batch uploaded.",
+      "suggestSummary": "Evaluated {evaluated} lines — {suggested} suggested matches found.",
+      "matched": "Bank statement line matched to payment.",
+      "unmatched": "Bank statement line unmatched."
+    }
+  },
+  "forecast": {
+    "title": "3–6 Month Cash-Flow Forecast",
+    "subtitle": "Projected monthly outflows across installments, payroll, SaaS renewals, and open commitments.",
+    "tabLabel": "Cash-Flow Forecast",
+    "threeMonths": "3 Months",
+    "sixMonths": "6 Months",
+    "totalProjected": "Total Projected Outflow",
+    "categories": {
+      "installments": "Installments",
+      "payroll": "Payroll",
+      "saasRenewals": "SaaS Renewals",
+      "commitments": "Commitments"
+    },
+    "columns": {
+      "month": "Month",
+      "total": "Projected Total"
+    }
+  },
+  "changeOrders": {
+    "title": "Commitment Change Orders",
+    "empty": "No change orders recorded for this commitment.",
+    "fields": {
+      "rejectReason": "Rejection reason (required)...",
+      "deltaPlaceholder": "Delta amount (e.g. 500.00 or -200.00)",
+      "reasonPlaceholder": "Scope adjustment reason...",
+      "overBudgetPlaceholder": "Optional over-budget justification..."
+    },
+    "actions": {
+      "new": "Request Change Order",
+      "submit": "Submit Change Order"
+    },
+    "errors": {
+      "required": "Delta amount and reason are required."
+    }
+  },
+  "telegram": {
+    "title": "Telegram Account Linking",
+    "subtitle": "Link your Telegram account to receive instant approval alerts and 1-tap inline actions.",
+    "statusLinked": "Linked",
+    "statusUnlinked": "Not Linked",
+    "tokenReady": "Send this verification command to the JL Telegram Bot:",
+    "actions": {
+      "refresh": "Refresh Status",
+      "unlink": "Unlink Telegram",
+      "generateToken": "Generate Link Token",
+      "copyCommand": "Copy Command",
+      "openBot": "Open Telegram Bot"
+    },
+    "fields": {
+      "username": "Telegram Username",
+      "chatId": "Chat ID",
+      "verifiedAt": "Verified At",
+      "expiresAt": "Token Expires"
     }
   }
 }

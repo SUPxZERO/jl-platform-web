@@ -79,6 +79,28 @@ export function serializeTableQuery(state: ServerTableState): Record<string, str
   }
 }
 
+export function extractPresetPatch(
+  raw: Record<string, unknown> | null | undefined,
+): Partial<ServerTableState> {
+  if (!raw || typeof raw !== 'object') return {}
+  const patch: Partial<ServerTableState> = {}
+  if (typeof raw.tab === 'string' && raw.tab.length > 0) patch.tab = raw.tab
+  if (typeof raw.dept === 'string' && raw.dept.length > 0) patch.dept = raw.dept
+  if (typeof raw.q === 'string') patch.q = raw.q
+  if (typeof raw.sortBy === 'string' && raw.sortBy.length > 0) patch.sortBy = raw.sortBy
+  if (raw.sortDir === 'asc' || raw.sortDir === 'desc') patch.sortDir = raw.sortDir
+  const rawPageSize =
+    typeof raw.pageSize === 'number'
+      ? raw.pageSize
+      : typeof raw.pageSize === 'string'
+        ? Number.parseInt(raw.pageSize, 10)
+        : Number.NaN
+  if (Number.isFinite(rawPageSize) && rawPageSize >= 1) {
+    patch.pageSize = Math.min(MAX_PAGE_SIZE, rawPageSize)
+  }
+  return patch
+}
+
 export interface UseServerTableQueryResult {
   state: ComputedRef<ServerTableState>
   apiQueryParams: ComputedRef<Record<string, string>>

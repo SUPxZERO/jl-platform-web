@@ -5867,6 +5867,1120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/telegram/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get current user Telegram account link status */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Telegram link status */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TelegramLinkStatusResponse"];
+                    };
+                };
+                /** @description Unauthenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/telegram/link-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate a short-lived Telegram verification link token and deep link */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Generated link token */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TelegramLinkTokenResponse"];
+                    };
+                };
+                /** @description Unauthenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/telegram/unlink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unlink Telegram chat from the current user account */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Unlink result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TelegramUnlinkResponse"];
+                    };
+                };
+                /** @description Unauthenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/telegram/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Telegram Bot webhook for /start linking and inline Approve/Reject callbacks */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TelegramWebhookRequest"];
+                };
+            };
+            responses: {
+                /** @description Webhook processed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TelegramWebhookResponse"];
+                    };
+                };
+                /** @description Invalid webhook secret */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List import jobs with pagination and status filtering */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated import jobs */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedImportJobs"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{jobId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get import job details */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    jobId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Import job detail */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImportJobResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dry-run preview for Excel / CSV / JSON imports without writing ledger rows */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ImportPreviewRequest"];
+                };
+            };
+            responses: {
+                /** @description Preview created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImportPreviewResponse"];
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{jobId}/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transactionally commit validated preview rows into ledger tables */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    jobId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Import job committed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImportCommitResponse"];
+                    };
+                };
+                /** @description Validation or transition error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/change-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List commitment change orders with pagination and filtering */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                    commitment_id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated change orders */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedChangeOrders"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a commitment change order */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateChangeOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description Created change order */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChangeOrderResponse"];
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/change-orders/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve change order, update commitment total, and re-evaluate budget guardrail */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ApproveChangeOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description Approved change order */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChangeOrderResponse"];
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Budget guardrail hard block */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/change-orders/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a pending change order */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RejectChangeOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description Rejected change order */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChangeOrderResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reconciliation/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List uploaded bank statement batches */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated bank statement batches */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedBankBatches"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Upload bank statement batch (JSON / CSV / XLSX) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateBankBatchRequest"];
+                };
+            };
+            responses: {
+                /** @description Created bank statement batch and lines */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankBatchDetailResponse"];
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reconciliation/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List bank statement lines with server-driven pagination, filters, and tabCounts */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                    batch_id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated bank statement lines */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedBankLines"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reconciliation/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suggest fuzzy/exact matches between bank statement lines and posted payments */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ReconciliationSuggestRequest"];
+                };
+            };
+            responses: {
+                /** @description Suggested matches */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReconciliationSuggestResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reconciliation/lines/{id}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm match between a bank statement line and a posted payment */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MatchBankLineRequest"];
+                };
+            };
+            responses: {
+                /** @description Matched bank statement line */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankLineResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Payment already matched */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reconciliation/lines/{id}/unmatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unmatch a reconciled bank statement line */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Unmatched bank statement line */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankLineResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/forecast/cash-flow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 3-6 month projected cash-flow forecast across installments, SaaS, payroll, and commitments */
+        get: {
+            parameters: {
+                query?: {
+                    months?: number;
+                    currency?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Monthly cash-flow forecast */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CashFlowForecastResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/filter-presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List personal and shared saved filter presets */
+        get: {
+            parameters: {
+                query?: {
+                    page_key?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Saved filter presets */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FilterPresetListResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Save a server-side filter preset for a workspace view */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateFilterPresetRequest"];
+                };
+            };
+            responses: {
+                /** @description Created filter preset */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FilterPresetResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/filter-presets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a saved filter preset */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted preset */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeleteFilterPresetResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unified Cmd+K global search across requests, payees, employees, projects, and IT assets */
+        get: {
+            parameters: {
+                query: {
+                    q: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Grouped global search results */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GlobalSearchResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8250,6 +9364,394 @@ export interface components {
         };
         SyncCambodiaHolidaysRequest: {
             year?: number;
+        };
+        TelegramLinkStatusResponse: {
+            data: components["schemas"]["TelegramLinkStatus"];
+        };
+        TelegramLinkStatus: {
+            linked: boolean;
+            telegram_chat_id: string | null;
+            telegram_username: string | null;
+            verified_at: string | null;
+            pending_token_expires_at: string | null;
+        };
+        TelegramLinkTokenResponse: {
+            data: components["schemas"]["TelegramLinkToken"];
+        };
+        TelegramLinkToken: {
+            link_token: string;
+            expires_at: string;
+            bot_username: string | null;
+            deep_link: string | null;
+            command: string;
+        };
+        TelegramUnlinkResponse: {
+            data: {
+                unlinked: boolean;
+            };
+        };
+        TelegramWebhookResponse: {
+            ok: boolean;
+            handled: string;
+            /** @enum {string} */
+            action?: "LINK" | "APPROVE" | "REJECT" | "IGNORE";
+            status?: string;
+            /** Format: uuid */
+            request_id?: string;
+            reason?: string;
+        };
+        TelegramWebhookRequest: {
+            update_id?: number;
+            message?: {
+                message_id?: number;
+                text?: string;
+                chat: {
+                    id: number | string;
+                    username?: string;
+                };
+                from?: {
+                    id: number | string;
+                    username?: string;
+                };
+            };
+            callback_query?: {
+                id: string;
+                data?: string;
+                from: {
+                    id: number | string;
+                    username?: string;
+                };
+                message?: {
+                    message_id?: number;
+                    chat: {
+                        id: number | string;
+                    };
+                };
+            };
+        };
+        PaginatedImportJobs: {
+            data: components["schemas"]["ImportJob"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        ImportJob: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            created_by_user_id: string | null;
+            /** @enum {string} */
+            entity_type: "PAYEE" | "BUDGET_LINE" | "PAYMENT_REQUEST";
+            filename: string;
+            source_format: string;
+            /** @enum {string} */
+            status: "PREVIEWED" | "COMMITTED" | "FAILED";
+            column_mapping_json: {
+                [key: string]: string;
+            };
+            summary_json: components["schemas"]["ImportSummary"];
+            errors_json: components["schemas"]["ImportRowError"][];
+            committed_at: string | null;
+            created_at: string;
+            updated_at: string;
+        };
+        ImportSummary: {
+            total_rows: number;
+            valid_rows: number;
+            error_rows: number;
+            duplicate_rows: number;
+            total_base_amount: string;
+            base_currency_code: string;
+            committed_count?: number;
+        };
+        ImportRowError: {
+            row_number: number;
+            field: string;
+            code: string;
+            message: string;
+        };
+        ImportJobResponse: {
+            data: components["schemas"]["ImportJob"];
+        };
+        ImportPreviewResponse: {
+            data: components["schemas"]["ImportJob"];
+            preview_rows: {
+                [key: string]: unknown;
+            }[];
+        };
+        ImportPreviewRequest: {
+            /** @enum {string} */
+            entity_type: "PAYEE" | "BUDGET_LINE" | "PAYMENT_REQUEST";
+            /** @default import.json */
+            filename: string;
+            /** @enum {string} */
+            source_format?: "JSON" | "CSV" | "XLSX";
+            column_mapping?: {
+                [key: string]: string;
+            };
+            /** Format: uuid */
+            budget_id?: string;
+            rows?: {
+                [key: string]: unknown;
+            }[];
+            csv_text?: string;
+            content_base64?: string;
+        };
+        ImportCommitResponse: {
+            data: components["schemas"]["ImportJob"];
+            committed_ids: string[];
+        };
+        PaginatedChangeOrders: {
+            data: components["schemas"]["ChangeOrder"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        ChangeOrder: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            change_order_no: string;
+            /** Format: uuid */
+            commitment_id: string;
+            delta_amount: string;
+            delta_base_amount: string;
+            currency_code: string;
+            exchange_rate_to_base: string;
+            base_currency_code: string;
+            reason: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED";
+            over_budget_justification: string | null;
+            /** Format: uuid */
+            requested_by_user_id: string | null;
+            /** Format: uuid */
+            approved_by_user_id: string | null;
+            approved_at: string | null;
+            /** Format: uuid */
+            rejected_by_user_id: string | null;
+            rejected_at: string | null;
+            rejection_reason: string | null;
+            created_at: string;
+            updated_at: string;
+        };
+        ChangeOrderResponse: {
+            data: components["schemas"]["ChangeOrder"];
+        };
+        CreateChangeOrderRequest: {
+            /** Format: uuid */
+            commitment_id: string;
+            delta_amount: string;
+            reason: string;
+            over_budget_justification?: string | null;
+        };
+        ApproveChangeOrderRequest: {
+            over_budget_justification?: string | null;
+        };
+        RejectChangeOrderRequest: {
+            reason: string;
+        };
+        PaginatedBankBatches: {
+            data: components["schemas"]["BankStatementBatch"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        BankStatementBatch: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            batch_no: string;
+            bank_name: string;
+            account_no: string | null;
+            filename: string;
+            currency_code: string;
+            statement_from: string | null;
+            statement_to: string | null;
+            total_lines: number;
+            matched_lines: number;
+            total_amount: string;
+            /** Format: uuid */
+            uploaded_by_user_id: string | null;
+            created_at: string;
+            updated_at: string;
+        };
+        BankBatchDetailResponse: {
+            data: components["schemas"]["BankStatementBatch"];
+            lines: components["schemas"]["BankStatementLine"][];
+        };
+        BankStatementLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            batch_id: string;
+            line_no: number;
+            statement_date: string;
+            reference: string | null;
+            description: string;
+            amount: string;
+            currency_code: string;
+            /** Format: uuid */
+            matched_payment_id: string | null;
+            /** Format: uuid */
+            suggested_payment_id: string | null;
+            /** @enum {string} */
+            match_status: "UNMATCHED" | "SUGGESTED" | "MATCHED";
+            match_confidence: string | null;
+            /** Format: uuid */
+            matched_by_user_id: string | null;
+            matched_at: string | null;
+            matched_payment?: components["schemas"]["BankPaymentSummary"];
+            suggested_payment?: components["schemas"]["BankPaymentSummary"];
+            created_at: string;
+            updated_at: string;
+        };
+        BankPaymentSummary: {
+            /** Format: uuid */
+            id: string;
+            voucher_no: string;
+            bank_reference: string | null;
+            total_amount: string;
+            currency_code: string;
+            paid_at: string;
+            payee_name: string | null;
+        } | null;
+        CreateBankBatchRequest: {
+            bank_name: string;
+            account_no?: string | null;
+            /** @default statement.csv */
+            filename: string;
+            currency_code?: string;
+            /** @enum {string} */
+            source_format?: "JSON" | "CSV" | "XLSX";
+            lines?: {
+                statement_date: string;
+                reference?: string | null;
+                description: string;
+                amount: string;
+                currency_code?: string;
+            }[];
+            csv_text?: string;
+            content_base64?: string;
+        };
+        PaginatedBankLines: {
+            data: components["schemas"]["BankStatementLine"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        ReconciliationSuggestResponse: {
+            data: {
+                evaluated: number;
+                suggested: number;
+                suggestions: components["schemas"]["ReconciliationSuggestionItem"][];
+            };
+        };
+        ReconciliationSuggestionItem: {
+            /** Format: uuid */
+            line_id: string;
+            /** Format: uuid */
+            suggested_payment_id: string;
+            confidence: string;
+            voucher_no: string;
+        };
+        ReconciliationSuggestRequest: {
+            /** Format: uuid */
+            batch_id?: string;
+        };
+        BankLineResponse: {
+            data: components["schemas"]["BankStatementLine"];
+        };
+        MatchBankLineRequest: {
+            /** Format: uuid */
+            payment_id: string;
+        };
+        CashFlowForecastResponse: {
+            data: {
+                months: number;
+                base_currency_code: string;
+                display_currency_code: string;
+                display_rate_to_base: string;
+                buckets: components["schemas"]["CashFlowMonthBucket"][];
+                totals: {
+                    installments_amount: string;
+                    saas_renewals_amount: string;
+                    payroll_amount: string;
+                    commitments_amount: string;
+                    total_projected_amount: string;
+                };
+            };
+        };
+        CashFlowMonthBucket: {
+            month: string;
+            label: string;
+            installments_amount: string;
+            saas_renewals_amount: string;
+            payroll_amount: string;
+            commitments_amount: string;
+            total_projected_amount: string;
+        };
+        FilterPresetListResponse: {
+            data: components["schemas"]["SavedFilterPreset"][];
+        };
+        SavedFilterPreset: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            user_id: string;
+            page_key: string;
+            name: string;
+            query_params_json: {
+                [key: string]: unknown;
+            };
+            is_shared: boolean;
+            created_at: string;
+            updated_at: string;
+        };
+        FilterPresetResponse: {
+            data: components["schemas"]["SavedFilterPreset"];
+        };
+        CreateFilterPresetRequest: {
+            page_key: string;
+            name: string;
+            query_params_json: {
+                [key: string]: unknown;
+            };
+            /** @default false */
+            is_shared: boolean;
+        };
+        DeleteFilterPresetResponse: {
+            data: {
+                deleted: boolean;
+                /** Format: uuid */
+                id: string;
+            };
+        };
+        GlobalSearchResponse: {
+            data: {
+                query: string;
+                total: number;
+                groups: {
+                    payment_requests: components["schemas"]["SearchResultItem"][];
+                    payees: components["schemas"]["SearchResultItem"][];
+                    employees: components["schemas"]["SearchResultItem"][];
+                    projects: components["schemas"]["SearchResultItem"][];
+                    hardware_assets: components["schemas"]["SearchResultItem"][];
+                    saas_subscriptions: components["schemas"]["SearchResultItem"][];
+                };
+                items: components["schemas"]["SearchResultItem"][];
+            };
+        };
+        SearchResultItem: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            entity_type: "PaymentRequest" | "Payee" | "Employee" | "Project" | "HardwareAsset" | "SaasSubscription";
+            title: string;
+            subtitle: string | null;
+            code: string | null;
+            status: string;
+            deep_link: string;
         };
     };
     responses: never;

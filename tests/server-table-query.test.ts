@@ -1,6 +1,7 @@
 import { reactive } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  extractPresetPatch,
   parseTableQuery,
   serializeTableQuery,
   useServerTableQuery,
@@ -184,5 +185,27 @@ describe('useServerTableQuery URL serialization', () => {
       sortBy: 'created_at',
       sortDir: 'desc',
     })
+  })
+
+  it('extracts safe server preset patches and clamps pageSize', () => {
+    expect(
+      extractPresetPatch({
+        tab: 'PENDING_APPROVAL',
+        dept: 'FIN',
+        q: 'generator',
+        sortBy: 'base_amount',
+        sortDir: 'desc',
+        pageSize: 500,
+      }),
+    ).toEqual({
+      tab: 'PENDING_APPROVAL',
+      dept: 'FIN',
+      q: 'generator',
+      sortBy: 'base_amount',
+      sortDir: 'desc',
+      pageSize: 100,
+    })
+
+    expect(extractPresetPatch(null)).toEqual({})
   })
 })

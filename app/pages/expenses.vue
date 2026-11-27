@@ -251,6 +251,16 @@ const requestPresets = computed<ServerTablePreset[]>(() => [
     patch: { tab: 'PENDING_APPROVAL', sortBy: 'created_at', sortDir: 'desc' },
   },
   {
+    id: 'overdue7d',
+    label: t('table.presets.overdue7d'),
+    patch: { tab: 'PENDING_APPROVAL', sortBy: 'needed_by_date', sortDir: 'asc' },
+  },
+  {
+    id: 'thisMonthPaid',
+    label: t('table.presets.thisMonthPaid'),
+    patch: { tab: 'PAID', sortBy: 'updated_at', sortDir: 'desc' },
+  },
+  {
     id: 'highestAmount',
     label: t('expenses.presets.highestAmount'),
     patch: { tab: 'all', sortBy: 'base_amount', sortDir: 'desc' },
@@ -935,6 +945,7 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
     <div class="hidden md:block">
       <UiServerDataTable
         v-if="displayView === 'table'"
+        page-key="expenses"
         :columns="columns"
         :data="tableRows"
         :meta="tableMeta"
