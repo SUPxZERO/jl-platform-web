@@ -1,0 +1,15 @@
+# Dependencies & build output
+node_modules
+.nuxt
+.output
+dist
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

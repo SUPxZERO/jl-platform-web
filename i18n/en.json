@@ -1,0 +1,192 @@
+{
+  "app": {
+    "name": "សិប្បកម្ម JL",
+    "legalName": "SEPAKAM JL FOOD PRODUCT INDUSTRIES CO., LTD.",
+    "platformSubtitle": "Enterprise Finance & Operations",
+    "companySwitcher": "Switch Company",
+    "activeCompany": "Active Company"
+  },
+  "nav": {
+    "overview": "All Departments Overview",
+    "departments": "Departments",
+    "coreWorkspaces": "Workspaces",
+    "utilities": "Utilities",
+    "budget": "Budget",
+    "expenses": "Expenses",
+    "payments": "Payments",
+    "plan": "Plan",
+    "projects": "Projects",
+    "schedule": "Schedule",
+    "adminStudio": "Admin Studio",
+    "securityBackups": "Security & Backups",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "commandTrigger": "Quick Search"
+  },
+  "departments": {
+    "all": "All Departments Overview",
+    "finance": "Finance",
+    "hr": "HR",
+    "it": "IT",
+    "operations": "Operations"
+  },
+  "header": {
+    "currency": "Display Currency",
+    "currencyUsdBase": "USD (Base)",
+    "currencyKhr": "KHR",
+    "currencyOriginal": "Original",
+    "languageToggle": "Language (Alt+L)",
+    "themeToggle": "Toggle Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "notifications": "Notifications",
+    "noNotifications": "No new alerts",
+    "twoFactorActive": "2FA Protected",
+    "twoFactorPending": "2FA Setup",
+    "signOut": "Sign out",
+    "signIn": "Sign in",
+    "roleManager": "Manager",
+    "roleAdmin": "Admin",
+    "roleFinance": "Finance"
+  },
+  "commandPalette": {
+    "title": "Command Palette",
+    "placeholder": "Jump to workspace, department, or action...",
+    "empty": "No matching commands found.",
+    "groupNavigation": "Workspaces & Views",
+    "groupDepartments": "Filter by Department",
+    "groupActions": "Quick Actions",
+    "actionToggleLanguage": "Switch Language (Khmer / English)",
+    "actionToggleTheme": "Toggle Dark / Light Mode",
+    "actionExportPdf": "Generate Khmer PDF Preview",
+    "shortcutHint": "ESC to close"
+  },
+  "table": {
+    "searchPlaceholder": "Search records...",
+    "clearFilters": "Reset",
+    "loading": "Loading server data...",
+    "empty": "No records match your current query.",
+    "error": "Failed to load records from API.",
+    "retry": "Retry",
+    "showing": "Showing",
+    "of": "of",
+    "rowsPerPage": "Rows",
+    "page": "Page",
+    "previous": "Previous",
+    "next": "Next",
+    "sortAsc": "Sorted ascending",
+    "sortDesc": "Sorted descending",
+    "actions": "Actions",
+    "inspect": "Inspect",
+    "columns": {
+      "code": "Code",
+      "name": "Department Name",
+      "company": "Company",
+      "status": "Status",
+      "budgetAllocated": "Budget (USD)",
+      "committedAmount": "Committed (USD)",
+      "updatedAt": "Updated",
+      "active": "Active",
+      "inactive": "Inactive"
+    }
+  },
+  "drawer": {
+    "title": "Record Inspection",
+    "metadataTab": "Metadata",
+    "documentTab": "Document & PDF Preview",
+    "close": "Close drawer",
+    "departmentId": "Department ID",
+    "departmentCode": "Department Code",
+    "tenantId": "Company Tenant ID",
+    "createdAt": "Created At",
+    "updatedAt": "Last Updated",
+    "previewPdf": "Preview Khmer PDF",
+    "generatingPdf": "Generating Khmer PDF preview...",
+    "pdfReady": "Khmer PDF stream ready",
+    "pdfEmpty": "Click 'Preview Khmer PDF' to verify Noto Sans Khmer font rendering from the backend.",
+    "pdfError": "Unable to render PDF preview."
+  },
+  "overview": {
+    "title": "All Departments Overview",
+    "subtitle": "Server-driven ledger & operational directory for SEPAKAM JL FOOD PRODUCT INDUSTRIES CO., LTD.",
+    "khmerPdfButton": "Khmer PDF Preview",
+    "kpiDepartments": "Active Departments",
+    "kpiBaseCurrency": "Base Currency",
+    "kpiIsolation": "Tenant Isolation",
+    "kpiIsolationValue": "PostgreSQL RLS",
+    "kpiFoundation": "Platform Phase",
+    "kpiFoundationValue": "M0 Foundation",
+    "tableTitle": "Departments Directory",
+    "tableDescription": "URL-synchronized server pagination, sorting, and search over /api/v1/departments."
+  },
+  "workspaces": {
+    "budget": {
+      "title": "Budget Management",
+      "subtitle": "Annual department budget caps, baseline revisions, and variance tracking.",
+      "scaffoldBadge": "M1 Finance Target",
+      "scaffoldNotice": "Budget allocations and fiscal year controls will connect here in Milestone 1."
+    },
+    "expenses": {
+      "title": "Expense Requests",
+      "subtitle": "Departmental purchase requests, manual tax entries, and multi-tier approvals.",
+      "scaffoldBadge": "M1 Finance Target",
+      "scaffoldNotice": "Expense submissions, receipt uploads, and approval queues will connect here in Milestone 1."
+    },
+    "payments": {
+      "title": "Payments & Disbursements",
+      "subtitle": "Approved payment runs, historical currency rate locking, and bank vouchers.",
+      "scaffoldBadge": "M1 Finance Target",
+      "scaffoldNotice": "Payment execution, exchange rate snapshots, and voucher exports will connect here in Milestone 1."
+    },
+    "plan": {
+      "title": "Operational & Cash-Flow Plan",
+      "subtitle": "Forecasting commitments, upcoming renewals, and departmental spending plans.",
+      "scaffoldBadge": "M3 / M4 Target",
+      "scaffoldNotice": "Rolling cash-flow forecasts and departmental planning models will connect here."
+    },
+    "projects": {
+      "title": "Projects & WBS",
+      "subtitle": "Capital projects, machinery tracking, and work breakdown structures.",
+      "scaffoldBadge": "M3 Operations Target",
+      "scaffoldNotice": "Project milestones, WBS budgets, and Gantt/Kanban trackers will connect here in Milestone 3."
+    },
+    "schedule": {
+      "title": "Schedule & Renewals",
+      "subtitle": "Payment due dates, HR leave calendar, and IT SaaS/domain expiry alerts.",
+      "scaffoldBadge": "M2 / M3 Target",
+      "scaffoldNotice": "Unified payment, payroll, leave, and renewal schedules will connect here."
+    },
+    "adminStudio": {
+      "title": "Admin Configuration Studio",
+      "subtitle": "Manage dynamic custom fields, company accent tokens, currencies, and role permissions.",
+      "scaffoldBadge": "Role-Gated Utility",
+      "scaffoldNotice": "Dynamic schema studio and multi-company settings will connect in Milestone 3."
+    },
+    "securityBackups": {
+      "title": "Security & Backup Center",
+      "subtitle": "AES-256 encrypted archive exports, nightly pg_dump status, and JSON audit diffs.",
+      "scaffoldBadge": "Role-Gated Utility",
+      "scaffoldNotice": "Archive downloads, backup verification, and audit diff viewers will connect in Milestone 5."
+    }
+  },
+  "auth": {
+    "title": "Sign in to JL Platform",
+    "subtitle": "SEPAKAM JL FOOD PRODUCT INDUSTRIES CO., LTD.",
+    "emailLabel": "Work Email",
+    "emailPlaceholder": "manager{'@'}sepakamjl.com",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "signInButton": "Continue",
+    "signingIn": "Verifying credentials...",
+    "totpTitle": "Two-Factor Verification",
+    "totpSubtitle": "Enter the 6-digit authenticator code for your account.",
+    "totpLabel": "6-Digit TOTP Code",
+    "totpPlaceholder": "000000",
+    "verifyTotpButton": "Verify & Enter Workspace",
+    "verifyingTotp": "Checking TOTP code...",
+    "backToLogin": "Back to sign in",
+    "errorGeneric": "Authentication failed. Please check your credentials.",
+    "errorTotp": "Invalid 2FA verification code.",
+    "sessionCookieHint": "Secured by HTTP-only session cookies and 2FA."
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "app": {
+    "name": "សិប្បកម្ម JL",
+    "legalName": "SEPAKAM JL FOOD PRODUCT INDUSTRIES CO., LTD.",
+    "platformSubtitle": "ប្រព័ន្ធគ្រប់គ្រងហិរញ្ញវត្ថុ និងប្រតិបត្តិការ",
+    "companySwitcher": "ប្តូរក្រុមហ៊ុន",
+    "activeCompany": "ក្រុមហ៊ុនកំពុងប្រើ"
+  },
+  "nav": {
+    "overview": "ទិដ្ឋភាពទូទៅគ្រប់ផ្នែក",
+    "departments": "ផ្នែកនានា",
+    "coreWorkspaces": "កន្លែងការងារ",
+    "utilities": "ឧបករណ៍គ្រប់គ្រង",
+    "budget": "ថវិកា",
+    "expenses": "ចំណាយ",
+    "payments": "ការទូទាត់",
+    "plan": "ផែនការ",
+    "projects": "គម្រោង",
+    "schedule": "កាលវិភាគ",
+    "adminStudio": "Admin Studio",
+    "securityBackups": "សុវត្ថិភាព និងបម្រុងទុក",
+    "collapseSidebar": "បង្រួមរបារចំហៀង",
+    "expandSidebar": "ពង្រីករបារចំហៀង",
+    "commandTrigger": "ស្វែងរករហ័ស"
+  },
+  "departments": {
+    "all": "ទិដ្ឋភាពទូទៅគ្រប់ផ្នែក",
+    "finance": "ហិរញ្ញវត្ថុ (Finance)",
+    "hr": "ធនធានមនុស្ស (HR)",
+    "it": "ព័ត៌មានវិទ្យា (IT)",
+    "operations": "ប្រតិបត្តិការ (Operations)"
+  },
+  "header": {
+    "currency": "រូបិយប័ណ្ណបង្ហាញ",
+    "currencyUsdBase": "USD (គោល)",
+    "currencyKhr": "KHR (រៀល)",
+    "currencyOriginal": "រូបិយប័ណ្ណដើម",
+    "languageToggle": "ភាសា (Alt+L)",
+    "themeToggle": "ប្តូរពន្លឺ/ងងឹត",
+    "themeLight": "ភ្លឺ",
+    "themeDark": "ងងឹត",
+    "notifications": "ការជូនដំណឹង",
+    "noNotifications": "មិនមានការជូនដំណឹងថ្មីទេ",
+    "twoFactorActive": "បានបើក 2FA",
+    "twoFactorPending": "ដំឡើង 2FA",
+    "signOut": "ចាកចេញ",
+    "signIn": "ចូលប្រព័ន្ធ",
+    "roleManager": "អ្នកគ្រប់គ្រង",
+    "roleAdmin": "អភិបាលប្រព័ន្ធ",
+    "roleFinance": "ហិរញ្ញវត្ថុ"
+  },
+  "commandPalette": {
+    "title": "ផ្ទាំងបញ្ជារហ័ស",
+    "placeholder": "ទៅកាន់កន្លែងការងារ ផ្នែក ឬសកម្មភាព...",
+    "empty": "រកមិនឃើញពាក្យបញ្ជាដែលត្រូវគ្នាទេ។",
+    "groupNavigation": "កន្លែងការងារ និងទិដ្ឋភាព",
+    "groupDepartments": "តម្រងតាមផ្នែក",
+    "groupActions": "សកម្មភាពរហ័ស",
+    "actionToggleLanguage": "ប្តូរភាសា (ខ្មែរ / អង់គ្លេស)",
+    "actionToggleTheme": "ប្តូរផ្ទៃភ្លឺ / ងងឹត",
+    "actionExportPdf": "បង្កើត PDF ភាសាខ្មែរសាកល្បង",
+    "shortcutHint": "ចុច ESC ដើម្បីបិទ"
+  },
+  "table": {
+    "searchPlaceholder": "ស្វែងរកទិន្នន័យ...",
+    "clearFilters": "កំណត់ឡើងវិញ",
+    "loading": "កំពុងទាញទិន្នន័យពីម៉ាស៊ីនមេ...",
+    "empty": "មិនមានទិន្នន័យត្រូវនឹងការស្វែងរកបច្ចុប្បន្នទេ។",
+    "error": "បរាជ័យក្នុងការទាញទិន្នន័យពី API។",
+    "retry": "ព្យាយាមម្តងទៀត",
+    "showing": "កំពុងបង្ហាញ",
+    "of": "នៃ",
+    "rowsPerPage": "ជួរ",
+    "page": "ទំព័រ",
+    "previous": "មុន",
+    "next": "បន្ទាប់",
+    "sortAsc": "តម្រៀបពីតូចទៅធំ",
+    "sortDesc": "តម្រៀបពីធំទៅតូច",
+    "actions": "សកម្មភាព",
+    "inspect": "ពិនិត្យ",
+    "columns": {
+      "code": "កូដ",
+      "name": "ឈ្មោះផ្នែក",
+      "company": "ក្រុមហ៊ុន",
+      "status": "ស្ថានភាព",
+      "budgetAllocated": "ថវិកា (USD)",
+      "committedAmount": "បានប្តេជ្ញា (USD)",
+      "updatedAt": "បានធ្វើបច្ចុប្បន្នភាព",
+      "active": "សកម្ម",
+      "inactive": "អសកម្ម"
+    }
+  },
+  "drawer": {
+    "title": "ព័ត៌មានលម្អិត",
+    "metadataTab": "ព័ត៌មានទូទៅ",
+    "documentTab": "ឯកសារ និង PDF",
+    "close": "បិទផ្ទាំង",
+    "departmentId": "លេខសម្គាល់ផ្នែក",
+    "departmentCode": "កូដផ្នែក",
+    "tenantId": "លេខសម្គាល់ក្រុមហ៊ុន",
+    "createdAt": "ថ្ងៃបង្កើត",
+    "updatedAt": "កែប្រែចុងក្រោយ",
+    "previewPdf": "មើល PDF ភាសាខ្មែរ",
+    "generatingPdf": "កំពុងបង្កើតឯកសារ PDF ភាសាខ្មែរ...",
+    "pdfReady": "PDF ភាសាខ្មែររួចរាល់",
+    "pdfEmpty": "ចុច 'មើល PDF ភាសាខ្មែរ' ដើម្បីផ្ទៀងផ្ទាត់ការបង្ហាញពុម្ពអក្សរ Noto Sans Khmer ពីម៉ាស៊ីនមេ។",
+    "pdfError": "មិនអាចបង្ហាញឯកសារ PDF បានទេ។"
+  },
+  "overview": {
+    "title": "ទិដ្ឋភាពទូទៅគ្រប់ផ្នែក",
+    "subtitle": "បញ្ជីគ្រប់គ្រងប្រតិបត្តិការ និងហិរញ្ញវត្ថុតាមម៉ាស៊ីនមេសម្រាប់ SEPAKAM JL FOOD PRODUCT INDUSTRIES CO., LTD.",
+    "khmerPdfButton": "មើល PDF ភាសាខ្មែរ",
+    "kpiDepartments": "ផ្នែកសកម្ម",
+    "kpiBaseCurrency": "រូបិយប័ណ្ណគោល",
+    "kpiIsolation": "ការញែកទិន្នន័យក្រុមហ៊ុន",
+    "kpiIsolationValue": "PostgreSQL RLS",
+    "kpiFoundation": "ដំណាក់កាលប្រព័ន្ធ",
+    "kpiFoundationValue": "M0 Foundation",
+    "tableTitle": "បញ្ជីផ្នែកនានា",
+    "tableDescription": "ការបែងចែកទំព័រ ការតម្រៀប និងការស្វែងរកតាម URL ដោយផ្ទាល់ពី /api/v1/departments។"
+  },
+  "workspaces": {
+    "budget": {
+      "title": "ការគ្រប់គ្រងថវិកា",
+      "subtitle": "កម្រិតថវិកាប្រចាំឆ្នាំតាមផ្នែក ការកែសម្រួល និងការតាមដានគម្លាត។",
+      "scaffoldBadge": "គោលដៅ M1 ហិរញ្ញវត្ថុ",
+      "scaffoldNotice": "ការបែងចែកថវិកា និងការគ្រប់គ្រងឆ្នាំសារពើពន្ធនឹងភ្ជាប់នៅទីនេះក្នុងដំណាក់កាល M1។"
+    },
+    "expenses": {
+      "title": "សំណើចំណាយ",
+      "subtitle": "សំណើទិញតាមផ្នែក ការបញ្ចូលពន្ធដោយដៃ និងការអនុម័តតាមដំណាក់កាល។",
+      "scaffoldBadge": "គោលដៅ M1 ហិរញ្ញវត្ថុ",
+      "scaffoldNotice": "ការដាក់សំណើចំណាយ វិក្កយបត្រ និងបញ្ជីរង់ចាំការអនុម័តនឹងភ្ជាប់នៅទីនេះក្នុងដំណាក់កាល M1។"
+    },
+    "payments": {
+      "title": "ការទូទាត់ និងការបញ្ចេញប្រាក់",
+      "subtitle": "ការទូទាត់ដែលបានអនុម័ត ការចាក់សោអត្រាប្តូរប្រាក់ប្រវត្តិសាស្ត្រ និងប័ណ្ណទូទាត់។",
+      "scaffoldBadge": "គោលដៅ M1 ហិរញ្ញវត្ថុ",
+      "scaffoldNotice": "ប្រតិបត្តិការទូទាត់ អត្រាប្តូរប្រាក់ និងការនាំចេញប័ណ្ណទូទាត់នឹងភ្ជាប់នៅទីនេះក្នុងដំណាក់កាល M1។"
+    },
+    "plan": {
+      "title": "ផែនការប្រតិបត្តិការ និងលំហូរសាច់ប្រាក់",
+      "subtitle": "ការព្យាករណ៍ការចំណាយ ការបន្តសេវាកម្ម និងផែនការថវិកាតាមផ្នែក។",
+      "scaffoldBadge": "គោលដៅ M3 / M4",
+      "scaffoldNotice": "ការព្យាករណ៍លំហូរសាច់ប្រាក់ និងផែនការប្រចាំផ្នែកនឹងភ្ជាប់នៅទីនេះ។"
+    },
+    "projects": {
+      "title": "គម្រោង និង WBS",
+      "subtitle": "គម្រោងវិនិយោគ ការតាមដានគ្រឿងចក្រ និងរចនាសម្ព័ន្ធការងារ WBS។",
+      "scaffoldBadge": "គោលដៅ M3 ប្រតិបត្តិការ",
+      "scaffoldNotice": "ដំណាក់កាលគម្រោង ថវិកា WBS និងតារាង Gantt/Kanban នឹងភ្ជាប់នៅទីនេះក្នុងដំណាក់កាល M3។"
+    },
+    "schedule": {
+      "title": "កាលវិភាគ និងការបន្តសេវាកម្ម",
+      "subtitle": "កាលបរិច្ឆេទទូទាត់ ការឈប់សម្រាកបុគ្គលិក និងការជូនដំណឹងផុតកំណត់ IT SaaS/Domain។",
+      "scaffoldBadge": "គោលដៅ M2 / M3",
+      "scaffoldNotice": "កាលវិភាគទូទាត់ បើកប្រាក់ខែ ការឈប់សម្រាក និងការបន្តសេវាកម្មនឹងភ្ជាប់នៅទីនេះ។"
+    },
+    "adminStudio": {
+      "title": "Admin Configuration Studio",
+      "subtitle": "គ្រប់គ្រងវាលទិន្នន័យបន្ថែម ពណ៌សម្គាល់ក្រុមហ៊ុន រូបិយប័ណ្ណ និងសិទ្ធិប្រើប្រាស់។",
+      "scaffoldBadge": "ឧបករណ៍តាមសិទ្ធិ",
+      "scaffoldNotice": "ការកំណត់រចនាសម្ព័ន្ធទិន្នន័យ និងការកំណត់ក្រុមហ៊ុននឹងភ្ជាប់នៅទីនេះក្នុងដំណាក់កាល M3។"
+    },
+    "securityBackups": {
+      "title": "មជ្ឈមណ្ឌលសុវត្ថិភាព និងបម្រុងទុក",
+      "subtitle": "ការនាំចេញទិន្នន័យអ៊ិនគ្រីប AES-256 ស្ថានភាព pg_dump ប្រចាំយប់ និងកំណត់ត្រាកែប្រែ JSON។",
+      "scaffoldBadge": "ឧបករណ៍តាមសិទ្ធិ",
+      "scaffoldNotice": "ការទាញយកបណ្ណសារ ការផ្ទៀងផ្ទាត់បម្រុងទុក និងកំណត់ត្រាសវនកម្មនឹងភ្ជាប់នៅទីនេះក្នុងដំណាក់កាល M5។"
+    }
+  },
+  "auth": {
+    "title": "ចូលប្រើប្រាស់ប្រព័ន្ធ សិប្បកម្ម JL",
+    "subtitle": "SEPAKAM JL FOOD PRODUCT INDUSTRIES CO., LTD.",
+    "emailLabel": "អ៊ីមែលការងារ",
+    "emailPlaceholder": "manager{'@'}sepakamjl.com",
+    "passwordLabel": "ពាក្យសម្ងាត់",
+    "passwordPlaceholder": "បញ្ចូលពាក្យសម្ងាត់របស់អ្នក",
+    "signInButton": "បន្ត",
+    "signingIn": "កំពុងផ្ទៀងផ្ទាត់គណនី...",
+    "totpTitle": "ការផ្ទៀងផ្ទាត់ពីរជាន់ (2FA)",
+    "totpSubtitle": "សូមបញ្ចូលលេខកូដ ៦ ខ្ទង់ពីកម្មវិធី Authenticator របស់អ្នក។",
+    "totpLabel": "លេខកូដ TOTP ៦ ខ្ទង់",
+    "totpPlaceholder": "000000",
+    "verifyTotpButton": "ផ្ទៀងផ្ទាត់ និងចូលប្រព័ន្ធ",
+    "verifyingTotp": "កំពុងពិនិត្យលេខកូដ TOTP...",
+    "backToLogin": "ត្រឡប់ទៅការចូលវិញ",
+    "errorGeneric": "ការចូលប្រព័ន្ធបរាជ័យ។ សូមពិនិត្យអ៊ីមែល និងពាក្យសម្ងាត់។",
+    "errorTotp": "លេខកូដ 2FA មិនត្រឹមត្រូវទេ។",
+    "sessionCookieHint": "ការពារដោយ HTTP-only session cookies និង 2FA។"
+  }
+}
