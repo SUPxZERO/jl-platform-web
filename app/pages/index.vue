@@ -1,17 +1,29 @@
 <script setup lang="ts">
-import { computed, h, onBeforeUnmount, ref } from 'vue'
+import { computed, h, onBeforeUnmount, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { type ColumnDef } from '@tanstack/vue-table'
-import { FileText, Plus, X } from 'lucide-vue-next'
+import {
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  Download,
+  FileText,
+  Plus,
+  X,
+} from 'lucide-vue-next'
 import { useAppStore } from '~/stores/app'
 import { useServerTableQuery } from '~/composables/useServerTableQuery'
 import {
+  extractApiError,
   useApiClient,
   type CreateDepartmentRequest,
+  type DashboardOverviewResponse,
   type Department,
   type PaginatedDepartments,
   type PaginationMeta,
 } from '~/composables/useApiClient'
+import { formatMoney, parseDecimal } from '~/composables/useCurrencyFormat'
 import type {
   ServerTablePreset,
   ServerTableTab,
@@ -21,8 +33,15 @@ import UiBadge from '~/components/ui/Badge.vue'
 type DepartmentStatus = NonNullable<CreateDepartmentRequest['status']>
 
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
 const appStore = useAppStore()
 const api = useApiClient()
+const config = useRuntimeConfig()
+
+const fiscalYear = ref(new Date().getFullYear())
+const exportLoading = ref(false)
+const exportError = ref<string | null>(null)
 
 const tableQuery = useServerTableQuery({
   tab: 'all',
@@ -34,6 +53,142 @@ const tableQuery = useServerTableQuery({
   sortDir: 'asc',
 })
 
+watch(
+  () => route.query.dept,
+  (deptParam) => {
+    const val = typeof deptParam === 'string' ? deptParam : 'all'
+    if (val !== appStore.activeDepartment) {
+      appStore.setDepartment(val)
+    }
+  },
+  { immediate: true },
+)
+
+const activeDeptQuery = computed(() =>
+  tableQuery.state.value.dept !== 'all'
+    ? tableQuery.state.value.dept
+    : appStore.activeDepartment,
+)
+
+const dashboardCurrencyParam = computed(() =>
+  appStore.activeCurrency === 'ORIGINAL'
+    ? appStore.baseCurrencyCode
+    : appStore.activeCurrency,
+)
+
+const overviewQuery = useQuery<DashboardOverviewResponse['data']>({
+  queryKey: [
+    'dashboard-overview',
+    activeDeptQuery,
+    dashboardCurrencyParam,
+    fiscalYear,
+    () => appStore.activeCompanyId,
+  ],
+  queryFn: async () => {
+    const { data, error } = await api.GET('/api/v1/dashboard/overview', {
+      params: {
+        query: {
+          dept: activeDeptQuery.value || 'all',
+          currency: dashboardCurrencyParam.value,
+          fiscalYear: fiscalYear.value,
+        },
+      },
+    })
+    if (error || !data) {
+      throw new Error(extractApiError(error, t('table.error')).message)
+    }
+    return data.data
+  },
+})
+
+const overview = computed(() => overviewQuery.data.value)
+const displayCurrency = computed(
+  () => overview.value?.displayCurrencyCode ?? dashboardCurrencyParam.value,
+)
+
+function fmtKpi(val: string | undefined): string {
+  return formatMoney(val ?? '0', displayCurrency.value, appStore.currencies)
+}
+
+const totalBudgetNum = computed(() => parseDecimal(overview.value?.kpis.totalBudget))
+const committedNum = computed(() => parseDecimal(overview.value?.kpis.committed))
+const paidNum = computed(() => parseDecimal(overview.value?.kpis.actualPaid))
+const availableNum = computed(() => parseDecimal(overview.value?.kpis.availableBalance))
+
+const committedPct = computed(() => {
+  if (totalBudgetNum.value <= 0) return 0
+  return Math.min(100, Math.round((committedNum.value / totalBudgetNum.value) * 100))
+})
+
+const paidPct = computed(() => {
+  if (totalBudgetNum.value <= 0) return 0
+  return Math.min(100, Math.round((paidNum.value / totalBudgetNum.value) * 100))
+})
+
+const guardrailStatus = computed<'ok' | 'soft' | 'hard'>(() => {
+  if (totalBudgetNum.value > 0 && availableNum.value <= 0) return 'hard'
+  if (committedPct.value >= 85) return 'soft'
+  return 'ok'
+})
+
+function handleDeptSelectChange(event: Event): void {
+  const val = (event.target as HTMLSelectElement).value
+  appStore.setDepartment(val)
+  void tableQuery.setDepartment(val)
+}
+
+function handleDrillDepartment(departmentCode: string): void {
+  appStore.setDepartment(departmentCode)
+  void tableQuery.setDepartment(departmentCode)
+}
+
+function handleDrillCategory(categoryCode: string): void {
+  void router.push({ path: '/budget', query: { q: categoryCode, page: '1' } })
+}
+
+async function handleExportExcel(): Promise<void> {
+  exportLoading.value = true
+  exportError.value = null
+  try {
+    const params = new URLSearchParams({
+      dept: activeDeptQuery.value || 'all',
+      currency: dashboardCurrencyParam.value,
+      fiscalYear: String(fiscalYear.value),
+    })
+    const res = await fetch(
+      `${config.public.apiBaseUrl}/api/v1/exports/finance.xlsx?${params.toString()}`,
+      { credentials: 'include' },
+    )
+    if (!res.ok) {
+      throw new Error(t('dashboard.exportError'))
+    }
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = `jl-finance-${fiscalYear.value}.xlsx`
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+    URL.revokeObjectURL(url)
+  } catch (err) {
+    exportError.value =
+      err instanceof Error ? err.message : t('dashboard.exportError')
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+// Action Queue -> Request Detail Slide-Over Drawer
+const requestDrawerOpen = ref(false)
+const activeRequestId = ref<string | null>(null)
+
+function openPendingRequestDrawer(requestId: string): void {
+  activeRequestId.value = requestId
+  requestDrawerOpen.value = true
+}
+
+// Departments Directory Table (M0 preserved)
 const { data, isLoading, isError, refetch } = useQuery<PaginatedDepartments>({
   queryKey: ['departments', tableQuery.apiQueryParams, () => appStore.activeCompanyId],
   queryFn: async () => {
@@ -214,11 +369,7 @@ async function handleRowClick(row: Department): Promise<void> {
 
   try {
     const { data: payload, error } = await api.GET('/api/v1/departments/{id}', {
-      params: {
-        path: {
-          id: row.id,
-        },
-      },
+      params: { path: { id: row.id } },
     })
     if (requestId !== latestDetailRequestId.value) return
     if (error || !payload) {
@@ -243,7 +394,7 @@ async function generateKhmerPdfPreview(): Promise<void> {
     const { data: blob, error } = await api.POST('/api/v1/exports/khmer-pdf-preview', {
       body: {
         departmentName: selectedRow.value?.name ?? appStore.activeCompany.name,
-        voucherNumber: 'JL-M0-PREVIEW-001',
+        voucherNumber: 'JL-M1-PREVIEW-001',
         payeeName: appStore.activeCompany.name,
         description: 'ការត្រួតពិនិត្យពុម្ពអក្សរខ្មែរ Noto Sans Khmer និង Inter',
         currencyCode: appStore.activeCurrency === 'KHR' ? 'KHR' : 'USD',
@@ -280,6 +431,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="space-y-6">
+    <!-- Top Dashboard Header & Controls -->
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <h1 class="text-xl font-semibold tracking-tight text-[var(--jl-text)]">
@@ -291,73 +443,351 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <select
+          :aria-label="t('nav.departments')"
+          :value="activeDeptQuery"
+          class="h-9 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 text-xs font-medium text-[var(--jl-text)]"
+          @change="handleDeptSelectChange"
+        >
+          <option value="all">{{ t('departments.all') }}</option>
+          <option
+            v-for="dept in appStore.departments"
+            :key="dept.id"
+            :value="dept.code"
+          >
+            {{ dept.name }} ({{ dept.code }})
+          </option>
+        </select>
+
+        <select
+          v-model.number="fiscalYear"
+          :aria-label="t('dashboard.fiscalYear')"
+          class="h-9 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 text-xs font-medium tabular-nums text-[var(--jl-text)]"
+        >
+          <option :value="2025">FY 2025</option>
+          <option :value="2026">FY 2026</option>
+          <option :value="2027">FY 2027</option>
+        </select>
+
         <UiButton
           variant="outline"
           size="md"
-          @click="createOpen ? closeCreateForm() : openCreateForm()"
+          :disabled="exportLoading"
+          @click="handleExportExcel"
         >
-          <Plus class="h-4 w-4" />
-          {{ t('overview.newDepartment.button') }}
+          <Download class="h-4 w-4" />
+          {{ exportLoading ? t('dashboard.exporting') : t('dashboard.exportExcel') }}
         </UiButton>
 
-        <UiButton
-          variant="default"
-          size="md"
-          :disabled="pdfLoading"
-          @click="generateKhmerPdfPreview"
-        >
-          <FileText class="h-4 w-4" />
-          {{ pdfLoading ? t('drawer.generatingPdf') : t('overview.khmerPdfButton') }}
-        </UiButton>
+        <NuxtLink to="/expenses?new=1">
+          <UiButton variant="default" size="md">
+            <Plus class="h-4 w-4" />
+            {{ t('expenses.newRequest') }}
+          </UiButton>
+        </NuxtLink>
       </div>
     </div>
 
+    <div
+      v-if="exportError"
+      class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
+    >
+      {{ exportError }}
+    </div>
+
+    <!-- 4-Card KPI Strip -->
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="jl-card rounded-lg p-4">
-        <div class="text-xs font-medium text-[var(--jl-text-subtle)]">
-          {{ t('overview.kpiDepartments') }}
+      <!-- Card 1: Total Budget -->
+      <div class="jl-card rounded-lg p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-[var(--jl-text-subtle)]">
+            {{ t('dashboard.kpi.totalBudget') }}
+          </span>
+          <UiBadge variant="default">{{ displayCurrency }}</UiBadge>
         </div>
-        <div class="mt-1.5 text-2xl font-semibold tabular-nums">
-          {{ tableMeta.total }}
+        <div class="text-2xl font-semibold tabular-nums text-[var(--jl-text)]">
+          {{ fmtKpi(overview?.kpis.totalBudget) }}
         </div>
-      </div>
-
-      <div class="jl-card rounded-lg p-4">
-        <div class="text-xs font-medium text-[var(--jl-text-subtle)]">
-          {{ t('overview.kpiBaseCurrency') }}
+        <div class="h-1.5 w-full rounded-xs bg-slate-200 dark:bg-slate-800">
+          <div class="h-full w-full rounded-xs bg-slate-500" />
         </div>
-        <div class="mt-1.5 text-2xl font-semibold tabular-nums">
-          {{ appStore.activeCompany.baseCurrency }}
-        </div>
-      </div>
-
-      <div class="jl-card rounded-lg p-4">
-        <div class="text-xs font-medium text-[var(--jl-text-subtle)]">
-          {{ t('overview.kpiIsolation') }}
-        </div>
-        <div class="mt-1.5 text-base font-semibold">
-          {{ t('overview.kpiIsolationValue') }}
+        <div class="text-[11px] text-[var(--jl-text-subtle)] tabular-nums">
+          FY {{ fiscalYear }} · {{ activeDeptQuery === 'all' ? t('departments.all') : activeDeptQuery }}
         </div>
       </div>
 
-      <div class="jl-card rounded-lg p-4">
-        <div class="text-xs font-medium text-[var(--jl-text-subtle)]">
-          {{ t('overview.kpiFoundation') }}
+      <!-- Card 2: Committed -->
+      <div class="jl-card rounded-lg p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-[var(--jl-text-subtle)]">
+            {{ t('dashboard.kpi.committed') }}
+          </span>
+          <span class="text-xs font-mono font-medium tabular-nums text-[var(--jl-text-muted)]">
+            {{ committedPct }}%
+          </span>
         </div>
-        <div class="mt-1.5 text-base font-semibold text-[var(--jl-accent)]">
-          {{ t('overview.kpiFoundationValue') }}
+        <div class="text-2xl font-semibold tabular-nums text-[var(--jl-text)]">
+          {{ fmtKpi(overview?.kpis.committed) }}
+        </div>
+        <div class="h-1.5 w-full overflow-hidden rounded-xs bg-slate-200 dark:bg-slate-800">
+          <div
+            class="h-full rounded-xs bg-amber-500 transition-all"
+            :style="{ width: `${committedPct}%` }"
+          />
+        </div>
+        <div class="text-[11px] text-[var(--jl-text-subtle)] tabular-nums">
+          {{ t('dashboard.kpi.approvedNotCommitted') }}: {{ fmtKpi(overview?.kpis.approvedNotCommitted) }}
+        </div>
+      </div>
+
+      <!-- Card 3: Actual Paid -->
+      <div class="jl-card rounded-lg p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-[var(--jl-text-subtle)]">
+            {{ t('dashboard.kpi.actualPaid') }}
+          </span>
+          <span class="text-xs font-mono font-medium tabular-nums text-[var(--jl-accent)]">
+            {{ paidPct }}%
+          </span>
+        </div>
+        <div class="text-2xl font-semibold tabular-nums text-[var(--jl-text)]">
+          {{ fmtKpi(overview?.kpis.actualPaid) }}
+        </div>
+        <div class="h-1.5 w-full overflow-hidden rounded-xs bg-slate-200 dark:bg-slate-800">
+          <div
+            class="h-full rounded-xs bg-[var(--jl-accent)] transition-all"
+            :style="{ width: `${paidPct}%` }"
+          />
+        </div>
+        <div class="text-[11px] text-[var(--jl-text-subtle)] tabular-nums">
+          {{ t('dashboard.kpi.remainingToPay') }}: {{ fmtKpi(overview?.kpis.remainingToPay) }}
+        </div>
+      </div>
+
+      <!-- Card 4: Available Balance -->
+      <div class="jl-card rounded-lg p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-[var(--jl-text-subtle)]">
+            {{ t('dashboard.kpi.availableBalance') }}
+          </span>
+          <UiBadge
+            :variant="
+              guardrailStatus === 'hard'
+                ? 'destructive'
+                : guardrailStatus === 'soft'
+                  ? 'warning'
+                  : 'success'
+            "
+          >
+            {{
+              guardrailStatus === 'hard'
+                ? t('dashboard.kpi.guardrailHard')
+                : guardrailStatus === 'soft'
+                  ? t('dashboard.kpi.guardrailSoft')
+                  : t('dashboard.kpi.guardrailOk')
+            }}
+          </UiBadge>
+        </div>
+        <div
+          class="text-2xl font-semibold tabular-nums"
+          :class="availableNum < 0 ? 'text-red-600 dark:text-red-400' : 'text-[var(--jl-text)]'"
+        >
+          {{ fmtKpi(overview?.kpis.availableBalance) }}
+        </div>
+        <div class="h-1.5 w-full overflow-hidden rounded-xs bg-slate-200 dark:bg-slate-800">
+          <div
+            class="h-full rounded-xs transition-all"
+            :class="availableNum < 0 ? 'bg-red-600' : 'bg-emerald-600'"
+            :style="{ width: `${Math.max(0, 100 - committedPct)}%` }"
+          />
+        </div>
+        <div class="text-[11px] text-[var(--jl-text-subtle)]">
+          {{ t('dashboard.kpi.formulaHint') }}
         </div>
       </div>
     </div>
 
+    <!-- 2 Clean Actionable Charts -->
+    <FinanceDashboardCharts
+      :monthly-series="overview?.monthlySeries ?? []"
+      :spend-by-department="overview?.spendByDepartment ?? []"
+      :spend-by-category="overview?.spendByCategory ?? []"
+      :currency-code="displayCurrency"
+      :loading="overviewQuery.isLoading.value"
+      @select-department="handleDrillDepartment"
+      @select-category="handleDrillCategory"
+    />
+
+    <!-- "Requires Your Action" Queue -->
     <div class="space-y-3">
-      <div>
-        <h2 class="text-sm font-semibold text-[var(--jl-text)]">
-          {{ t('overview.tableTitle') }}
-        </h2>
-        <p class="text-xs text-[var(--jl-text-subtle)]">
-          {{ t('overview.tableDescription') }}
-        </p>
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-semibold text-[var(--jl-text)]">
+            {{ t('dashboard.actionQueue.title') }}
+          </h2>
+          <p class="text-xs text-[var(--jl-text-subtle)]">
+            {{ t('dashboard.actionQueue.subtitle') }}
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <!-- Pending Manager Approvals -->
+        <div class="jl-card rounded-lg overflow-hidden">
+          <div class="flex items-center justify-between border-b border-[var(--jl-border)] px-4 py-3">
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--jl-text)]">
+              <CheckCircle2 class="h-4 w-4 text-[var(--jl-accent)]" />
+              {{ t('dashboard.actionQueue.pendingApprovals') }}
+            </div>
+            <UiBadge variant="warning">
+              {{ overview?.actionQueue.pendingApprovals.length ?? 0 }}
+            </UiBadge>
+          </div>
+
+          <div
+            v-if="(overview?.actionQueue.pendingApprovals ?? []).length === 0"
+            class="px-4 py-8 text-center text-xs text-[var(--jl-text-subtle)]"
+          >
+            {{ t('dashboard.actionQueue.noPendingApprovals') }}
+          </div>
+
+          <div v-else class="divide-y divide-[var(--jl-border)]">
+            <div
+              v-for="item in overview?.actionQueue.pendingApprovals ?? []"
+              :key="item.id"
+              class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-semibold text-[var(--jl-text)] tabular-nums">
+                    {{ item.request_no }}
+                  </span>
+                  <UiBadge v-if="item.over_budget" variant="destructive">
+                    {{ t('dashboard.actionQueue.overBudgetBadge') }}
+                  </UiBadge>
+                </div>
+                <div class="truncate text-sm font-medium text-[var(--jl-text)]">
+                  {{ item.title }}
+                </div>
+                <div class="text-[11px] text-[var(--jl-text-subtle)]">
+                  {{ item.department_name }}
+                </div>
+              </div>
+
+              <div class="flex shrink-0 items-center gap-3">
+                <div class="text-right">
+                  <div class="text-sm font-semibold tabular-nums text-[var(--jl-text)]">
+                    {{ formatMoney(item.display_amount, displayCurrency, appStore.currencies) }}
+                  </div>
+                  <div class="text-[11px] text-[var(--jl-text-subtle)] tabular-nums">
+                    {{ formatMoney(item.total_amount, item.currency_code, appStore.currencies) }}
+                  </div>
+                </div>
+                <UiButton
+                  size="sm"
+                  variant="outline"
+                  @click="openPendingRequestDrawer(item.id)"
+                >
+                  {{ t('table.inspect') }}
+                </UiButton>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overdue Installments -->
+        <div class="jl-card rounded-lg overflow-hidden">
+          <div class="flex items-center justify-between border-b border-[var(--jl-border)] px-4 py-3">
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--jl-text)]">
+              <Clock class="h-4 w-4 text-red-600" />
+              {{ t('dashboard.actionQueue.overdueInstallments') }}
+            </div>
+            <UiBadge variant="destructive">
+              {{ overview?.actionQueue.overdueInstallments.length ?? 0 }}
+            </UiBadge>
+          </div>
+
+          <div
+            v-if="(overview?.actionQueue.overdueInstallments ?? []).length === 0"
+            class="px-4 py-8 text-center text-xs text-[var(--jl-text-subtle)]"
+          >
+            {{ t('dashboard.actionQueue.noOverdueInstallments') }}
+          </div>
+
+          <div v-else class="divide-y divide-[var(--jl-border)]">
+            <div
+              v-for="inst in overview?.actionQueue.overdueInstallments ?? []"
+              :key="inst.id"
+              class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-semibold text-[var(--jl-text)] tabular-nums">
+                    {{ inst.commitment_no }}
+                  </span>
+                  <UiBadge variant="destructive">
+                    <AlertCircle class="h-3 w-3" />
+                    {{ new Date(inst.due_date).toLocaleDateString() }}
+                  </UiBadge>
+                </div>
+                <div class="truncate text-sm font-medium text-[var(--jl-text)]">
+                  {{ inst.title }}
+                </div>
+              </div>
+
+              <div class="flex shrink-0 items-center gap-3">
+                <div class="text-right">
+                  <div class="text-sm font-semibold tabular-nums text-red-600 dark:text-red-400">
+                    {{ formatMoney(inst.display_remaining_amount, displayCurrency, appStore.currencies) }}
+                  </div>
+                  <div class="text-[11px] text-[var(--jl-text-subtle)] tabular-nums">
+                    {{ formatMoney(inst.remaining_amount, inst.currency_code, appStore.currencies) }}
+                  </div>
+                </div>
+                <NuxtLink :to="`/payments?focus=${inst.commitment_id}`">
+                  <UiButton size="sm" variant="outline">
+                    {{ t('dashboard.actionQueue.payNow') }}
+                  </UiButton>
+                </NuxtLink>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Departments Directory Table -->
+    <div class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold text-[var(--jl-text)]">
+            {{ t('overview.tableTitle') }}
+          </h2>
+          <p class="text-xs text-[var(--jl-text-subtle)]">
+            {{ t('overview.tableDescription') }}
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <UiButton
+            variant="outline"
+            size="sm"
+            @click="createOpen ? closeCreateForm() : openCreateForm()"
+          >
+            <Plus class="h-3.5 w-3.5" />
+            {{ t('overview.newDepartment.button') }}
+          </UiButton>
+
+          <UiButton
+            variant="outline"
+            size="sm"
+            :disabled="pdfLoading"
+            @click="generateKhmerPdfPreview"
+          >
+            <FileText class="h-3.5 w-3.5" />
+            {{ pdfLoading ? t('drawer.generatingPdf') : t('overview.khmerPdfButton') }}
+          </UiButton>
+        </div>
       </div>
 
       <div
@@ -486,6 +916,7 @@ onBeforeUnmount(() => {
       />
     </div>
 
+    <!-- Department Inspection Drawer -->
     <UiSlideOverDrawer
       :open="drawerOpen"
       :title="selectedRow?.name ?? t('drawer.title')"
@@ -554,5 +985,14 @@ onBeforeUnmount(() => {
         </dl>
       </template>
     </UiSlideOverDrawer>
+
+    <!-- Action Queue Request Inspection Drawer -->
+    <FinanceRequestDetailDrawer
+      :open="requestDrawerOpen"
+      :request-id="activeRequestId"
+      @update:open="requestDrawerOpen = $event"
+      @updated="overviewQuery.refetch()"
+      @convert-commitment="router.push({ path: '/payments', query: { fromRequest: $event.id } })"
+    />
   </div>
 </template>

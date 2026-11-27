@@ -32,6 +32,7 @@
   },
   "header": {
     "currency": "Display Currency",
+    "baseSuffix": "Base",
     "currencyUsdBase": "USD (Base)",
     "currencyKhr": "KHR",
     "currencyOriginal": "Original",
@@ -58,6 +59,7 @@
     "groupActions": "Quick Actions",
     "actionToggleLanguage": "Switch Language (Khmer / English)",
     "actionToggleTheme": "Toggle Dark / Light Mode",
+    "actionNewRequest": "New Expense Request",
     "actionExportPdf": "Generate Khmer PDF Preview",
     "shortcutHint": "ESC to close"
   },
@@ -292,5 +294,299 @@
     "errorGeneric": "Authentication failed. Please check your credentials.",
     "errorTotp": "Invalid 2FA verification code.",
     "sessionCookieHint": "Secured by HTTP-only session cookies and 2FA."
+  },
+  "common": {
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "selectDefault": "Default department"
+  },
+  "dashboard": {
+    "fiscalYear": "Fiscal Year",
+    "exportExcel": "Export Excel (.xlsx)",
+    "exporting": "Exporting...",
+    "exportError": "Failed to export Excel workbook.",
+    "kpi": {
+      "totalBudget": "Total Budget",
+      "committed": "Committed",
+      "actualPaid": "Actual Paid",
+      "availableBalance": "Available Balance",
+      "approvedNotCommitted": "Approved not committed",
+      "remainingToPay": "Remaining to pay",
+      "guardrailOk": "Healthy",
+      "guardrailSoft": "Near Limit",
+      "guardrailHard": "Exhausted",
+      "formulaHint": "Approved − Committed − Approved Requests"
+    },
+    "charts": {
+      "monthlyTitle": "Monthly Budget vs. Actual Cash Out",
+      "monthlySubtitle": "Calendar year monthly planned budget against posted disbursements.",
+      "budgetPlanned": "Budget Planned",
+      "actualCashOut": "Actual Cash Out",
+      "hoverHint": "Hover any month bar for exact figures",
+      "breakdownTitle": "Spend by Department / Category",
+      "breakdownSubtitle": "Click any row to drill down into backend-filtered tables.",
+      "byDepartment": "Department",
+      "byCategory": "Category",
+      "emptyBreakdown": "No approved budget allocations found for this filter."
+    },
+    "actionQueue": {
+      "title": "Requires Your Action",
+      "subtitle": "Prioritized pending manager approvals and overdue commitment installments.",
+      "pendingApprovals": "Pending Manager Approvals",
+      "noPendingApprovals": "No pending approval requests.",
+      "overBudgetBadge": "Over Budget",
+      "overdueInstallments": "Overdue Installments",
+      "noOverdueInstallments": "No overdue installments.",
+      "payNow": "Pay Now"
+    }
+  },
+  "receipts": {
+    "sectionTitle": "Receipts & Supporting Documents (R2)",
+    "dropzoneTitle": "Drag & drop receipt PDF or image, or click to browse",
+    "dropzoneHint": "Uploads via Cloudflare R2 presigned URL with SHA/confirm tracking",
+    "uploading": "Uploading receipt...",
+    "uploadFailed": "Failed to upload receipt.",
+    "uploadedPrefix": "Uploaded:",
+    "preview": "Preview",
+    "previewFailed": "Unable to generate download preview URL.",
+    "empty": "No attachments uploaded yet.",
+    "openExternal": "Open in new tab",
+    "selectToPreview": "Select a receipt on the left to preview it side-by-side."
+  },
+  "budget": {
+    "views": {
+      "lines": "Budget Lines",
+      "budgets": "Budgets",
+      "transfers": "Transfers"
+    },
+    "filterByBudget": "Filter by Budget",
+    "allBudgets": "All Budgets",
+    "inheritBudget": "Inherit from Budget",
+    "tabs": {
+      "approved": "Approved",
+      "draft": "Draft",
+      "closed": "Closed"
+    },
+    "columns": {
+      "categoryCode": "Category Code",
+      "lineName": "Line Name",
+      "budgetName": "Budget Name",
+      "guardrail": "Guardrail",
+      "approved": "Approved",
+      "committed": "Committed",
+      "paid": "Paid",
+      "available": "Available",
+      "transferDate": "Transfer Date",
+      "transferReason": "Reason",
+      "transferAmount": "Amount"
+    },
+    "actions": {
+      "newBudget": "New Budget",
+      "newLine": "Add Budget Line",
+      "transfer": "Budget Transfer",
+      "executeTransfer": "Execute Transfer",
+      "transferFromLine": "Transfer from this line"
+    },
+    "transfer": {
+      "fromLine": "Source Budget Line",
+      "toLine": "Destination Budget Line",
+      "reasonPlaceholder": "Reallocate contingency for generator overhaul"
+    },
+    "messages": {
+      "budgetCreated": "Budget created successfully.",
+      "lineCreated": "Budget line added successfully.",
+      "transferCreated": "Budget transfer approved and recorded."
+    }
+  },
+  "plan": {
+    "tabs": {
+      "planned": "Planned",
+      "converted": "Converted",
+      "cancelled": "Cancelled"
+    },
+    "columns": {
+      "title": "Plan Item",
+      "quarter": "Quarter",
+      "targetDate": "Target Date",
+      "estimated": "Estimated"
+    },
+    "actions": {
+      "newItem": "New Plan Item",
+      "convertToRequest": "Convert to Request",
+      "openRequest": "Open Created Request"
+    },
+    "fields": {
+      "titlePlaceholder": "e.g. Q2 Cold Storage Maintenance"
+    },
+    "errors": {
+      "required": "Department, title, and estimated amount are required."
+    },
+    "messages": {
+      "created": "Plan item created.",
+      "convertedPrefix": "Converted to Payment Request:"
+    }
+  },
+  "expenses": {
+    "newRequest": "New Request",
+    "tabs": {
+      "draft": "Draft",
+      "pending": "Pending Approval",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "committed": "Committed",
+      "paid": "Paid"
+    },
+    "presets": {
+      "myPending": "Pending Approvals",
+      "highestAmount": "Highest Base Amount"
+    },
+    "columns": {
+      "requestNo": "Request #",
+      "title": "Title",
+      "amount": "Amount"
+    },
+    "fields": {
+      "subtotal": "Subtotal",
+      "taxAmount": "Manual Tax",
+      "totalAmount": "Total Amount",
+      "taxInvoiceNo": "Tax Invoice #",
+      "neededByDate": "Needed By",
+      "description": "Description",
+      "payee": "Payee / Supplier",
+      "requestType": "Request Type",
+      "titlePlaceholder": "e.g. Packaging Film Roll Purchase",
+      "liveFxPreview": "Live FX Conversion Preview",
+      "overBudgetJustification": "Over-Budget Justification",
+      "overBudgetPlaceholder": "Explain why this expenditure exceeds available budget..."
+    },
+    "guardrail": {
+      "softWarning": "Soft Warning: Requested amount exceeds available budget. Justification is required.",
+      "hardBlockWarning": "Hard Block: Exceeding this line requires Company Manager Emergency Override or a Budget Transfer."
+    },
+    "drawer": {
+      "lockedSnapshot": "Locked Historical FX Snapshot",
+      "originalTotal": "Original Currency",
+      "lockedBaseTotal": "Locked Base Value",
+      "overBudgetNote": "Over-Budget Justification",
+      "overrideLogged": "Manager Emergency Override Logged",
+      "approvalTimeline": "Approval Timeline",
+      "noApprovalSteps": "No approval steps generated yet."
+    },
+    "actions": {
+      "submit": "Submit for Approval",
+      "approve": "Approve",
+      "reject": "Reject",
+      "override": "Emergency Override",
+      "convertCommitment": "Convert to Commitment (PO)",
+      "cancelRequest": "Cancel Request",
+      "saveDraft": "Save Draft",
+      "createAndSubmit": "Create & Submit",
+      "rejectReasonLabel": "Rejection Reason (Required)",
+      "rejectReasonPlaceholder": "Provide reason for rejection...",
+      "confirmReject": "Confirm Reject",
+      "overrideTitle": "Budget Hard Block — Emergency Override",
+      "overrideReasonPlaceholder": "Manager override justification (logged to AuditLog)...",
+      "goToBudgetTransfer": "Or transfer budget funds",
+      "grantOverride": "Grant Emergency Override"
+    },
+    "mobile": {
+      "withinBudget": "Within Budget",
+      "viewReceipt": "Receipt"
+    },
+    "errors": {
+      "required": "Department, title, and subtotal amount are required."
+    },
+    "messages": {
+      "created": "Payment request saved.",
+      "submitted": "Request submitted for approval.",
+      "approved": "Request approved.",
+      "rejected": "Request rejected.",
+      "overrideGranted": "Emergency override granted.",
+      "cancelled": "Request cancelled."
+    }
+  },
+  "payments": {
+    "views": {
+      "commitments": "Commitments & Installments",
+      "disbursements": "Disbursements & Vouchers",
+      "payees": "Payees & Suppliers"
+    },
+    "tabs": {
+      "active": "Active",
+      "partiallyPaid": "Partially Paid",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "posted": "Posted",
+      "voided": "Voided",
+      "refund": "Refunds"
+    },
+    "columns": {
+      "commitmentNo": "Commitment #",
+      "title": "Contract / PO",
+      "retention": "Retention",
+      "totalContract": "Total Contract",
+      "remaining": "Remaining",
+      "voucherNo": "Voucher #",
+      "type": "Type",
+      "method": "Method",
+      "bankRef": "Bank Ref"
+    },
+    "actions": {
+      "newCommitment": "New Commitment",
+      "recordPayment": "Record Payment",
+      "previewPoPdf": "Preview PO PDF",
+      "previewVoucherPdf": "Preview Khmer Voucher PDF",
+      "recordRefund": "Record Refund / Credit",
+      "voidPayment": "Void Payment",
+      "voidReason": "Void Reason (Required)",
+      "confirmVoid": "Confirm Void"
+    },
+    "fields": {
+      "approvedRequest": "Link Approved Request",
+      "standalonePo": "Standalone Commitment"
+    },
+    "installments": {
+      "title": "Contract Installments",
+      "empty": "No installments scheduled.",
+      "add": "Add Installment",
+      "titlePlaceholder": "e.g. Delivery Milestone 50%",
+      "retentionRelease": "Retention Release"
+    },
+    "retentionReleased": "Retention Released",
+    "retentionHeld": "Retention Held Back",
+    "poPdfPrompt": "Generate Purchase Order PDF with embedded Noto Sans Khmer & QR.",
+    "voucherPdfPrompt": "Generate Official Khmer Payment Voucher PDF with signature blocks & QR.",
+    "errors": {
+      "commitmentRequired": "Payee and commitment title are required.",
+      "amountRequired": "Subtotal amount is required."
+    },
+    "messages": {
+      "commitmentCreated": "Commitment created.",
+      "paymentCreated": "Payment posted and voucher generated."
+    }
+  },
+  "payees": {
+    "columns": {
+      "name": "Payee Name",
+      "type": "Type",
+      "bank": "Bank Details"
+    },
+    "fields": {
+      "bankName": "Bank Name",
+      "bankAccount": "Bank Account #",
+      "taxId": "VAT / Tax ID"
+    },
+    "actions": {
+      "newPayee": "New Payee",
+      "save": "Save Payee"
+    },
+    "drawerTitle": "Payee Profile",
+    "errors": {
+      "required": "Payee code and name are required."
+    },
+    "messages": {
+      "created": "Payee created.",
+      "updated": "Payee updated."
+    }
   }
 }

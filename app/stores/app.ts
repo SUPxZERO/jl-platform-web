@@ -1,8 +1,12 @@
 import { defineStore } from 'pinia'
-import type { MembershipSummary } from '~/composables/useApiClient'
+import type {
+  Currency,
+  Department,
+  MembershipSummary,
+} from '~/composables/useApiClient'
 
-export type DepartmentFilter = 'all' | 'finance' | 'hr' | 'it' | 'operations'
-export type CurrencyDisplayMode = 'USD' | 'KHR' | 'ORIGINAL'
+export type DepartmentFilter = string
+export type CurrencyDisplayMode = string
 export type ThemeMode = 'light' | 'dark'
 export type UserRole = MembershipSummary['role']
 
@@ -31,12 +35,43 @@ const DEFAULT_COMPANY: CompanyProfile = {
   baseCurrency: 'USD',
 }
 
+const DEFAULT_CURRENCIES: Currency[] = [
+  {
+    id: 'default-usd',
+    company_id: 'sepakam-jl',
+    code: 'USD',
+    name: 'US Dollar',
+    symbol: '$',
+    decimal_places: 2,
+    is_base: true,
+    is_active: true,
+    rate_to_base: '1.000000',
+    created_at: '',
+    updated_at: '',
+  },
+  {
+    id: 'default-khr',
+    company_id: 'sepakam-jl',
+    code: 'KHR',
+    name: 'Cambodian Riel',
+    symbol: '៛',
+    decimal_places: 0,
+    is_base: false,
+    is_active: true,
+    rate_to_base: '0.000244',
+    created_at: '',
+    updated_at: '',
+  },
+]
+
 export const useAppStore = defineStore('jl-app', {
   state: () => ({
     companies: [DEFAULT_COMPANY] as CompanyProfile[],
     activeCompanyId: DEFAULT_COMPANY.id,
     activeDepartment: 'all' as DepartmentFilter,
     activeCurrency: 'USD' as CurrencyDisplayMode,
+    currencies: DEFAULT_CURRENCIES as Currency[],
+    departments: [] as Department[],
     theme: 'light' as ThemeMode,
     sidebarCollapsed: false,
     commandPaletteOpen: false,
@@ -55,12 +90,27 @@ export const useAppStore = defineStore('jl-app', {
         DEFAULT_COMPANY
       )
     },
+    activeCurrencies(state): Currency[] {
+      const active = state.currencies.filter((c) => c.is_active)
+      return active.length > 0 ? active : DEFAULT_CURRENCIES
+    },
+    baseCurrencyCode(state): string {
+      const base = state.currencies.find((c) => c.is_base)
+      return base?.code ?? this.activeCompany.baseCurrency ?? 'USD'
+    },
     canAccessUtilities(state): boolean {
       if (!state.user) return false
       return (
         state.user.role === 'DEVELOPER_ADMIN' ||
         state.user.role === 'COMPANY_OWNER' ||
         state.user.role === 'FINANCE_OFFICER'
+      )
+    },
+    canOverrideBudget(state): boolean {
+      if (!state.user) return false
+      return (
+        state.user.role === 'DEVELOPER_ADMIN' ||
+        state.user.role === 'COMPANY_OWNER'
       )
     },
   },
@@ -80,6 +130,20 @@ export const useAppStore = defineStore('jl-app', {
       if (selected && typeof document !== 'undefined') {
         document.documentElement.style.setProperty('--jl-accent', selected.accentColor)
       }
+    },
+    setCurrencies(list: Currency[]): void {
+      if (list.length === 0) return
+      this.currencies = list
+      const base = list.find((c) => c.is_base)
+      if (base) {
+        const company = this.companies.find((c) => c.id === this.activeCompanyId)
+        if (company) {
+          company.baseCurrency = base.code
+        }
+      }
+    },
+    setDepartments(list: Department[]): void {
+      this.departments = list
     },
     setDepartment(dept: DepartmentFilter): void {
       this.activeDepartment = dept

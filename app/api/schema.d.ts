@@ -356,6 +356,8 @@ export interface paths {
                     tab?: string;
                     dept?: string;
                     q?: string;
+                    status?: string;
+                    currency?: string;
                     page?: number;
                     pageSize?: number;
                     sortBy?: string;
@@ -525,6 +527,8 @@ export interface paths {
                     tab?: string;
                     dept?: string;
                     q?: string;
+                    status?: string;
+                    currency?: string;
                     page?: number;
                     pageSize?: number;
                     sortBy?: string;
@@ -638,6 +642,8 @@ export interface paths {
                     tab?: string;
                     dept?: string;
                     q?: string;
+                    status?: string;
+                    currency?: string;
                     page?: number;
                     pageSize?: number;
                     sortBy?: string;
@@ -720,6 +726,1821 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/currencies/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List company exchange rate history with pagination and filtering */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated FX rate history */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedExchangeRateHistory"];
+                    };
+                };
+                /** @description Unauthenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/currencies/sync-fx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync daily FX reference rates (with safe offline fallback and manual override) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SyncFxRequest"];
+                };
+            };
+            responses: {
+                /** @description FX sync result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SyncFxResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/currencies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update currency metadata, active status, or manual exchange rate */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateCurrencyRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated currency */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CurrencyResponse"];
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/currencies/{id}/set-base": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Switch company base currency without mutating historical locked transactions */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description New base currency */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CurrencyResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/budgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List company budgets with status-aware aggregates */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated budgets */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedBudgets"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a budget (optionally with initial budget lines) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateBudgetRequest"];
+                };
+            };
+            responses: {
+                /** @description Created budget */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BudgetResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/budget-lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List budget lines with status-aware Available & RemainingToPay balances */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                    budget_id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated budget lines */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedBudgetLines"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a budget line on a budget */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateBudgetLineRequest"];
+                };
+            };
+            responses: {
+                /** @description Created budget line */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BudgetLineResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/budget-transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List budget transfers */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated budget transfers */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedBudgetTransfers"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Transfer available budget between budget lines with audit log */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateBudgetTransferRequest"];
+                };
+            };
+            responses: {
+                /** @description Created budget transfer */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BudgetTransferResponse"];
+                    };
+                };
+                /** @description Insufficient source available budget */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plan-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List department plan items */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated plan items */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedPlanItems"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a department plan item */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreatePlanItemRequest"];
+                };
+            };
+            responses: {
+                /** @description Created plan item */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlanItemResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plan-items/{id}/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Convert a planned item into a draft payment request */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ConvertPlanItemRequest"];
+                };
+            };
+            responses: {
+                /** @description Converted plan item and draft request */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ConvertPlanItemResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/request-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List request types */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated request types */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedRequestTypes"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a request type with optional required document rules */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateRequestTypeRequest"];
+                };
+            };
+            responses: {
+                /** @description Created request type */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RequestTypeResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List payees / suppliers */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated payees */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedPayees"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a payee / supplier */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreatePayeeRequest"];
+                };
+            };
+            responses: {
+                /** @description Created payee */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PayeeResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payees/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get payee details */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Payee */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PayeeResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update payee details */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdatePayeeRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated payee */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PayeeResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List payment requests with backend pagination, filtering, and tabCounts */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated payment requests */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedPaymentRequests"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a draft payment request with manual tax & immutable FX snapshot */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreatePaymentRequest"];
+                };
+            };
+            responses: {
+                /** @description Created payment request */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentRequestResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get payment request detail including approval steps */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Payment request */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentRequestResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit payment request for approval (enforces required docs and budget guardrails) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SubmitPaymentRequest"];
+                };
+            };
+            responses: {
+                /** @description Submitted payment request */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentRequestResponse"];
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Budget hard block */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve next pending approval step (enforces role and server-side approval limit) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ApprovePaymentRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated payment request */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentRequestResponse"];
+                    };
+                };
+                /** @description Forbidden or limit exceeded */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a pending payment request */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RejectPaymentRequest"];
+                };
+            };
+            responses: {
+                /** @description Rejected payment request */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentRequestResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a payment request */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ReasonOptional"];
+                };
+            };
+            responses: {
+                /** @description Cancelled payment request */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentRequestResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}/emergency-override": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Company Owner/Manager emergency budget guardrail override (audited) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EmergencyOverrideRequest"];
+                };
+            };
+            responses: {
+                /** @description Override recorded */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentRequestResponse"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/commitments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List commitments (POs/Contracts) with status-aware remaining-to-pay */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated commitments */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedCommitments"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a commitment / PO with optional retention % and installments */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateCommitmentRequest"];
+                };
+            };
+            responses: {
+                /** @description Created commitment */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommitmentResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/commitments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get commitment detail including installments and retention summary */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Commitment detail */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommitmentResponse"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/commitments/{id}/installments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add an installment milestone to an active commitment */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateInstallmentInput"];
+                };
+            };
+            responses: {
+                /** @description Created installment */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InstallmentResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/commitments/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a commitment without posted payments */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ReasonOptional"];
+                };
+            };
+            responses: {
+                /** @description Cancelled commitment */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommitmentResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List payments, refunds, credit notes, and voided vouchers */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated payments */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedPayments"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Record a standard payment, partial installment payment, refund, or credit note */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreatePaymentDisbursementRequest"];
+                };
+            };
+            responses: {
+                /** @description Created payment voucher */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void a posted payment with reason (excluded from status-aware totals) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["VoidPaymentRequest"];
+                };
+            };
+            responses: {
+                /** @description Voided payment */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List document attachments for an entity or company */
+        get: {
+            parameters: {
+                query?: {
+                    tab?: string;
+                    dept?: string;
+                    q?: string;
+                    status?: string;
+                    currency?: string;
+                    page?: number;
+                    pageSize?: number;
+                    sortBy?: string;
+                    sortDir?: "asc" | "desc";
+                    entity_type?: string;
+                    entity_id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated document attachments */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginatedDocuments"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/presign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Cloudflare R2 presigned PUT/GET URLs (with clean local/test fallback) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PresignDocumentRequest"];
+                };
+            };
+            responses: {
+                /** @description Presigned attachment metadata and URLs */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PresignDocumentResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm document upload completed */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Uploaded attachment */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentAttachmentResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get fresh presigned download URL for a document attachment */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Download URL */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DocumentDownloadResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get SQL-aggregated 4-card KPI strip, chart series, breakdowns, and action queue */
+        get: {
+            parameters: {
+                query?: {
+                    dept?: string;
+                    currency?: string;
+                    fiscalYear?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Dashboard overview payload */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DashboardOverviewResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exports/vouchers/{paymentId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate official Khmer + English Payment Voucher PDF with embedded fonts & verification QR */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    paymentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Payment voucher PDF bytes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/pdf": string;
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exports/commitments/{commitmentId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate official Khmer + English Purchase Order / Commitment PDF with embedded fonts & QR */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    commitmentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Purchase order PDF bytes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/pdf": string;
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exports/finance.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export multi-sheet ExcelJS finance workbook (Summary, Requests, Installments, Payments) */
+        get: {
+            parameters: {
+                query?: {
+                    dept?: string;
+                    currency?: string;
+                    fiscalYear?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ExcelJS .xlsx workbook bytes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -935,6 +2756,789 @@ export interface components {
             description?: string;
             currencyCode?: string;
             amount?: string;
+        };
+        PaginatedExchangeRateHistory: {
+            data: components["schemas"]["ExchangeRateHistory"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        ExchangeRateHistory: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            currency_id: string | null;
+            currency_code: string;
+            base_currency_code: string;
+            rate_to_base: string;
+            source: string;
+            effective_at: string;
+            /** Format: uuid */
+            recorded_by_user_id: string | null;
+            note: string | null;
+            created_at: string;
+        };
+        SyncFxResponse: {
+            data: {
+                baseCurrencyCode: string;
+                source: string;
+                usedFallback: boolean;
+                updated: {
+                    code: string;
+                    previousRate: string;
+                    newRate: string;
+                }[];
+            };
+        };
+        SyncFxRequest: {
+            manualOverrides?: {
+                [key: string]: string;
+            };
+            note?: string;
+        };
+        UpdateCurrencyRequest: {
+            name?: string;
+            symbol?: string;
+            decimal_places?: number;
+            is_active?: boolean;
+            rate_to_base?: string;
+            note?: string;
+        };
+        PaginatedBudgets: {
+            data: components["schemas"]["Budget"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        Budget: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            department_id: string | null;
+            fiscal_year: number;
+            period_start: string;
+            period_end: string;
+            code: string;
+            name: string;
+            description: string | null;
+            currency_code: string;
+            /** @enum {string} */
+            status: "DRAFT" | "APPROVED" | "CLOSED" | "CANCELLED";
+            /** @enum {string} */
+            guardrail_mode: "SOFT_WARNING" | "HARD_BLOCK";
+            version: number;
+            total_approved_amount: string;
+            custom_fields?: unknown;
+            created_at: string;
+            updated_at: string;
+        };
+        BudgetResponse: {
+            data: components["schemas"]["Budget"];
+        };
+        CreateBudgetRequest: {
+            /** Format: uuid */
+            department_id?: string | null;
+            fiscal_year: number;
+            period_start: string;
+            period_end: string;
+            code: string;
+            name: string;
+            description?: string | null;
+            currency_code?: string;
+            /** @enum {string} */
+            status?: "DRAFT" | "APPROVED";
+            /** @enum {string} */
+            guardrail_mode?: "SOFT_WARNING" | "HARD_BLOCK";
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+            lines?: {
+                category_code: string;
+                name: string;
+                description?: string | null;
+                /** Format: uuid */
+                department_id?: string | null;
+                currency_code?: string;
+                approved_amount: string;
+                /** @enum {string|null} */
+                guardrail_mode?: "SOFT_WARNING" | "HARD_BLOCK" | null;
+                custom_fields?: {
+                    [key: string]: unknown;
+                };
+            }[];
+        };
+        PaginatedBudgetLines: {
+            data: components["schemas"]["BudgetLine"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        BudgetLine: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            budget_id: string;
+            /** Format: uuid */
+            department_id: string | null;
+            category_code: string;
+            name: string;
+            description: string | null;
+            currency_code: string;
+            exchange_rate_to_base: string;
+            base_currency_code: string;
+            approved_amount: string;
+            approved_base_amount: string;
+            /** @enum {string|null} */
+            guardrail_mode: "SOFT_WARNING" | "HARD_BLOCK" | null;
+            /** @enum {string} */
+            effective_guardrail_mode: "SOFT_WARNING" | "HARD_BLOCK";
+            committed_base: string;
+            approved_not_committed_base: string;
+            paid_base: string;
+            available_base: string;
+            remaining_to_pay_base: string;
+            custom_fields?: unknown;
+            created_at: string;
+            updated_at: string;
+        };
+        BudgetLineResponse: {
+            data: components["schemas"]["BudgetLine"];
+        };
+        CreateBudgetLineRequest: {
+            /** Format: uuid */
+            budget_id: string;
+            /** Format: uuid */
+            department_id?: string | null;
+            category_code: string;
+            name: string;
+            description?: string | null;
+            currency_code?: string;
+            approved_amount: string;
+            /** @enum {string|null} */
+            guardrail_mode?: "SOFT_WARNING" | "HARD_BLOCK" | null;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        PaginatedBudgetTransfers: {
+            data: components["schemas"]["BudgetTransfer"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        BudgetTransfer: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            from_budget_line_id: string;
+            /** Format: uuid */
+            to_budget_line_id: string;
+            currency_code: string;
+            amount: string;
+            base_amount: string;
+            reason: string;
+            /** @enum {string} */
+            status: "APPROVED" | "CANCELLED";
+            /** Format: uuid */
+            approved_by_user_id: string | null;
+            created_at: string;
+        };
+        BudgetTransferResponse: {
+            data: components["schemas"]["BudgetTransfer"];
+        };
+        CreateBudgetTransferRequest: {
+            /** Format: uuid */
+            from_budget_line_id: string;
+            /** Format: uuid */
+            to_budget_line_id: string;
+            currency_code?: string;
+            amount: string;
+            reason: string;
+        };
+        PaginatedPlanItems: {
+            data: components["schemas"]["PlanItem"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        PlanItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            department_id: string;
+            /** Format: uuid */
+            budget_line_id: string | null;
+            title: string;
+            description: string | null;
+            planned_quarter: string | null;
+            target_date: string | null;
+            currency_code: string;
+            estimated_amount: string;
+            estimated_base_amount: string;
+            /** @enum {string} */
+            status: "PLANNED" | "CONVERTED" | "CANCELLED";
+            /** Format: uuid */
+            converted_request_id: string | null;
+            custom_fields?: unknown;
+            created_at: string;
+            updated_at: string;
+        };
+        PlanItemResponse: {
+            data: components["schemas"]["PlanItem"];
+        };
+        CreatePlanItemRequest: {
+            /** Format: uuid */
+            department_id: string;
+            /** Format: uuid */
+            budget_line_id?: string | null;
+            title: string;
+            description?: string | null;
+            planned_quarter?: string | null;
+            target_date?: string | null;
+            currency_code?: string;
+            estimated_amount: string;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        ConvertPlanItemResponse: {
+            data: {
+                planItem: components["schemas"]["PlanItem"];
+                /** Format: uuid */
+                requestId: string;
+                requestNo: string;
+            };
+        };
+        ConvertPlanItemRequest: {
+            /** Format: uuid */
+            request_type_id?: string | null;
+            /** Format: uuid */
+            payee_id?: string | null;
+            subtotal_amount?: string;
+            tax_amount?: string;
+            total_amount?: string;
+            tax_invoice_no?: string | null;
+        };
+        PaginatedRequestTypes: {
+            data: components["schemas"]["RequestType"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        RequestType: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            department_id: string | null;
+            code: string;
+            name: string;
+            description: string | null;
+            requires_attachment: boolean;
+            required_doc_types?: unknown;
+            approval_flow_json?: unknown;
+            is_active: boolean;
+            custom_fields?: unknown;
+            created_at: string;
+            updated_at: string;
+        };
+        RequestTypeResponse: {
+            data: components["schemas"]["RequestType"];
+        };
+        CreateRequestTypeRequest: {
+            /** Format: uuid */
+            department_id?: string | null;
+            code: string;
+            name: string;
+            description?: string | null;
+            requires_attachment?: boolean;
+            required_doc_types?: string[];
+            approval_flow_json?: {
+                step_order: number;
+                /** @enum {string} */
+                required_role: "DEVELOPER_ADMIN" | "COMPANY_OWNER" | "DEPARTMENT_LEAD" | "FINANCE_OFFICER" | "MEMBER";
+            }[] | null;
+            is_active?: boolean;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        PaginatedPayees: {
+            data: components["schemas"]["Payee"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        Payee: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            code: string;
+            name: string;
+            /** @enum {string} */
+            payee_type: "SUPPLIER" | "CONTRACTOR" | "UTILITY" | "GOVERNMENT" | "EMPLOYEE" | "OTHER";
+            tax_id: string | null;
+            phone: string | null;
+            email: string | null;
+            address: string | null;
+            bank_name: string | null;
+            bank_account_no: string | null;
+            bank_account_name: string | null;
+            is_active: boolean;
+            custom_fields?: unknown;
+            created_at: string;
+            updated_at: string;
+        };
+        PayeeResponse: {
+            data: components["schemas"]["Payee"];
+        };
+        CreatePayeeRequest: {
+            code: string;
+            name: string;
+            /** @enum {string} */
+            payee_type?: "SUPPLIER" | "CONTRACTOR" | "UTILITY" | "GOVERNMENT" | "EMPLOYEE" | "OTHER";
+            tax_id?: string | null;
+            phone?: string | null;
+            /** Format: email */
+            email?: string | null;
+            address?: string | null;
+            bank_name?: string | null;
+            bank_account_no?: string | null;
+            bank_account_name?: string | null;
+            is_active?: boolean;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        UpdatePayeeRequest: {
+            name?: string;
+            /** @enum {string} */
+            payee_type?: "SUPPLIER" | "CONTRACTOR" | "UTILITY" | "GOVERNMENT" | "EMPLOYEE" | "OTHER";
+            tax_id?: string | null;
+            phone?: string | null;
+            /** Format: email */
+            email?: string | null;
+            address?: string | null;
+            bank_name?: string | null;
+            bank_account_no?: string | null;
+            bank_account_name?: string | null;
+            is_active?: boolean;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        PaginatedPaymentRequests: {
+            data: components["schemas"]["PaymentRequest"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        PaymentRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            request_no: string;
+            /** Format: uuid */
+            department_id: string;
+            /** Format: uuid */
+            budget_line_id: string | null;
+            /** Format: uuid */
+            request_type_id: string | null;
+            /** Format: uuid */
+            payee_id: string | null;
+            /** Format: uuid */
+            requester_user_id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string} */
+            status: "DRAFT" | "PENDING_APPROVAL" | "APPROVED" | "REJECTED" | "CANCELLED" | "COMMITTED" | "PAID";
+            subtotal_amount: string;
+            tax_amount: string;
+            total_amount: string;
+            tax_invoice_no: string | null;
+            tax_note: string | null;
+            currency_code: string;
+            exchange_rate_to_base: string;
+            base_currency_code: string;
+            base_amount: string;
+            over_budget_justification: string | null;
+            /** Format: uuid */
+            emergency_override_by_user_id: string | null;
+            emergency_override_reason: string | null;
+            emergency_override_at: string | null;
+            needed_by_date: string | null;
+            submitted_at: string | null;
+            approved_at: string | null;
+            rejected_at: string | null;
+            cancelled_at: string | null;
+            cancel_reason: string | null;
+            custom_fields?: unknown;
+            approval_steps?: components["schemas"]["ApprovalStep"][];
+            created_at: string;
+            updated_at: string;
+        };
+        ApprovalStep: {
+            /** Format: uuid */
+            id: string;
+            step_order: number;
+            /** @enum {string} */
+            required_role: "DEVELOPER_ADMIN" | "COMPANY_OWNER" | "DEPARTMENT_LEAD" | "FINANCE_OFFICER" | "MEMBER";
+            /** Format: uuid */
+            approver_user_id: string | null;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED" | "SKIPPED";
+            decision_note: string | null;
+            decided_at: string | null;
+        };
+        PaymentRequestResponse: {
+            data: components["schemas"]["PaymentRequest"];
+        };
+        CreatePaymentRequest: {
+            /** Format: uuid */
+            department_id: string;
+            /** Format: uuid */
+            budget_line_id?: string | null;
+            /** Format: uuid */
+            request_type_id?: string | null;
+            /** Format: uuid */
+            payee_id?: string | null;
+            title: string;
+            description?: string | null;
+            subtotal_amount: string;
+            tax_amount?: string;
+            total_amount?: string;
+            tax_invoice_no?: string | null;
+            tax_note?: string | null;
+            currency_code?: string;
+            over_budget_justification?: string | null;
+            needed_by_date?: string | null;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        SubmitPaymentRequest: {
+            over_budget_justification?: string | null;
+        };
+        ApprovePaymentRequest: {
+            note?: string | null;
+        };
+        RejectPaymentRequest: {
+            note: string;
+        };
+        ReasonOptional: {
+            reason?: string | null;
+        };
+        EmergencyOverrideRequest: {
+            reason: string;
+        };
+        PaginatedCommitments: {
+            data: components["schemas"]["Commitment"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        Commitment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            commitment_no: string;
+            /** Format: uuid */
+            payment_request_id: string | null;
+            /** Format: uuid */
+            department_id: string;
+            /** Format: uuid */
+            budget_line_id: string | null;
+            /** Format: uuid */
+            payee_id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string} */
+            status: "ACTIVE" | "PARTIALLY_PAID" | "COMPLETED" | "CANCELLED";
+            subtotal_amount: string;
+            tax_amount: string;
+            total_amount: string;
+            tax_invoice_no: string | null;
+            tax_note: string | null;
+            retention_percent: string;
+            retention_amount: string;
+            retention_released: boolean;
+            currency_code: string;
+            exchange_rate_to_base: string;
+            base_currency_code: string;
+            base_amount: string;
+            paid_amount: string;
+            paid_base_amount: string;
+            remaining_to_pay_amount: string;
+            remaining_to_pay_base: string;
+            start_date: string | null;
+            end_date: string | null;
+            cancelled_at: string | null;
+            cancel_reason: string | null;
+            custom_fields?: unknown;
+            installments?: components["schemas"]["Installment"][];
+            created_at: string;
+            updated_at: string;
+        };
+        Installment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            commitment_id: string;
+            sequence_no: number;
+            title: string;
+            deliverable: string | null;
+            due_date: string;
+            percentage: string | null;
+            amount: string;
+            base_amount: string;
+            paid_amount: string;
+            remaining_amount: string;
+            is_retention_release: boolean;
+            /** @enum {string} */
+            status: "SCHEDULED" | "DUE" | "OVERDUE" | "PARTIALLY_PAID" | "PAID" | "CANCELLED";
+            custom_fields?: unknown;
+            created_at: string;
+            updated_at: string;
+        };
+        CommitmentResponse: {
+            data: components["schemas"]["Commitment"];
+        };
+        CreateCommitmentRequest: {
+            /** Format: uuid */
+            payment_request_id?: string | null;
+            /** Format: uuid */
+            department_id?: string;
+            /** Format: uuid */
+            budget_line_id?: string | null;
+            /** Format: uuid */
+            payee_id: string;
+            title?: string;
+            description?: string | null;
+            subtotal_amount?: string;
+            tax_amount?: string;
+            total_amount?: string;
+            tax_invoice_no?: string | null;
+            tax_note?: string | null;
+            retention_percent?: string;
+            currency_code?: string;
+            start_date?: string | null;
+            end_date?: string | null;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+            installments?: components["schemas"]["CreateInstallmentInput"][];
+        };
+        CreateInstallmentInput: {
+            title: string;
+            deliverable?: string | null;
+            due_date: string;
+            percentage?: string;
+            amount: string;
+            is_retention_release?: boolean;
+        };
+        InstallmentResponse: {
+            data: components["schemas"]["Installment"];
+        };
+        PaginatedPayments: {
+            data: components["schemas"]["Payment"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        Payment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            voucher_no: string;
+            /** Format: uuid */
+            department_id: string;
+            /** Format: uuid */
+            payment_request_id: string | null;
+            /** Format: uuid */
+            commitment_id: string | null;
+            /** Format: uuid */
+            installment_id: string | null;
+            /** Format: uuid */
+            payee_id: string | null;
+            /** Format: uuid */
+            budget_line_id: string | null;
+            /** @enum {string} */
+            payment_type: "STANDARD" | "REFUND" | "CREDIT_NOTE";
+            /** Format: uuid */
+            parent_payment_id: string | null;
+            /** @enum {string} */
+            payment_method: "BANK_TRANSFER" | "CASH" | "CHEQUE" | "ABA" | "ACLEDA" | "WING" | "OTHER";
+            bank_reference: string | null;
+            paid_at: string;
+            /** @enum {string} */
+            status: "POSTED" | "VOIDED";
+            void_reason: string | null;
+            voided_at: string | null;
+            description: string | null;
+            subtotal_amount: string;
+            tax_amount: string;
+            total_amount: string;
+            tax_invoice_no: string | null;
+            tax_note: string | null;
+            currency_code: string;
+            exchange_rate_to_base: string;
+            base_currency_code: string;
+            base_amount: string;
+            custom_fields?: unknown;
+            created_at: string;
+            updated_at: string;
+        };
+        PaymentResponse: {
+            data: components["schemas"]["Payment"];
+        };
+        CreatePaymentDisbursementRequest: {
+            /** Format: uuid */
+            department_id?: string;
+            /** Format: uuid */
+            payment_request_id?: string | null;
+            /** Format: uuid */
+            commitment_id?: string | null;
+            /** Format: uuid */
+            installment_id?: string | null;
+            /** Format: uuid */
+            payee_id?: string | null;
+            /** Format: uuid */
+            budget_line_id?: string | null;
+            /** @enum {string} */
+            payment_type?: "STANDARD" | "REFUND" | "CREDIT_NOTE";
+            /** Format: uuid */
+            parent_payment_id?: string | null;
+            /** @enum {string} */
+            payment_method?: "BANK_TRANSFER" | "CASH" | "CHEQUE" | "ABA" | "ACLEDA" | "WING" | "OTHER";
+            bank_reference?: string | null;
+            paid_at?: string;
+            description?: string | null;
+            subtotal_amount: string;
+            tax_amount?: string;
+            total_amount?: string;
+            tax_invoice_no?: string | null;
+            tax_note?: string | null;
+            currency_code?: string;
+            custom_fields?: {
+                [key: string]: unknown;
+            };
+        };
+        VoidPaymentRequest: {
+            reason: string;
+        };
+        PaginatedDocuments: {
+            data: components["schemas"]["DocumentAttachment"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        DocumentAttachment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            company_id: string;
+            entity_type: string;
+            entity_id: string;
+            doc_type: string;
+            file_name: string;
+            mime_type: string;
+            size_bytes: number;
+            storage_key: string;
+            storage_provider: string;
+            /** @enum {string} */
+            status: "PENDING_UPLOAD" | "UPLOADED" | "DELETED";
+            /** Format: uuid */
+            uploaded_by_user_id: string | null;
+            created_at: string;
+            updated_at: string;
+        };
+        PresignDocumentResponse: {
+            data: {
+                attachment: components["schemas"]["DocumentAttachment"];
+                uploadUrl: string;
+                downloadUrl: string;
+                expiresInSeconds: number;
+                /** @enum {string} */
+                storageProvider: "R2" | "LOCAL_TEST";
+            };
+        };
+        PresignDocumentRequest: {
+            entity_type: string;
+            entity_id: string;
+            doc_type?: string;
+            file_name: string;
+            mime_type: string;
+            size_bytes?: number;
+            mark_uploaded?: boolean;
+        };
+        DocumentAttachmentResponse: {
+            data: components["schemas"]["DocumentAttachment"];
+        };
+        DocumentDownloadResponse: {
+            data: {
+                attachment: components["schemas"]["DocumentAttachment"];
+                downloadUrl: string;
+                expiresInSeconds: number;
+            };
+        };
+        DashboardOverviewResponse: {
+            data: {
+                fiscalYear: number;
+                departmentFilter: string;
+                baseCurrencyCode: string;
+                displayCurrencyCode: string;
+                displayRateToBase: string;
+                kpis: {
+                    totalBudget: string;
+                    committed: string;
+                    actualPaid: string;
+                    approvedNotCommitted: string;
+                    availableBalance: string;
+                    remainingToPay: string;
+                };
+                monthlySeries: {
+                    month: number;
+                    label: string;
+                    budgetPlanned: string;
+                    actualCashOut: string;
+                }[];
+                spendByDepartment: {
+                    departmentId: string;
+                    departmentCode: string;
+                    departmentName: string;
+                    approved: string;
+                    committed: string;
+                    actualPaid: string;
+                }[];
+                spendByCategory: {
+                    categoryCode: string;
+                    categoryName: string;
+                    approved: string;
+                    committed: string;
+                    actualPaid: string;
+                }[];
+                actionQueue: {
+                    pendingApprovals: {
+                        /** Format: uuid */
+                        id: string;
+                        request_no: string;
+                        title: string;
+                        department_name: string;
+                        total_amount: string;
+                        currency_code: string;
+                        display_amount: string;
+                        over_budget: boolean;
+                        submitted_at: string | null;
+                    }[];
+                    overdueInstallments: {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        commitment_id: string;
+                        commitment_no: string;
+                        title: string;
+                        due_date: string;
+                        remaining_amount: string;
+                        currency_code: string;
+                        display_remaining_amount: string;
+                    }[];
+                };
+            };
         };
     };
     responses: never;

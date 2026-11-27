@@ -32,6 +32,7 @@
   },
   "header": {
     "currency": "រូបិយប័ណ្ណបង្ហាញ",
+    "baseSuffix": "គោល",
     "currencyUsdBase": "USD (គោល)",
     "currencyKhr": "KHR (រៀល)",
     "currencyOriginal": "រូបិយប័ណ្ណដើម",
@@ -58,6 +59,7 @@
     "groupActions": "សកម្មភាពរហ័ស",
     "actionToggleLanguage": "ប្តូរភាសា (ខ្មែរ / អង់គ្លេស)",
     "actionToggleTheme": "ប្តូរផ្ទៃភ្លឺ / ងងឹត",
+    "actionNewRequest": "បង្កើតសំណើចំណាយថ្មី",
     "actionExportPdf": "បង្កើត PDF ភាសាខ្មែរសាកល្បង",
     "shortcutHint": "ចុច ESC ដើម្បីបិទ"
   },
@@ -292,5 +294,299 @@
     "errorGeneric": "ការចូលប្រព័ន្ធបរាជ័យ។ សូមពិនិត្យអ៊ីមែល និងពាក្យសម្ងាត់។",
     "errorTotp": "លេខកូដ 2FA មិនត្រឹមត្រូវទេ។",
     "sessionCookieHint": "ការពារដោយ HTTP-only session cookies និង 2FA។"
+  },
+  "common": {
+    "cancel": "បោះបង់",
+    "saving": "កំពុងរក្សាទុក...",
+    "selectDefault": "ផ្នែកលំនាំដើម"
+  },
+  "dashboard": {
+    "fiscalYear": "ឆ្នាំសារពើពន្ធ",
+    "exportExcel": "ទាញយក Excel (.xlsx)",
+    "exporting": "កំពុងនាំចេញ...",
+    "exportError": "បរាជ័យក្នុងការនាំចេញឯកសារ Excel។",
+    "kpi": {
+      "totalBudget": "ថវិកាសរុប",
+      "committed": "បានប្តេជ្ញា (Committed)",
+      "actualPaid": "បានទូទាត់ជាក់ស្តែង",
+      "availableBalance": "សមតុល្យនៅសល់",
+      "approvedNotCommitted": "អនុម័តរួច មិនទាន់ប្តេជ្ញា",
+      "remainingToPay": "ត្រូវទូទាត់បន្ត",
+      "guardrailOk": "ល្អប្រសើរ",
+      "guardrailSoft": "ជិតដល់កម្រិត",
+      "guardrailHard": "អស់ថវិកា",
+      "formulaHint": "ថវិកាអនុម័ត − បានប្តេជ្ញា − សំណើអនុម័តរួច"
+    },
+    "charts": {
+      "monthlyTitle": "ថវិកាប្រចាំខែ ធៀបនឹងការចំណាយជាក់ស្តែង",
+      "monthlySubtitle": "ផែនការថវិកាប្រចាំខែធៀបនឹងការទូទាត់ប្រាក់ជាក់ស្តែងក្នុងឆ្នាំប្រតិទិន។",
+      "budgetPlanned": "ថវិកាគ្រោងទុក",
+      "actualCashOut": "សាច់ប្រាក់ចេញជាក់ស្តែង",
+      "hoverHint": "ដាក់ព្រួញលើរបារខែណាមួយដើម្បីមើលតួលេខលម្អិត",
+      "breakdownTitle": "ការចំណាយតាមផ្នែក / ប្រភេទ",
+      "breakdownSubtitle": "ចុចលើជួរណាមួយដើម្បីច្រោះទិន្នន័យលម្អិតពីម៉ាស៊ីនមេ។",
+      "byDepartment": "តាមផ្នែក",
+      "byCategory": "តាមប្រភេទ",
+      "emptyBreakdown": "មិនទាន់មានការបែងចែកថវិកាសម្រាប់តម្រងនេះទេ។"
+    },
+    "actionQueue": {
+      "title": "ការងារត្រូវចាត់ការបន្ទាន់",
+      "subtitle": "សំណើរង់ចាំការអនុម័តពីអ្នកគ្រប់គ្រង និងដំណាក់កាលទូទាត់ហួសកំណត់។",
+      "pendingApprovals": "រង់ចាំការអនុម័ត",
+      "noPendingApprovals": "មិនមានសំណើរង់ចាំការអនុម័តទេ។",
+      "overBudgetBadge": "លើសថវិកា",
+      "overdueInstallments": "ការទូទាត់ហួសកំណត់",
+      "noOverdueInstallments": "មិនមានការទូទាត់ហួសកំណត់ទេ។",
+      "payNow": "ទូទាត់ឥឡូវ"
+    }
+  },
+  "receipts": {
+    "sectionTitle": "វិក្កយបត្រ និងឯកសារភ្ជាប់ (R2)",
+    "dropzoneTitle": "អូស និងទម្លាក់ PDF ឬរូបភាពវិក្កយបត្រ ឬចុចដើម្បីជ្រើសរើស",
+    "dropzoneHint": "ផ្ទុកឡើងតាម Cloudflare R2 presigned URL",
+    "uploading": "កំពុងផ្ទុកឯកសារឡើង...",
+    "uploadFailed": "បរាជ័យក្នុងការផ្ទុកវិក្កយបត្រឡើង។",
+    "uploadedPrefix": "បានផ្ទុកឡើង៖",
+    "preview": "មើលឯកសារ",
+    "previewFailed": "មិនអាចបើកមើលឯកសារបានទេ។",
+    "empty": "មិនទាន់មានឯកសារភ្ជាប់នៅឡើយទេ។",
+    "openExternal": "បើកក្នុងផ្ទាំងថ្មី",
+    "selectToPreview": "សូមជ្រើសរើសឯកសារនៅផ្នែកខាងឆ្វេងដើម្បីមើលទន្ទឹមគ្នា។"
+  },
+  "budget": {
+    "views": {
+      "lines": "ខ្ទង់ថវិកា",
+      "budgets": "ថវិកាគោល",
+      "transfers": "ការផ្ទេរថវិកា"
+    },
+    "filterByBudget": "ច្រោះតាមថវិកា",
+    "allBudgets": "ថវិកាទាំងអស់",
+    "inheritBudget": "តាមការកំណត់ថវិកាគោល",
+    "tabs": {
+      "approved": "បានអនុម័ត",
+      "draft": "ព្រាង",
+      "closed": "បានបិទ"
+    },
+    "columns": {
+      "categoryCode": "កូដប្រភេទ",
+      "lineName": "ឈ្មោះខ្ទង់ថវិកា",
+      "budgetName": "ឈ្មោះថវិកា",
+      "guardrail": "របាំងការពារ",
+      "approved": "អនុម័ត",
+      "committed": "បានប្តេជ្ញា",
+      "paid": "បានទូទាត់",
+      "available": "នៅសល់",
+      "transferDate": "ថ្ងៃផ្ទេរ",
+      "transferReason": "មូលហេតុ",
+      "transferAmount": "ទឹកប្រាក់"
+    },
+    "actions": {
+      "newBudget": "បង្កើតថវិកាថ្មី",
+      "newLine": "បន្ថែមខ្ទង់ថវិកា",
+      "transfer": "ផ្ទេរថវិកា",
+      "executeTransfer": "អនុវត្តការផ្ទេរ",
+      "transferFromLine": "ផ្ទេរពីខ្ទង់នេះ"
+    },
+    "transfer": {
+      "fromLine": "ខ្ទង់ថវិកាប្រភព",
+      "toLine": "ខ្ទង់ថវិកាគោលដៅ",
+      "reasonPlaceholder": "ផ្ទេរថវិកាបម្រុងសម្រាប់ជួសជុលម៉ាស៊ីនភ្លើង"
+    },
+    "messages": {
+      "budgetCreated": "បានបង្កើតថវិកាដោយជោគជ័យ។",
+      "lineCreated": "បានបន្ថែមខ្ទង់ថវិកាដោយជោគជ័យ។",
+      "transferCreated": "បានអនុម័ត និងកត់ត្រាការផ្ទេរថវិកា។"
+    }
+  },
+  "plan": {
+    "tabs": {
+      "planned": "បានគ្រោងទុក",
+      "converted": "បានបំប្លែងជាសំណើ",
+      "cancelled": "បានបោះបង់"
+    },
+    "columns": {
+      "title": "ធាតុផែនការ",
+      "quarter": "ត្រីមាស",
+      "targetDate": "ថ្ងៃគោលដៅ",
+      "estimated": "ប៉ាន់ស្មាន"
+    },
+    "actions": {
+      "newItem": "បន្ថែមផែនការថ្មី",
+      "convertToRequest": "បំប្លែងជាសំណើចំណាយ",
+      "openRequest": "បើកសំណើដែលបានបង្កើត"
+    },
+    "fields": {
+      "titlePlaceholder": "ឧ. ការថែទាំបន្ទប់ត្រជាក់ Q2"
+    },
+    "errors": {
+      "required": "សូមជ្រើសរើសផ្នែក ចំណងជើង និងទឹកប្រាក់ប៉ាន់ស្មាន។"
+    },
+    "messages": {
+      "created": "បានបង្កើតធាតុផែនការ។",
+      "convertedPrefix": "បានបំប្លែងទៅជាសំណើចំណាយ៖"
+    }
+  },
+  "expenses": {
+    "newRequest": "សំណើចំណាយថ្មី",
+    "tabs": {
+      "draft": "ព្រាង",
+      "pending": "រង់ចាំអនុម័ត",
+      "approved": "បានអនុម័ត",
+      "rejected": "បានបដិសេធ",
+      "committed": "បានប្តេជ្ញា",
+      "paid": "បានទូទាត់"
+    },
+    "presets": {
+      "myPending": "រង់ចាំការអនុម័ត",
+      "highestAmount": "ទឹកប្រាក់គោលខ្ពស់បំផុត"
+    },
+    "columns": {
+      "requestNo": "លេខសំណើ",
+      "title": "ចំណងជើង",
+      "amount": "ទឹកប្រាក់"
+    },
+    "fields": {
+      "subtotal": "ទឹកប្រាក់មុនពន្ធ",
+      "taxAmount": "ពន្ធ (បញ្ចូលដោយដៃ)",
+      "totalAmount": "ទឹកប្រាក់សរុប",
+      "taxInvoiceNo": "លេខវិក្កយបត្រពន្ធ",
+      "neededByDate": "កាលបរិច្ឆេទត្រូវការ",
+      "description": "បរិយាយ",
+      "payee": "អ្នកទទួលប្រាក់ / អ្នកផ្គត់ផ្គង់",
+      "requestType": "ប្រភេទសំណើ",
+      "titlePlaceholder": "ឧ. ទិញសម្ភារៈវេចខ្ចប់",
+      "liveFxPreview": "ការប៉ាន់ស្មានប្តូរប្រាក់ផ្ទាល់",
+      "overBudgetJustification": "មូលហេតុលើសថវិកា",
+      "overBudgetPlaceholder": "បញ្ជាក់មូលហេតុដែលការចំណាយលើសថវិកា..."
+    },
+    "guardrail": {
+      "softWarning": "ការព្រមានទន់៖ ទឹកប្រាក់ស្នើសុំលើសថវិកានៅសល់។ ត្រូវបញ្ចូលមូលហេតុមុនដាក់ស្នើ។",
+      "hardBlockWarning": "ការរារាំងរឹង៖ ត្រូវមានការអនុញ្ញាតពិសេសពីអ្នកគ្រប់គ្រងក្រុមហ៊ុន ឬការផ្ទេរថវិកា។"
+    },
+    "drawer": {
+      "lockedSnapshot": "អត្រាប្តូរប្រាក់ប្រវត្តិសាស្ត្រដែលបានចាក់សោ",
+      "originalTotal": "រូបិយប័ណ្ណដើម",
+      "lockedBaseTotal": "តម្លៃគោលបានចាក់សោ",
+      "overBudgetNote": "មូលហេតុលើសថវិកា",
+      "overrideLogged": "បានកត់ត្រាការអនុញ្ញាតពិសេសលើសថវិកា",
+      "approvalTimeline": "ដំណាក់កាលអនុម័ត",
+      "noApprovalSteps": "មិនទាន់មានដំណាក់កាលអនុម័តនៅឡើយទេ។"
+    },
+    "actions": {
+      "submit": "ដាក់ស្នើអនុម័ត",
+      "approve": "អនុម័ត",
+      "reject": "បដិសេធ",
+      "override": "អនុញ្ញាតពិសេស",
+      "convertCommitment": "បំប្លែងជាកិច្ចសន្យា / PO",
+      "cancelRequest": "បោះបង់សំណើ",
+      "saveDraft": "រក្សាទុកជាព្រាង",
+      "createAndSubmit": "បង្កើត និងដាក់ស្នើ",
+      "rejectReasonLabel": "មូលហេតុបដិសេធ (ចាំបាច់)",
+      "rejectReasonPlaceholder": "បញ្ចូលមូលហេតុនៃការបដិសេធ...",
+      "confirmReject": "បញ្ជាក់ការបដិសេធ",
+      "overrideTitle": "របាំងថវិការឹង — ការអនុញ្ញាតពិសេស",
+      "overrideReasonPlaceholder": "បញ្ចូលមូលហេតុអនុញ្ញាតពិសេស (កត់ត្រាក្នុង AuditLog)...",
+      "goToBudgetTransfer": "ឬផ្ទេរថវិកាពីខ្ទង់ផ្សេង",
+      "grantOverride": "ផ្តល់ការអនុញ្ញាតពិសេស"
+    },
+    "mobile": {
+      "withinBudget": "ក្នុងថវិកា",
+      "viewReceipt": "វិក្កយបត្រ"
+    },
+    "errors": {
+      "required": "សូមបញ្ចូលផ្នែក ចំណងជើង និងទឹកប្រាក់មុនពន្ធ។"
+    },
+    "messages": {
+      "created": "បានរក្សាទុកសំណើចំណាយ។",
+      "submitted": "បានដាក់សំណើទៅកាន់ការអនុម័ត។",
+      "approved": "បានអនុម័តសំណើដោយជោគជ័យ។",
+      "rejected": "បានបដិសេធសំណើ។",
+      "overrideGranted": "បានផ្តល់ការអនុញ្ញាតពិសេសលើសថវិកា។",
+      "cancelled": "បានបោះបង់សំណើ។"
+    }
+  },
+  "payments": {
+    "views": {
+      "commitments": "កិច្ចសន្យា និងដំណាក់កាលទូទាត់",
+      "disbursements": "ការទូទាត់ និងប័ណ្ណចំណាយ",
+      "payees": "អ្នកទទួលប្រាក់ និងអ្នកផ្គត់ផ្គង់"
+    },
+    "tabs": {
+      "active": "សកម្ម",
+      "partiallyPaid": "ទូទាត់ខ្លះ",
+      "completed": "បានបញ្ចប់",
+      "cancelled": "បានបោះបង់",
+      "posted": "បានកត់ត្រា",
+      "voided": "បានមោឃភាព",
+      "refund": "សងប្រាក់វិញ"
+    },
+    "columns": {
+      "commitmentNo": "លេខ PO / កិច្ចសន្យា",
+      "title": "កិច្ចសន្យា / PO",
+      "retention": "ប្រាក់ធានា (Retention)",
+      "totalContract": "តម្លៃកិច្ចសន្យាសរុប",
+      "remaining": "នៅសល់ត្រូវទូទាត់",
+      "voucherNo": "លេខប័ណ្ណទូទាត់",
+      "type": "ប្រភេទ",
+      "method": "វិធីទូទាត់",
+      "bankRef": "លេខយោងធនាគារ"
+    },
+    "actions": {
+      "newCommitment": "បង្កើតកិច្ចសន្យា / PO",
+      "recordPayment": "កត់ត្រាការទូទាត់",
+      "previewPoPdf": "មើល PO PDF",
+      "previewVoucherPdf": "មើលប័ណ្ណទូទាត់ PDF ខ្មែរ",
+      "recordRefund": "កត់ត្រាសងប្រាក់វិញ",
+      "voidPayment": "មោឃភាពការទូទាត់",
+      "voidReason": "មូលហេតុមោឃភាព (ចាំបាច់)",
+      "confirmVoid": "បញ្ជាក់មោឃភាព"
+    },
+    "fields": {
+      "approvedRequest": "ភ្ជាប់សំណើដែលបានអនុម័ត",
+      "standalonePo": "កិច្ចសន្យាដោយឡែក"
+    },
+    "installments": {
+      "title": "ដំណាក់កាលទូទាត់កិច្ចសន្យា",
+      "empty": "មិនទាន់មានដំណាក់កាលទូទាត់ទេ។",
+      "add": "បន្ថែមដំណាក់កាល",
+      "titlePlaceholder": "ឧ. ដំណាក់កាលប្រគល់ទំនិញ ៥០%",
+      "retentionRelease": "បញ្ចេញប្រាក់ធានា (Retention)"
+    },
+    "retentionReleased": "បានបញ្ចេញប្រាក់ធានា",
+    "retentionHeld": "កំពុងឃាត់ប្រាក់ធានា",
+    "poPdfPrompt": "បង្កើតឯកសារ PO PDF ជាមួយ Noto Sans Khmer និង QR។",
+    "voucherPdfPrompt": "បង្កើតប័ណ្ណទូទាត់ផ្លូវការ PDF ខ្មែរ ជាមួយហត្ថលេខា និង QR។",
+    "errors": {
+      "commitmentRequired": "សូមជ្រើសរើសអ្នកទទួលប្រាក់ និងចំណងជើងកិច្ចសន្យា។",
+      "amountRequired": "សូមបញ្ចូលទឹកប្រាក់មុនពន្ធ។"
+    },
+    "messages": {
+      "commitmentCreated": "បានបង្កើតកិច្ចសន្យាដោយជោគជ័យ។",
+      "paymentCreated": "បានកត់ត្រាការទូទាត់ និងបង្កើតប័ណ្ណទូទាត់។"
+    }
+  },
+  "payees": {
+    "columns": {
+      "name": "ឈ្មោះអ្នកទទួលប្រាក់",
+      "type": "ប្រភេទ",
+      "bank": "ព័ត៌មានធនាគារ"
+    },
+    "fields": {
+      "bankName": "ឈ្មោះធនាគារ",
+      "bankAccount": "លេខគណនីធនាគារ",
+      "taxId": "លេខអត្តសញ្ញាណកម្មពន្ធ"
+    },
+    "actions": {
+      "newPayee": "បន្ថែមអ្នកទទួលប្រាក់",
+      "save": "រក្សាទុកអ្នកទទួលប្រាក់"
+    },
+    "drawerTitle": "ព័ត៌មានអ្នកទទួលប្រាក់",
+    "errors": {
+      "required": "សូមបញ្ចូលកូដ និងឈ្មោះអ្នកទទួលប្រាក់។"
+    },
+    "messages": {
+      "created": "បានបង្កើតអ្នកទទួលប្រាក់។",
+      "updated": "បានកែប្រែព័ត៌មានអ្នកទទួលប្រាក់។"
+    }
   }
 }

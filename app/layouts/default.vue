@@ -53,21 +53,38 @@ const utilityLinks = computed(() => [
 ])
 
 const departmentOptions = computed<Array<{ id: DepartmentFilter; label: string }>>(
-  () => [
-    { id: 'all', label: t('departments.all') },
-    { id: 'finance', label: t('departments.finance') },
-    { id: 'hr', label: t('departments.hr') },
-    { id: 'it', label: t('departments.it') },
-    { id: 'operations', label: t('departments.operations') },
-  ],
+  () => {
+    const base: Array<{ id: DepartmentFilter; label: string }> = [
+      { id: 'all', label: t('departments.all') },
+    ]
+    if (appStore.departments.length > 0) {
+      for (const dept of appStore.departments) {
+        if (dept.status === 'ACTIVE') {
+          base.push({ id: dept.code, label: `${dept.name} (${dept.code})` })
+        }
+      }
+      return base
+    }
+    return [
+      ...base,
+      { id: 'FIN', label: t('departments.finance') },
+      { id: 'HR', label: t('departments.hr') },
+      { id: 'IT', label: t('departments.it') },
+      { id: 'OPS', label: t('departments.operations') },
+    ]
+  },
 )
 
 const currencyModes = computed<Array<{ id: CurrencyDisplayMode; label: string }>>(
-  () => [
-    { id: 'USD', label: t('header.currencyUsdBase') },
-    { id: 'KHR', label: t('header.currencyKhr') },
-    { id: 'ORIGINAL', label: t('header.currencyOriginal') },
-  ],
+  () => {
+    const items: Array<{ id: CurrencyDisplayMode; label: string }> =
+      appStore.activeCurrencies.map((c) => ({
+        id: c.code,
+        label: c.is_base ? `${c.code} (${t('header.baseSuffix')})` : c.code,
+      }))
+    items.push({ id: 'ORIGINAL', label: t('header.currencyOriginal') })
+    return items
+  },
 )
 
 const currentBreadcrumb = computed(() => {
@@ -79,11 +96,13 @@ const currentBreadcrumb = computed(() => {
   return match?.label ?? path.replace('/', '')
 })
 
+const DEPT_SYNCED_ROUTES = new Set(['/', '/budget', '/expenses', '/payments', '/plan'])
+
 function handleDepartmentChange(event: Event): void {
   const target = event.target as HTMLSelectElement
-  const nextDept = target.value as DepartmentFilter
+  const nextDept = target.value
   appStore.setDepartment(nextDept)
-  if (route.path === '/') {
+  if (DEPT_SYNCED_ROUTES.has(route.path)) {
     void router.replace({
       query: {
         ...route.query,
@@ -99,6 +118,11 @@ function handleCompanyChange(event: Event): void {
   appStore.setCompany(target.value)
 }
 
+function handleCurrencySelectChange(event: Event): void {
+  const target = event.target as HTMLSelectElement
+  appStore.setCurrency(target.value)
+}
+
 async function handleSignOut(): Promise<void> {
   try {
     await api.POST('/api/v1/auth/logout')
@@ -106,6 +130,13 @@ async function handleSignOut(): Promise<void> {
     appStore.setUser(null)
     await router.push('/login')
   }
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true
+  return target.isContentEditable
 }
 
 function handleGlobalKeydown(event: KeyboardEvent): void {
@@ -117,6 +148,17 @@ function handleGlobalKeydown(event: KeyboardEvent): void {
   if (event.altKey && (event.key === 'l' || event.key === 'L')) {
     event.preventDefault()
     void toggleLocale()
+    return
+  }
+  if (
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.altKey &&
+    (event.key === 'n' || event.key === 'N') &&
+    !isEditableTarget(event.target)
+  ) {
+    event.preventDefault()
+    void router.push({ path: '/expenses', query: { new: '1' } })
   }
 }
 
@@ -129,7 +171,7 @@ onMounted(() => {
         name: data.company.name,
         legalName: data.company.legal_name,
         accentColor: data.company.accent_color,
-        baseCurrency: 'USD',
+        baseCurrency: appStore.baseCurrencyCode,
       })
       appStore.setUser({
         id: data.user.id,
@@ -139,6 +181,26 @@ onMounted(() => {
         twoFactorEnabled: data.user.totp_enabled,
         preferredLocale: data.user.preferred_locale,
       })
+    }
+  }).catch(() => {})
+
+  void api.GET('/api/v1/currencies', {
+    params: { query: { pageSize: 50, tab: 'ACTIVE' } },
+  }).then(({ data }) => {
+    if (data?.data && data.data.length > 0) {
+      appStore.setCurrencies(data.data)
+      const hasMatch = data.data.some((c) => c.code === appStore.activeCurrency)
+      if (!hasMatch && appStore.activeCurrency !== 'ORIGINAL') {
+        appStore.setCurrency(appStore.baseCurrencyCode)
+      }
+    }
+  }).catch(() => {})
+
+  void api.GET('/api/v1/departments', {
+    params: { query: { pageSize: 50, tab: 'ACTIVE' } },
+  }).then(({ data }) => {
+    if (data?.data) {
+      appStore.setDepartments(data.data)
     }
   }).catch(() => {})
 })
@@ -151,7 +213,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="flex min-h-screen bg-[var(--jl-surface)] text-[var(--jl-text)]">
     <aside
-      class="sticky top-0 flex h-screen shrink-0 flex-col border-r border-[var(--jl-border)] bg-[var(--jl-card)] transition-all duration-150"
+      class="sticky top-0 hidden md:flex h-screen shrink-0 flex-col border-r border-[var(--jl-border)] bg-[var(--jl-card)] transition-all duration-150"
       :class="appStore.sidebarCollapsed ? 'w-16' : 'w-64'"
     >
       <div
@@ -323,16 +385,16 @@ onBeforeUnmount(() => {
         >
           <span class="flex items-center gap-1.5">
             <Building2 class="h-3.5 w-3.5 text-[var(--jl-gold)]" />
-            {{ appStore.activeCompany.baseCurrency }}
+            {{ appStore.baseCurrencyCode }}
           </span>
-          <span class="font-mono">M0</span>
+          <span class="font-mono">M1</span>
         </div>
       </div>
     </aside>
 
     <div class="flex min-w-0 flex-1 flex-col">
       <header
-        class="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-[var(--jl-border)] bg-[var(--jl-card)] px-6"
+        class="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[var(--jl-border)] bg-[var(--jl-card)] px-4 md:px-6"
       >
         <div class="flex min-w-0 items-center gap-2 text-sm">
           <span class="font-semibold text-[var(--jl-text)] truncate">
@@ -365,6 +427,21 @@ onBeforeUnmount(() => {
               {{ mode.label }}
             </button>
           </div>
+
+          <select
+            :aria-label="t('header.currency')"
+            :value="appStore.activeCurrency"
+            class="md:hidden h-8 rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] px-2 text-xs font-medium text-[var(--jl-text)]"
+            @change="handleCurrencySelectChange"
+          >
+            <option
+              v-for="mode in currencyModes"
+              :key="mode.id"
+              :value="mode.id"
+            >
+              {{ mode.label }}
+            </option>
+          </select>
 
           <UiButton
             variant="outline"
@@ -436,7 +513,28 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
-      <main class="flex-1 p-6">
+      <nav
+        class="flex md:hidden items-center gap-1 overflow-x-auto border-b border-[var(--jl-border)] bg-[var(--jl-card)] px-3 py-1.5 text-xs"
+      >
+        <NuxtLink
+          to="/"
+          class="shrink-0 rounded px-2.5 py-1 font-medium"
+          :class="route.path === '/' ? 'bg-[#B3202F]/10 text-[#B3202F]' : 'text-[var(--jl-text-muted)]'"
+        >
+          {{ t('nav.overview') }}
+        </NuxtLink>
+        <NuxtLink
+          v-for="item in workspaceLinks"
+          :key="item.to"
+          :to="item.to"
+          class="shrink-0 rounded px-2.5 py-1 font-medium"
+          :class="route.path === item.to ? 'bg-[#B3202F]/10 text-[#B3202F]' : 'text-[var(--jl-text-muted)]'"
+        >
+          {{ item.label }}
+        </NuxtLink>
+      </nav>
+
+      <main class="flex-1 p-4 md:p-6">
         <slot />
       </main>
     </div>

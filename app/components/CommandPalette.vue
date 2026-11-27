@@ -19,6 +19,7 @@ import {
   LayoutDashboard,
   Moon,
   PieChart,
+  Plus,
   Receipt,
   Search,
   Settings2,
@@ -144,13 +145,21 @@ const allItems = computed<CommandItem[]>(() => {
     )
   }
 
-  const depts: Array<{ id: DepartmentFilter; label: string }> = [
-    { id: 'all', label: t('departments.all') },
-    { id: 'finance', label: t('departments.finance') },
-    { id: 'hr', label: t('departments.hr') },
-    { id: 'it', label: t('departments.it') },
-    { id: 'operations', label: t('departments.operations') },
-  ]
+  const depts: Array<{ id: DepartmentFilter; label: string }> =
+    appStore.departments.length > 0
+      ? [
+          { id: 'all', label: t('departments.all') },
+          ...appStore.departments
+            .filter((d) => d.status === 'ACTIVE')
+            .map((d) => ({ id: d.code, label: `${d.name} (${d.code})` })),
+        ]
+      : [
+          { id: 'all', label: t('departments.all') },
+          { id: 'FIN', label: t('departments.finance') },
+          { id: 'HR', label: t('departments.hr') },
+          { id: 'IT', label: t('departments.it') },
+          { id: 'OPS', label: t('departments.operations') },
+        ]
 
   for (const dept of depts) {
     items.push({
@@ -163,6 +172,14 @@ const allItems = computed<CommandItem[]>(() => {
   }
 
   items.push(
+    {
+      id: 'action-new-request',
+      group: 'actions',
+      label: t('commandPalette.actionNewRequest'),
+      hint: 'N',
+      icon: Plus,
+      run: () => router.push({ path: '/expenses', query: { new: '1' } }),
+    },
     {
       id: 'action-language',
       group: 'actions',

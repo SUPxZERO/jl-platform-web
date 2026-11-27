@@ -67,6 +67,17 @@ describe('i18n translation parity', () => {
       'workspaces.adminStudio.drawer.',
       'workspaces.securityBackups.columns.',
       'workspaces.securityBackups.drawer.',
+      'dashboard.kpi.',
+      'dashboard.charts.',
+      'dashboard.actionQueue.',
+      'budget.columns.',
+      'expenses.fields.',
+      'expenses.actions.',
+      'payments.columns.',
+      'payments.installments.',
+      'plan.actions.',
+      'payees.actions.',
+      'receipts.',
     ]
 
     for (const prefix of requiredPrefixes) {
