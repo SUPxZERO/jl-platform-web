@@ -12,16 +12,34 @@ import {
   ArrowUpDown,
   ChevronLeft,
   ChevronRight,
+  Eye,
   RotateCcw,
   Search,
 } from 'lucide-vue-next'
-import type { UseServerTableQueryResult } from '~/composables/useServerTableQuery'
+import type {
+  ServerTableState,
+  UseServerTableQueryResult,
+} from '~/composables/useServerTableQuery'
 
 export interface ServerTableMeta {
   page: number
   pageSize: number
   total: number
   totalPages: number
+  tabCounts?: Record<string, number>
+  aggregates?: Record<string, number | string>
+}
+
+export interface ServerTableTab {
+  id: string
+  label: string
+  countKey?: string
+}
+
+export interface ServerTablePreset {
+  id: string
+  label: string
+  patch: Partial<ServerTableState>
 }
 
 interface Props {
@@ -32,12 +50,16 @@ interface Props {
   isLoading?: boolean
   isError?: boolean
   searchPlaceholder?: string
+  tabs?: ServerTableTab[]
+  presets?: ServerTablePreset[]
 }
 
 const props = withDefaults(defineProps<Props>(), {
   isLoading: false,
   isError: false,
   searchPlaceholder: undefined,
+  tabs: undefined,
+  presets: undefined,
 })
 
 const emit = defineEmits<{
@@ -100,6 +122,23 @@ function handlePageSizeChange(event: Event): void {
   }
 }
 
+function getTabCount(tab: ServerTableTab): number | undefined {
+  const key = tab.countKey ?? tab.id
+  const value = props.meta.tabCounts?.[key]
+  return typeof value === 'number' ? value : undefined
+}
+
+function isPresetActive(patch: Partial<ServerTableState>): boolean {
+  const current = props.tableQuery.state.value
+  const entries = Object.entries(patch) as Array<
+    [keyof ServerTableState, ServerTableState[keyof ServerTableState]]
+  >
+  if (entries.length === 0) return false
+  return entries.every(([key, value]) => current[key] === value)
+}
+
+const totalColumnCount = computed(() => props.columns.length + 1)
+
 const rangeStart = computed(() => {
   if (props.meta.total === 0) return 0
   return (props.meta.page - 1) * props.meta.pageSize + 1
@@ -113,6 +152,35 @@ const rangeEnd = computed(() => {
 
 <template>
   <div class="jl-card rounded-lg overflow-hidden">
+    <div
+      v-if="props.tabs && props.tabs.length > 0"
+      role="tablist"
+      class="flex flex-wrap items-center gap-1 border-b border-[var(--jl-border)] bg-[var(--jl-surface)]/60 px-4 pt-1.5"
+    >
+      <button
+        v-for="tab in props.tabs"
+        :key="tab.id"
+        type="button"
+        role="tab"
+        :aria-selected="props.tableQuery.state.value.tab === tab.id"
+        class="-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2 text-xs font-medium transition-colors cursor-pointer"
+        :class="
+          props.tableQuery.state.value.tab === tab.id
+            ? 'border-[var(--jl-accent)] text-[var(--jl-text)]'
+            : 'border-transparent text-[var(--jl-text-muted)] hover:border-[var(--jl-border-strong)] hover:text-[var(--jl-text)]'
+        "
+        @click="props.tableQuery.setTab(tab.id)"
+      >
+        <span>{{ tab.label }}</span>
+        <span
+          v-if="getTabCount(tab) !== undefined"
+          class="rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-1.5 py-0.5 text-[11px] leading-none font-medium text-[var(--jl-text-muted)] tabular-nums"
+        >
+          {{ getTabCount(tab) }}
+        </span>
+      </button>
+    </div>
+
     <div
       class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--jl-border)] px-4 py-3"
     >
@@ -128,7 +196,7 @@ const rangeEnd = computed(() => {
         />
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <slot name="toolbar-actions" />
         <UiButton
           variant="outline"
@@ -141,10 +209,33 @@ const rangeEnd = computed(() => {
       </div>
     </div>
 
-    <div class="overflow-x-auto">
+    <div
+      v-if="props.presets && props.presets.length > 0"
+      class="flex flex-wrap items-center gap-1.5 border-b border-[var(--jl-border)] bg-[var(--jl-surface)]/40 px-4 py-2"
+    >
+      <span class="mr-1 text-[11px] font-medium uppercase tracking-wide text-[var(--jl-text-subtle)]">
+        {{ t('table.presets.label') }}
+      </span>
+      <button
+        v-for="preset in props.presets"
+        :key="preset.id"
+        type="button"
+        class="inline-flex items-center rounded border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer"
+        :class="
+          isPresetActive(preset.patch)
+            ? 'border-[var(--jl-accent)] bg-[var(--jl-accent)]/10 text-[var(--jl-accent)]'
+            : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)] hover:border-[var(--jl-border-strong)] hover:text-[var(--jl-text)]'
+        "
+        @click="props.tableQuery.updateQuery(preset.patch, { resetPage: true })"
+      >
+        {{ preset.label }}
+      </button>
+    </div>
+
+    <div class="max-h-[640px] overflow-auto">
       <table class="w-full border-collapse text-left text-sm">
         <thead
-          class="border-b border-[var(--jl-border)] bg-[var(--jl-surface-elevated)] text-xs font-semibold uppercase tracking-wide text-[var(--jl-text-muted)]"
+          class="sticky top-0 z-10 border-b border-[var(--jl-border)] bg-[var(--jl-surface-elevated)] text-xs font-semibold uppercase tracking-wide text-[var(--jl-text-muted)]"
         >
           <tr v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
             <th
@@ -188,13 +279,19 @@ const rangeEnd = computed(() => {
                 </template>
               </div>
             </th>
+            <th
+              scope="col"
+              class="sticky right-0 z-20 whitespace-nowrap border-l border-[var(--jl-border)] bg-[var(--jl-surface-elevated)] px-4 py-2.5 text-right select-none"
+            >
+              {{ t('table.actions') }}
+            </th>
           </tr>
         </thead>
 
         <tbody class="divide-y divide-[var(--jl-border)]">
           <tr v-if="props.isLoading">
             <td
-              :colspan="props.columns.length"
+              :colspan="totalColumnCount"
               class="px-4 py-10 text-center text-xs text-[var(--jl-text-subtle)]"
             >
               {{ t('table.loading') }}
@@ -203,7 +300,7 @@ const rangeEnd = computed(() => {
 
           <tr v-else-if="props.isError">
             <td
-              :colspan="props.columns.length"
+              :colspan="totalColumnCount"
               class="px-4 py-10 text-center text-xs text-red-600 dark:text-red-400"
             >
               <div class="flex flex-col items-center gap-2">
@@ -217,7 +314,7 @@ const rangeEnd = computed(() => {
 
           <tr v-else-if="table.getRowModel().rows.length === 0">
             <td
-              :colspan="props.columns.length"
+              :colspan="totalColumnCount"
               class="px-4 py-10 text-center text-xs text-[var(--jl-text-subtle)]"
             >
               {{ t('table.empty') }}
@@ -228,7 +325,7 @@ const rangeEnd = computed(() => {
             v-for="row in table.getRowModel().rows"
             v-else
             :key="row.id"
-            class="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer"
+            class="group transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer"
             @click="emit('row-click', row.original)"
           >
             <td
@@ -240,6 +337,19 @@ const rangeEnd = computed(() => {
                 :render="cell.column.columnDef.cell"
                 :props="cell.getContext()"
               />
+            </td>
+            <td
+              class="sticky right-0 z-[1] whitespace-nowrap border-l border-[var(--jl-border)] bg-[var(--jl-card)] px-4 py-2 text-right transition-colors group-hover:bg-slate-50 dark:group-hover:bg-slate-800/60"
+            >
+              <UiButton
+                size="sm"
+                variant="ghost"
+                class="h-7 px-2 text-xs font-medium text-[var(--jl-accent)] hover:bg-[var(--jl-accent)]/10 hover:text-[var(--jl-accent)]"
+                @click.stop="emit('row-click', row.original)"
+              >
+                <Eye class="h-3.5 w-3.5" />
+                {{ t('table.inspect') }}
+              </UiButton>
             </td>
           </tr>
         </tbody>

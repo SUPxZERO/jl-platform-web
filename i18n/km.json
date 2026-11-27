@@ -78,6 +78,17 @@
     "sortDesc": "តម្រៀបពីធំទៅតូច",
     "actions": "សកម្មភាព",
     "inspect": "ពិនិត្យ",
+    "tabs": {
+      "all": "ទាំងអស់",
+      "active": "សកម្ម",
+      "inactive": "អសកម្ម",
+      "archived": "បានទុកក្នុងបណ្ណសារ"
+    },
+    "presets": {
+      "label": "តម្រងរហ័ស",
+      "activeAlpha": "សកម្ម (A–Z)",
+      "latestUpdated": "កែប្រែចុងក្រោយ"
+    },
     "columns": {
       "code": "កូដ",
       "name": "ឈ្មោះផ្នែក",
@@ -117,7 +128,21 @@
     "kpiFoundation": "ដំណាក់កាលប្រព័ន្ធ",
     "kpiFoundationValue": "M0 Foundation",
     "tableTitle": "បញ្ជីផ្នែកនានា",
-    "tableDescription": "ការបែងចែកទំព័រ ការតម្រៀប និងការស្វែងរកតាម URL ដោយផ្ទាល់ពី /api/v1/departments។"
+    "tableDescription": "ការបែងចែកទំព័រ ការតម្រៀប និងការស្វែងរកតាម URL ដោយផ្ទាល់ពី /api/v1/departments។",
+    "newDepartment": {
+      "button": "បង្កើតផ្នែកថ្មី",
+      "title": "បង្កើតផ្នែកថ្មី",
+      "codeLabel": "កូដផ្នែក",
+      "codePlaceholder": "ឧ. OPS-01",
+      "nameLabel": "ឈ្មោះផ្នែក",
+      "namePlaceholder": "ឧ. ភស្តុភារ និងការដឹកជញ្ជូន",
+      "statusLabel": "ស្ថានភាព",
+      "submit": "បង្កើតផ្នែក",
+      "cancel": "បោះបង់",
+      "creating": "កំពុងបង្កើត...",
+      "success": "បានបង្កើតផ្នែកដោយជោគជ័យ។",
+      "errorRequired": "សូមបញ្ចូលកូដផ្នែក និងឈ្មោះផ្នែក។"
+    }
   },
   "workspaces": {
     "budget": {
@@ -160,13 +185,92 @@
       "title": "Admin Configuration Studio",
       "subtitle": "គ្រប់គ្រងវាលទិន្នន័យបន្ថែម ពណ៌សម្គាល់ក្រុមហ៊ុន រូបិយប័ណ្ណ និងសិទ្ធិប្រើប្រាស់។",
       "scaffoldBadge": "ឧបករណ៍តាមសិទ្ធិ",
-      "scaffoldNotice": "ការកំណត់រចនាសម្ព័ន្ធទិន្នន័យ និងការកំណត់ក្រុមហ៊ុននឹងភ្ជាប់នៅទីនេះក្នុងដំណាក់កាល M3។"
+      "scaffoldNotice": "ការកំណត់រចនាសម្ព័ន្ធទិន្នន័យ និងការកំណត់ក្រុមហ៊ុននឹងភ្ជាប់នៅទីនេះក្នុងដំណាក់កាល M3។",
+      "companySectionTitle": "ព័ត៌មានក្រុមហ៊ុន និងអត្តសញ្ញាណ",
+      "companySectionSubtitle": "កំណត់ព័ត៌មានផ្លូវច្បាប់ ឆ្នាំសារពើពន្ធ និងពណ៌សម្គាល់ក្រុមហ៊ុន។",
+      "companyNameLabel": "ឈ្មោះបង្ហាញ",
+      "legalNameLabel": "ឈ្មោះក្រុមហ៊ុនផ្លូវច្បាប់",
+      "accentColorLabel": "ពណ៌សម្គាល់",
+      "fiscalMonthLabel": "ខែចាប់ផ្តើមឆ្នាំសារពើពន្ធ",
+      "logoUrlLabel": "តំណភ្ជាប់រូបសញ្ញា (Logo URL)",
+      "saveCompany": "រក្សាទុកការកំណត់ក្រុមហ៊ុន",
+      "savingCompany": "កំពុងរក្សាទុក...",
+      "companySaved": "បានរក្សាទុកការកំណត់ក្រុមហ៊ុន។",
+      "companyLoadError": "បរាជ័យក្នុងការទាញយកព័ត៌មានក្រុមហ៊ុន។",
+      "currencySectionTitle": "ប្រព័ន្ធគ្រប់គ្រងរូបិយប័ណ្ណ",
+      "currencySectionSubtitle": "គ្រប់គ្រងអត្រាប្តូរប្រាក់ កម្រិតខ្ទង់ទសភាគ និងរូបិយប័ណ្ណគោលពីម៉ាស៊ីនមេ។",
+      "addCurrencyButton": "បន្ថែមរូបិយប័ណ្ណ",
+      "addCurrencyTitle": "បន្ថែមរូបិយប័ណ្ណថ្មី",
+      "currencyCodeLabel": "កូដរូបិយប័ណ្ណ",
+      "currencyNameLabel": "ឈ្មោះរូបិយប័ណ្ណ",
+      "currencySymbolLabel": "និមិត្តសញ្ញា",
+      "decimalPlacesLabel": "ចំនួនខ្ទង់ទសភាគ",
+      "rateToBaseLabel": "អត្រាធៀបនឹងរូបិយប័ណ្ណគោល",
+      "isBaseLabel": "រូបិយប័ណ្ណគោល",
+      "isActiveLabel": "សកម្ម",
+      "createCurrency": "បង្កើតរូបិយប័ណ្ណ",
+      "creatingCurrency": "កំពុងបង្កើត...",
+      "currencyCreated": "បានបង្កើតរូបិយប័ណ្ណដោយជោគជ័យ។",
+      "cancel": "បោះបង់",
+      "baseBadge": "គោល",
+      "quoteBadge": "រាយ",
+      "yes": "បាទ/ចាស",
+      "no": "ទេ",
+      "columns": {
+        "code": "កូដ",
+        "name": "ឈ្មោះ",
+        "symbol": "និមិត្តសញ្ញា",
+        "decimalPlaces": "ទសភាគ",
+        "rateToBase": "អត្រាប្តូរប្រាក់",
+        "base": "ប្រភេទ",
+        "status": "ស្ថានភាព",
+        "updatedAt": "បានធ្វើបច្ចុប្បន្នភាព"
+      },
+      "drawer": {
+        "currencyId": "លេខសម្គាល់រូបិយប័ណ្ណ",
+        "companyId": "លេខសម្គាល់ក្រុមហ៊ុន",
+        "rateToBase": "អត្រាធៀបនឹងគោល",
+        "decimalPlaces": "ខ្ទង់ទសភាគ",
+        "createdAt": "ថ្ងៃបង្កើត",
+        "updatedAt": "កែប្រែចុងក្រោយ"
+      }
     },
     "securityBackups": {
       "title": "មជ្ឈមណ្ឌលសុវត្ថិភាព និងបម្រុងទុក",
       "subtitle": "ការនាំចេញទិន្នន័យអ៊ិនគ្រីប AES-256 ស្ថានភាព pg_dump ប្រចាំយប់ និងកំណត់ត្រាកែប្រែ JSON។",
       "scaffoldBadge": "ឧបករណ៍តាមសិទ្ធិ",
-      "scaffoldNotice": "ការទាញយកបណ្ណសារ ការផ្ទៀងផ្ទាត់បម្រុងទុក និងកំណត់ត្រាសវនកម្មនឹងភ្ជាប់នៅទីនេះក្នុងដំណាក់កាល M5។"
+      "scaffoldNotice": "ការទាញយកបណ្ណសារ ការផ្ទៀងផ្ទាត់បម្រុងទុក និងកំណត់ត្រាសវនកម្មនឹងភ្ជាប់នៅទីនេះក្នុងដំណាក់កាល M5។",
+      "healthCardTitle": "ស្ថានភាពសេវា API",
+      "healthOk": "ដំណើរការធម្មតា",
+      "healthChecking": "កំពុងពិនិត្យ...",
+      "healthOffline": "មិនដំណើរការ",
+      "rlsCardTitle": "ការញែកទិន្នន័យក្រុមហ៊ុន",
+      "rlsCardValue": "FORCE ROW LEVEL SECURITY",
+      "twoFactorCardTitle": "សម័យប្រើប្រាស់ 2FA",
+      "auditTotalTitle": "កំណត់ត្រាសវនកម្មសរុប",
+      "auditTableTitle": "កំណត់ត្រាសវនកម្មអចិន្ត្រៃយ៍",
+      "auditTableSubtitle": "កំណត់ត្រាសកម្មភាព PostgreSQL ដែលមិនអាចកែប្រែបាន ព្រមទាំងទិន្នន័យ JSON មុន និងក្រោយ។",
+      "columns": {
+        "createdAt": "ពេលវេលា",
+        "action": "សកម្មភាព",
+        "entityType": "ប្រភេទទិន្នន័យ",
+        "entityId": "លេខសម្គាល់",
+        "actorUserId": "អ្នកប្រតិបត្តិ",
+        "ipAddress": "អាសយដ្ឋាន IP"
+      },
+      "drawer": {
+        "auditId": "លេខសម្គាល់សវនកម្ម",
+        "companyId": "លេខសម្គាល់ក្រុមហ៊ុន",
+        "actorUserId": "លេខសម្គាល់អ្នកប្រើប្រាស់",
+        "entityType": "ប្រភេទទិន្នន័យ",
+        "entityId": "លេខសម្គាល់ទិន្នន័យ",
+        "action": "សកម្មភាព",
+        "ipAddress": "អាសយដ្ឋាន IP",
+        "createdAt": "ពេលវេលា",
+        "beforeJson": "ទិន្នន័យមុន (Before JSON)",
+        "afterJson": "ទិន្នន័យក្រោយ (After JSON)",
+        "noPayload": "មិនមានទិន្នន័យកំណត់ត្រាទេ។"
+      }
     }
   },
   "auth": {

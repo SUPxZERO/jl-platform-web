@@ -10,6 +10,7 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
+    "lint": "vue-tsc --noEmit && node -e \"const fs=require('fs'),path=require('path');const files=['app/components/ui/ServerDataTable.vue',...fs.readdirSync('app/pages').filter(f=>f.endsWith('.vue')).map(f=>path.join('app/pages',f))];const bad=[{re:/(?::\\s*any\\b|\\bas\\s+any\\b|<any>|\\bas\\s+unknown\\s+as\\b)/,msg:'forbidden any/as unknown as'},{re:/(?:props\\.data|tableRows|data\\.value\\??\\.data|getRowModel\\(\\)\\.rows)\\s*\\.\\s*(?:slice|filter)\\s*\\(/,msg:'forbidden client-side table slice/filter'}];for(const f of files){const c=fs.readFileSync(f,'utf8');for(const b of bad){if(b.re.test(c)){console.error(f+': '+b.msg);process.exit(1);}}}console.log('Lint passed ('+files.length+' files checked).');\"",
     "test": "vitest run",
     "api:codegen": "openapi-typescript ../jl-platform-api/openapi.json -o app/api/schema.d.ts"
   },

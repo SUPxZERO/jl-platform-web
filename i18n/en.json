@@ -78,6 +78,17 @@
     "sortDesc": "Sorted descending",
     "actions": "Actions",
     "inspect": "Inspect",
+    "tabs": {
+      "all": "All",
+      "active": "Active",
+      "inactive": "Inactive",
+      "archived": "Archived"
+    },
+    "presets": {
+      "label": "Quick Presets",
+      "activeAlpha": "Active (A–Z)",
+      "latestUpdated": "Latest Updated"
+    },
     "columns": {
       "code": "Code",
       "name": "Department Name",
@@ -117,7 +128,21 @@
     "kpiFoundation": "Platform Phase",
     "kpiFoundationValue": "M0 Foundation",
     "tableTitle": "Departments Directory",
-    "tableDescription": "URL-synchronized server pagination, sorting, and search over /api/v1/departments."
+    "tableDescription": "URL-synchronized server pagination, sorting, and search over /api/v1/departments.",
+    "newDepartment": {
+      "button": "New Department",
+      "title": "Create Department",
+      "codeLabel": "Department Code",
+      "codePlaceholder": "e.g. OPS-01",
+      "nameLabel": "Department Name",
+      "namePlaceholder": "e.g. Logistics & Cold Chain",
+      "statusLabel": "Status",
+      "submit": "Create Department",
+      "cancel": "Cancel",
+      "creating": "Creating...",
+      "success": "Department created successfully.",
+      "errorRequired": "Department code and name are required."
+    }
   },
   "workspaces": {
     "budget": {
@@ -160,13 +185,92 @@
       "title": "Admin Configuration Studio",
       "subtitle": "Manage dynamic custom fields, company accent tokens, currencies, and role permissions.",
       "scaffoldBadge": "Role-Gated Utility",
-      "scaffoldNotice": "Dynamic schema studio and multi-company settings will connect in Milestone 3."
+      "scaffoldNotice": "Dynamic schema studio and multi-company settings will connect in Milestone 3.",
+      "companySectionTitle": "Company Profile & Branding",
+      "companySectionSubtitle": "Configure legal entity details, fiscal calendar, and workspace accent token.",
+      "companyNameLabel": "Display Name",
+      "legalNameLabel": "Legal Entity Name",
+      "accentColorLabel": "Accent Color",
+      "fiscalMonthLabel": "Fiscal Year Start Month",
+      "logoUrlLabel": "Logo URL",
+      "saveCompany": "Save Company Settings",
+      "savingCompany": "Saving...",
+      "companySaved": "Company settings saved.",
+      "companyLoadError": "Failed to load company settings.",
+      "currencySectionTitle": "Dynamic Currency Engine",
+      "currencySectionSubtitle": "Server-managed exchange rates, decimal precision, and base currency configuration.",
+      "addCurrencyButton": "Add Currency",
+      "addCurrencyTitle": "Add Workspace Currency",
+      "currencyCodeLabel": "Currency Code",
+      "currencyNameLabel": "Currency Name",
+      "currencySymbolLabel": "Symbol",
+      "decimalPlacesLabel": "Decimal Places",
+      "rateToBaseLabel": "Rate to Base",
+      "isBaseLabel": "Base Currency",
+      "isActiveLabel": "Active",
+      "createCurrency": "Create Currency",
+      "creatingCurrency": "Creating...",
+      "currencyCreated": "Currency created successfully.",
+      "cancel": "Cancel",
+      "baseBadge": "Base",
+      "quoteBadge": "Quote",
+      "yes": "Yes",
+      "no": "No",
+      "columns": {
+        "code": "Code",
+        "name": "Name",
+        "symbol": "Symbol",
+        "decimalPlaces": "Decimals",
+        "rateToBase": "Rate to Base",
+        "base": "Type",
+        "status": "Status",
+        "updatedAt": "Updated"
+      },
+      "drawer": {
+        "currencyId": "Currency ID",
+        "companyId": "Company ID",
+        "rateToBase": "Rate to Base",
+        "decimalPlaces": "Decimal Places",
+        "createdAt": "Created At",
+        "updatedAt": "Last Updated"
+      }
     },
     "securityBackups": {
       "title": "Security & Backup Center",
       "subtitle": "AES-256 encrypted archive exports, nightly pg_dump status, and JSON audit diffs.",
       "scaffoldBadge": "Role-Gated Utility",
-      "scaffoldNotice": "Archive downloads, backup verification, and audit diff viewers will connect in Milestone 5."
+      "scaffoldNotice": "Archive downloads, backup verification, and audit diff viewers will connect in Milestone 5.",
+      "healthCardTitle": "API Service Health",
+      "healthOk": "Operational",
+      "healthChecking": "Checking...",
+      "healthOffline": "Offline",
+      "rlsCardTitle": "Tenant Isolation",
+      "rlsCardValue": "FORCE ROW LEVEL SECURITY",
+      "twoFactorCardTitle": "2FA Session",
+      "auditTotalTitle": "Immutable Audit Events",
+      "auditTableTitle": "Immutable Audit Log",
+      "auditTableSubtitle": "Append-only PostgreSQL audit trail with before/after JSON state snapshots.",
+      "columns": {
+        "createdAt": "Timestamp",
+        "action": "Action",
+        "entityType": "Entity Type",
+        "entityId": "Entity ID",
+        "actorUserId": "Actor",
+        "ipAddress": "IP Address"
+      },
+      "drawer": {
+        "auditId": "Audit Event ID",
+        "companyId": "Company ID",
+        "actorUserId": "Actor User ID",
+        "entityType": "Entity Type",
+        "entityId": "Entity ID",
+        "action": "Action",
+        "ipAddress": "IP Address",
+        "createdAt": "Timestamp",
+        "beforeJson": "Before JSON",
+        "afterJson": "After JSON",
+        "noPayload": "No payload snapshot recorded."
+      }
     }
   },
   "auth": {
