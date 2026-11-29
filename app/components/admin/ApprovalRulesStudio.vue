@@ -22,6 +22,8 @@ const ROLES: ApprovalRole[] = [
   'MEMBER',
 ]
 
+const ALL_DEPARTMENTS_SENTINEL = '__ALL__'
+
 const { t } = useI18n()
 const appStore = useAppStore()
 const api = useApiClient()
@@ -61,6 +63,20 @@ const requestTypesQuery = useQuery<PaginatedRequestTypes>({
 
 const rules = computed<ApprovalRule[]>(() => rulesQuery.data.value?.data ?? [])
 const requestTypes = computed(() => requestTypesQuery.data.value?.data ?? [])
+
+const departmentOptions = computed(() => [
+  { value: ALL_DEPARTMENTS_SENTINEL, label: t('departments.all') },
+  ...appStore.departments.map((d) => ({ value: d.id, label: `${d.name} (${d.code})` })),
+])
+
+const roleOptions = ROLES.map((r) => ({ value: r, label: r }))
+
+const departmentModel = computed({
+  get: () => newRule.value.department_id || ALL_DEPARTMENTS_SENTINEL,
+  set: (val: string) => {
+    newRule.value.department_id = val === ALL_DEPARTMENTS_SENTINEL ? '' : val
+  },
+})
 
 const newRule = ref({
   name: '',
@@ -169,12 +185,11 @@ async function deleteRule(id: string): Promise<void> {
       </UiButton>
     </div>
 
-    <div
+    <UiAlert
       v-if="errorMsg"
-      class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-    >
-      {{ errorMsg }}
-    </div>
+      variant="destructive"
+      :description="errorMsg"
+    />
 
     <!-- Step-by-Step Rule Builder Form -->
     <form
@@ -199,12 +214,10 @@ async function deleteRule(id: string): Promise<void> {
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">
             {{ t('nav.departments') }}
           </label>
-          <select v-model="newRule.department_id" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-            <option value="">{{ t('departments.all') }}</option>
-            <option v-for="d in appStore.departments" :key="d.id" :value="d.id">
-              {{ d.name }} ({{ d.code }})
-            </option>
-          </select>
+          <UiSelect
+            v-model="departmentModel"
+            :options="departmentOptions"
+          />
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">
@@ -234,23 +247,25 @@ async function deleteRule(id: string): Promise<void> {
           <div
             v-for="(stepRole, idx) in newRule.steps"
             :key="idx"
-            class="inline-flex items-center gap-1.5 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 py-1.5 text-xs"
+            class="inline-flex items-center gap-1.5 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 py-1 text-xs"
           >
             <span class="font-mono font-semibold text-[var(--jl-accent)]">#{{ idx + 1 }}</span>
-            <select
+            <UiSelect
               v-model="newRule.steps[idx]"
-              class="bg-transparent text-xs font-medium focus:outline-none"
-            >
-              <option v-for="role in ROLES" :key="role" :value="role">{{ role }}</option>
-            </select>
-            <button
+              :options="roleOptions"
+              size="sm"
+              class="w-40"
+            />
+            <UiButton
               v-if="newRule.steps.length > 1"
               type="button"
-              class="text-[var(--jl-text-subtle)] hover:text-red-600 cursor-pointer"
+              variant="ghost"
+              size="icon"
+              class="h-6 w-6 text-[var(--jl-text-subtle)] hover:text-[var(--jl-accent)]"
               @click="removeStep(idx)"
             >
               <Trash2 class="h-3 w-3" />
-            </button>
+            </UiButton>
           </div>
         </div>
       </div>
@@ -281,7 +296,7 @@ async function deleteRule(id: string): Promise<void> {
             <ShieldCheck class="h-4 w-4 text-[var(--jl-accent)]" />
             <span class="text-sm font-semibold text-[var(--jl-text)]">{{ rule.name }}</span>
             <UiBadge variant="default">P{{ rule.priority }} · v{{ rule.version }}</UiBadge>
-            <UiBadge :variant="rule.is_active ? 'success' : 'default'">
+            <UiBadge :variant="rule.is_active ? 'default' : 'muted'">
               {{ rule.is_active ? t('table.columns.active') : t('table.columns.inactive') }}
             </UiBadge>
           </div>
@@ -291,7 +306,7 @@ async function deleteRule(id: string): Promise<void> {
               {{ rule.is_active ? t('table.columns.inactive') : t('table.columns.active') }}
             </UiButton>
             <UiButton size="sm" variant="ghost" :disabled="busy" @click="deleteRule(rule.id)">
-              <Trash2 class="h-3.5 w-3.5 text-red-600" />
+              <Trash2 class="h-3.5 w-3.5 text-[var(--jl-accent)]" />
             </UiButton>
           </div>
         </div>
@@ -307,7 +322,7 @@ async function deleteRule(id: string): Promise<void> {
 
         <div class="flex flex-wrap items-center gap-2 pt-1">
           <template v-for="(step, idx) in rule.steps_json" :key="step.step_order">
-            <span class="inline-flex items-center gap-1.5 rounded border border-[var(--jl-border)] bg-[var(--jl-surface)] px-2.5 py-1 text-xs font-medium text-[var(--jl-text)]">
+            <span class="inline-flex items-center gap-1.5 rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] px-2.5 py-1 text-xs font-medium text-[var(--jl-text)]">
               <span class="font-mono text-[11px] font-bold text-[var(--jl-accent)]">
                 Step {{ step.step_order }}
               </span>

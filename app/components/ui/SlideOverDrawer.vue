@@ -47,7 +47,7 @@ const activeTab = ref<'metadata' | 'document'>('metadata')
         class="fixed inset-0 z-40 bg-slate-950/40 transition-opacity"
       />
       <DialogContent
-        class="fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text)] focus:outline-none"
+        class="fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text)] shadow-lg focus:outline-none"
         :class="props.wide || props.sideBySide ? 'max-w-5xl' : 'max-w-2xl'"
       >
         <div
@@ -67,7 +67,7 @@ const activeTab = ref<'metadata' | 'document'>('metadata')
           <div class="flex items-center gap-2">
             <slot name="header-actions" />
             <DialogClose
-              class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--jl-border)] text-[var(--jl-text-muted)] hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--jl-border)] text-[var(--jl-text-muted)] hover:bg-[var(--jl-surface-elevated)] hover:text-[var(--jl-text)] cursor-pointer"
               :aria-label="t('drawer.close')"
             >
               <X class="h-4 w-4" />
@@ -84,8 +84,8 @@ const activeTab = ref<'metadata' | 'document'>('metadata')
             class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
             :class="
               activeTab === 'metadata'
-                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                : 'text-[var(--jl-text-muted)] hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-[var(--jl-text)] text-white'
+                : 'text-[var(--jl-text-muted)] hover:bg-[var(--jl-surface-elevated)] hover:text-[var(--jl-text)]'
             "
             @click="activeTab = 'metadata'"
           >
@@ -97,8 +97,8 @@ const activeTab = ref<'metadata' | 'document'>('metadata')
             class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
             :class="
               activeTab === 'document'
-                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                : 'text-[var(--jl-text-muted)] hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-[var(--jl-text)] text-white'
+                : 'text-[var(--jl-text-muted)] hover:bg-[var(--jl-surface-elevated)] hover:text-[var(--jl-text)]'
             "
             @click="activeTab = 'document'"
           >
@@ -169,12 +169,11 @@ const activeTab = ref<'metadata' | 'document'>('metadata')
                 </UiButton>
               </div>
 
-              <div
+              <UiAlert
                 v-if="props.pdfError"
-                class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-              >
-                {{ props.pdfError }}
-              </div>
+                variant="destructive"
+                :description="props.pdfError"
+              />
 
               <iframe
                 v-if="props.pdfUrl"
@@ -182,12 +181,16 @@ const activeTab = ref<'metadata' | 'document'>('metadata')
                 title="Khmer PDF Preview"
                 class="min-h-[460px] w-full flex-1 rounded-md border border-[var(--jl-border)] bg-white"
               />
-              <div
+              <UiEmptyState
                 v-else
-                class="flex min-h-[320px] flex-1 items-center justify-center rounded-md border border-dashed border-[var(--jl-border)] bg-[var(--jl-surface)] p-6 text-center text-xs text-[var(--jl-text-subtle)]"
+                compact
+                :title="t('drawer.pdfEmpty')"
+                class="min-h-[320px] flex-1"
               >
-                {{ t('drawer.pdfEmpty') }}
-              </div>
+                <template #icon>
+                  <FileText class="h-4 w-4" />
+                </template>
+              </UiEmptyState>
             </slot>
           </div>
         </div>

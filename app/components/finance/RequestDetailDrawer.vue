@@ -98,12 +98,12 @@ const approvalSteps = computed<ApprovalStep[]>(() => {
 
 function statusVariant(
   status: string,
-): 'success' | 'warning' | 'destructive' | 'gold' | 'default' {
-  if (status === 'APPROVED' || status === 'PAID') return 'success'
-  if (status === 'PENDING_APPROVAL' || status === 'PENDING') return 'warning'
-  if (status === 'REJECTED' || status === 'CANCELLED') return 'destructive'
-  if (status === 'COMMITTED') return 'gold'
-  return 'default'
+): 'default' | 'outline' | 'muted' | 'accent' | 'crimson' {
+  if (status === 'APPROVED' || status === 'PAID') return 'default'
+  if (status === 'PENDING_APPROVAL' || status === 'PENDING') return 'muted'
+  if (status === 'REJECTED' || status === 'CANCELLED') return 'crimson'
+  if (status === 'COMMITTED') return 'outline'
+  return 'muted'
 }
 
 async function handleSubmitRequest(): Promise<void> {
@@ -272,26 +272,20 @@ onBeforeUnmount(() => {
         {{ t('table.loading') }}
       </div>
 
-      <div
-        v-if="actionError"
-        class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-      >
+      <UiAlert v-if="actionError" variant="destructive">
         {{ actionError }}
-      </div>
+      </UiAlert>
 
-      <div
-        v-if="actionSuccess"
-        class="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-      >
+      <UiAlert v-if="actionSuccess" variant="default">
         {{ actionSuccess }}
-      </div>
+      </UiAlert>
 
       <template v-if="detail">
         <!-- Locked Historical FX Snapshot -->
         <div class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-3.5 space-y-2">
           <div class="flex items-center justify-between text-xs">
             <span class="inline-flex items-center gap-1.5 font-semibold text-[var(--jl-text)]">
-              <Lock class="h-3.5 w-3.5 text-[var(--jl-gold)]" />
+              <Lock class="h-3.5 w-3.5 text-[var(--jl-accent)]" />
               {{ t('expenses.drawer.lockedSnapshot') }}
             </span>
             <span class="font-mono text-[11px] text-[var(--jl-text-subtle)] tabular-nums">
@@ -358,38 +352,37 @@ onBeforeUnmount(() => {
         />
 
         <!-- Over-Budget / Emergency Override Notice -->
-        <div
+        <UiAlert
           v-if="detail.over_budget_justification"
-          class="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200"
+          variant="default"
+          :title="t('expenses.drawer.overBudgetNote')"
         >
-          <div class="flex items-center gap-1.5 font-semibold">
-            <AlertTriangle class="h-3.5 w-3.5" />
-            {{ t('expenses.drawer.overBudgetNote') }}
-          </div>
-          <p class="mt-1">{{ detail.over_budget_justification }}</p>
-        </div>
+          <template #icon>
+            <AlertTriangle class="h-4 w-4 text-[var(--jl-text-muted)]" />
+          </template>
+          <p>{{ detail.over_budget_justification }}</p>
+        </UiAlert>
 
-        <div
+        <UiAlert
           v-if="detail.emergency_override_reason"
-          class="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-900 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200"
+          variant="accent"
+          :title="t('expenses.drawer.overrideLogged')"
         >
-          <div class="flex items-center gap-1.5 font-semibold">
-            <ShieldAlert class="h-3.5 w-3.5" />
-            {{ t('expenses.drawer.overrideLogged') }}
-          </div>
-          <p class="mt-1">{{ detail.emergency_override_reason }}</p>
-        </div>
+          <template #icon>
+            <ShieldAlert class="h-4 w-4 text-[var(--jl-accent)]" />
+          </template>
+          <p>{{ detail.emergency_override_reason }}</p>
+        </UiAlert>
 
         <!-- Draft Soft Warning Input -->
         <div v-if="detail.status === 'DRAFT'" class="space-y-1.5">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">
             {{ t('expenses.fields.overBudgetJustification') }}
           </label>
-          <textarea
+          <UiTextarea
             v-model="justificationInput"
-            rows="2"
+            :rows="2"
             :placeholder="t('expenses.fields.overBudgetPlaceholder')"
-            class="w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 py-2 text-xs text-[var(--jl-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--jl-ring)]"
           />
         </div>
 
@@ -428,16 +421,15 @@ onBeforeUnmount(() => {
         <!-- Reject Reason Dialog -->
         <div
           v-if="rejectModalOpen"
-          class="rounded-md border border-red-200 bg-red-50/70 p-3 space-y-2 dark:border-red-900 dark:bg-red-950/30"
+          class="rounded-md border border-[var(--jl-accent-border)] bg-[var(--jl-accent-soft)] p-3 space-y-2"
         >
-          <label class="block text-xs font-semibold text-red-800 dark:text-red-300">
+          <label class="block text-xs font-semibold text-[var(--jl-accent)]">
             {{ t('expenses.actions.rejectReasonLabel') }}
           </label>
-          <textarea
+          <UiTextarea
             v-model="rejectReason"
-            rows="2"
+            :rows="2"
             :placeholder="t('expenses.actions.rejectReasonPlaceholder')"
-            class="w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 py-1.5 text-xs text-[var(--jl-text)]"
           />
           <div class="flex justify-end gap-2">
             <UiButton size="sm" variant="outline" @click="rejectModalOpen = false">
@@ -457,20 +449,19 @@ onBeforeUnmount(() => {
         <!-- Hard Block Emergency Override Modal -->
         <div
           v-if="overrideModalOpen"
-          class="rounded-md border border-amber-300 bg-amber-50 p-3 space-y-2 dark:border-amber-800 dark:bg-amber-950/40"
+          class="rounded-md border border-[var(--jl-accent-border)] bg-[var(--jl-accent-soft)] p-3 space-y-2"
         >
-          <div class="flex items-center gap-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
+          <div class="flex items-center gap-1.5 text-xs font-semibold text-[var(--jl-accent)]">
             <ShieldAlert class="h-4 w-4" />
             {{ t('expenses.actions.overrideTitle') }}
           </div>
-          <p v-if="hardBlockMessage" class="text-xs text-amber-800 dark:text-amber-300">
+          <p v-if="hardBlockMessage" class="text-xs text-[var(--jl-text)]">
             {{ hardBlockMessage }}
           </p>
-          <textarea
+          <UiTextarea
             v-model="overrideReason"
-            rows="2"
+            :rows="2"
             :placeholder="t('expenses.actions.overrideReasonPlaceholder')"
-            class="w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 py-1.5 text-xs text-[var(--jl-text)]"
           />
           <div class="flex flex-wrap items-center justify-between gap-2">
             <NuxtLink to="/budget" class="text-xs underline text-[var(--jl-accent)]">
@@ -529,13 +520,13 @@ onBeforeUnmount(() => {
             v-if="previewDoc.attachment.mime_type.startsWith('image/')"
             :src="previewDoc.downloadUrl"
             :alt="previewDoc.attachment.file_name"
-            class="max-h-96 w-full rounded border border-[var(--jl-border)] object-contain bg-white"
+            class="max-h-96 w-full rounded-md border border-[var(--jl-border)] object-contain bg-white"
           />
           <iframe
             v-else
             :src="previewDoc.downloadUrl"
             title="Receipt PDF Preview"
-            class="h-96 w-full rounded border border-[var(--jl-border)] bg-white"
+            class="h-96 w-full rounded-md border border-[var(--jl-border)] bg-white"
           />
         </div>
         <div

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Download, FileSpreadsheet, FileText, Lock, Send } from 'lucide-vue-next'
+import type { SelectOption } from '~/components/ui/Select.vue'
 import { useAppStore } from '~/stores/app'
 import {
   extractApiError,
@@ -111,12 +112,17 @@ onBeforeUnmount(() => {
 
 function statusVariant(
   status: string,
-): 'success' | 'warning' | 'destructive' | 'gold' | 'default' {
-  if (status === 'APPROVED' || status === 'PAID') return 'success'
-  if (status === 'SUBMITTED') return 'gold'
-  if (status === 'CANCELLED') return 'destructive'
-  return 'default'
+): 'default' | 'outline' | 'muted' | 'crimson' {
+  if (status === 'APPROVED' || status === 'PAID') return 'default'
+  if (status === 'SUBMITTED') return 'outline'
+  if (status === 'CANCELLED') return 'crimson'
+  return 'muted'
 }
+
+const budgetLineOptions = computed<SelectOption[]>(() => [
+  { value: '__none__', label: '—' },
+  ...props.budgetLines.map((line) => ({ value: line.id, label: `${line.category_code} — ${line.name}` })),
+])
 
 async function handleSubmitToFinance(): Promise<void> {
   if (!detail.value) return
@@ -239,19 +245,17 @@ async function handleDownloadExcel(): Promise<void> {
         {{ t('table.loading') }}
       </div>
 
-      <div
+      <UiAlert
         v-if="actionError"
-        class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-      >
-        {{ actionError }}
-      </div>
+        variant="destructive"
+        :description="actionError"
+      />
 
-      <div
+      <UiAlert
         v-if="actionSuccess"
-        class="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-      >
-        {{ actionSuccess }}
-      </div>
+        variant="accent"
+        :description="actionSuccess"
+      />
 
       <template v-if="detail">
         <!-- Totals Strip -->
@@ -293,7 +297,7 @@ async function handleDownloadExcel(): Promise<void> {
         <!-- Locked FX + Finance Request Link -->
         <div class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-1.5 font-mono tabular-nums text-[var(--jl-text-muted)]">
-            <Lock class="h-3.5 w-3.5 text-[var(--jl-gold)]" />
+            <Lock class="h-3.5 w-3.5 text-[var(--jl-accent)]" />
             1 {{ detail.currency_code }} = {{ detail.exchange_rate_to_base }} {{ detail.base_currency_code }}
             · {{ formatMoney(detail.base_amount, detail.base_currency_code, appStore.currencies) }}
           </div>
@@ -319,24 +323,21 @@ async function handleDownloadExcel(): Promise<void> {
               <label class="block text-[11px] font-medium text-[var(--jl-text-muted)]">
                 {{ t('budget.views.lines') }}
               </label>
-              <select
-                v-model="submitForm.budget_line_id"
-                class="flex h-8 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 text-xs"
-              >
-                <option value="">—</option>
-                <option v-for="line in props.budgetLines" :key="line.id" :value="line.id">
-                  {{ line.category_code }} — {{ line.name }}
-                </option>
-              </select>
+              <UiSelect
+                :model-value="submitForm.budget_line_id || '__none__'"
+                :options="budgetLineOptions"
+                size="sm"
+                @update:model-value="submitForm.budget_line_id = $event === '__none__' ? '' : $event"
+              />
             </div>
             <div class="space-y-1">
               <label class="block text-[11px] font-medium text-[var(--jl-text-muted)]">
                 {{ t('expenses.fields.neededByDate') }}
               </label>
-              <input
+              <UiInput
                 v-model="submitForm.needed_by_date"
                 type="date"
-                class="flex h-8 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 text-xs"
+                size="sm"
               />
             </div>
           </div>
@@ -363,13 +364,15 @@ async function handleDownloadExcel(): Promise<void> {
             {{ t('hr.payroll.linesTitle') }}
           </h3>
 
-          <div
+          <UiAlert
             v-if="detail.lines_redacted"
-            class="flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200"
+            variant="default"
+            :description="t('hr.payroll.linesRedactedNotice')"
           >
-            <Lock class="h-4 w-4 shrink-0" />
-            <span>{{ t('hr.payroll.linesRedactedNotice') }}</span>
-          </div>
+            <template #icon>
+              <Lock class="h-4 w-4 shrink-0" />
+            </template>
+          </UiAlert>
 
           <div
             v-else
@@ -398,10 +401,10 @@ async function handleDownloadExcel(): Promise<void> {
                   <td class="px-3 py-2 text-right font-mono tabular-nums">
                     {{ formatMoney(line.base_salary, line.currency_code, appStore.currencies) }}
                   </td>
-                  <td class="px-3 py-2 text-right font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
+                  <td class="px-3 py-2 text-right font-mono tabular-nums text-[var(--jl-text)]">
                     +{{ formatMoney(line.allowances, line.currency_code, appStore.currencies) }}
                   </td>
-                  <td class="px-3 py-2 text-right font-mono tabular-nums text-red-700 dark:text-red-400">
+                  <td class="px-3 py-2 text-right font-mono tabular-nums text-[var(--jl-accent)]">
                     -{{
                       formatMoney(
                         Number(line.advance_deductions) + Number(line.other_deductions),
@@ -437,7 +440,7 @@ async function handleDownloadExcel(): Promise<void> {
               v-if="pdfUrl"
               :href="pdfUrl"
               :download="`${detail.batch_no}.pdf`"
-              class="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--jl-border)] px-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
+              class="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--jl-border)] px-2.5 text-xs font-medium hover:bg-[var(--jl-surface-elevated)]"
             >
               <Download class="h-3.5 w-3.5" />
               PDF
@@ -454,12 +457,11 @@ async function handleDownloadExcel(): Promise<void> {
           </div>
         </div>
 
-        <div
+        <UiAlert
           v-if="pdfError"
-          class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-        >
-          {{ pdfError }}
-        </div>
+          variant="destructive"
+          :description="pdfError"
+        />
 
         <iframe
           v-if="pdfUrl"

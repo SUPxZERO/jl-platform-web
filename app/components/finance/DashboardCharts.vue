@@ -94,7 +94,7 @@ function fmt(val: string): string {
 
         <div class="flex items-center gap-4 text-xs">
           <span class="inline-flex items-center gap-1.5 text-[var(--jl-text-muted)]">
-            <span class="h-2.5 w-2.5 rounded-xs bg-slate-300 dark:bg-slate-600" />
+            <span class="h-2.5 w-2.5 rounded-xs bg-slate-300" />
             {{ t('dashboard.charts.budgetPlanned') }}
           </span>
           <span class="inline-flex items-center gap-1.5 text-[var(--jl-text-muted)]">
@@ -136,18 +136,18 @@ function fmt(val: string): string {
             <div
               v-for="item in props.monthlySeries"
               :key="item.month"
-              class="flex h-full flex-col items-center justify-end gap-1 cursor-pointer rounded-t px-0.5 hover:bg-slate-100/70 dark:hover:bg-slate-800/60"
+              class="flex h-full flex-col items-center justify-end gap-1 cursor-pointer rounded-t-md px-0.5 hover:bg-[var(--jl-surface-elevated)]"
               @mouseenter="hoveredMonth = item.month"
               @mouseleave="hoveredMonth = null"
             >
               <div class="flex w-full flex-1 items-end justify-center gap-0.5">
                 <div
-                  class="w-2.5 sm:w-3 rounded-t-xs bg-slate-300 dark:bg-slate-600 transition-all"
+                  class="w-2.5 sm:w-3 rounded-t-sm bg-slate-300 transition-all"
                   :style="{ height: `${barHeightPct(item.budgetPlanned)}%` }"
                   :title="`${item.label} ${t('dashboard.charts.budgetPlanned')}: ${fmt(item.budgetPlanned)}`"
                 />
                 <div
-                  class="w-2.5 sm:w-3 rounded-t-xs bg-[var(--jl-accent)] transition-all"
+                  class="w-2.5 sm:w-3 rounded-t-sm bg-[var(--jl-accent)] transition-all"
                   :style="{ height: `${barHeightPct(item.actualCashOut)}%` }"
                   :title="`${item.label} ${t('dashboard.charts.actualCashOut')}: ${fmt(item.actualCashOut)}`"
                 />
@@ -173,32 +173,15 @@ function fmt(val: string): string {
           </p>
         </div>
 
-        <div class="inline-flex rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-0.5 text-xs">
-          <button
-            type="button"
-            class="rounded px-2 py-1 font-medium cursor-pointer"
-            :class="
-              breakdownMode === 'department'
-                ? 'bg-[var(--jl-card)] text-[var(--jl-text)] border border-[var(--jl-border)]'
-                : 'text-[var(--jl-text-subtle)] border border-transparent'
-            "
-            @click="breakdownMode = 'department'"
-          >
-            {{ t('dashboard.charts.byDepartment') }}
-          </button>
-          <button
-            type="button"
-            class="rounded px-2 py-1 font-medium cursor-pointer"
-            :class="
-              breakdownMode === 'category'
-                ? 'bg-[var(--jl-card)] text-[var(--jl-text)] border border-[var(--jl-border)]'
-                : 'text-[var(--jl-text-subtle)] border border-transparent'
-            "
-            @click="breakdownMode = 'category'"
-          >
-            {{ t('dashboard.charts.byCategory') }}
-          </button>
-        </div>
+        <UiTabs
+          :model-value="breakdownMode"
+          variant="pill"
+          :tabs="[
+            { id: 'department', label: t('dashboard.charts.byDepartment') },
+            { id: 'category', label: t('dashboard.charts.byCategory') },
+          ]"
+          @update:model-value="breakdownMode = $event === 'category' ? 'category' : 'department'"
+        />
       </div>
 
       <div class="mt-4 flex-1 space-y-3 overflow-y-auto max-h-60 pr-1">
@@ -226,10 +209,10 @@ function fmt(val: string): string {
                 <span class="text-[var(--jl-text-subtle)] font-normal">/ {{ fmt(row.approved) }}</span>
               </span>
             </div>
-            <div class="mt-1.5 h-2 w-full overflow-hidden rounded-xs bg-slate-200 dark:bg-slate-800">
+            <div class="mt-1.5 h-2 w-full overflow-hidden rounded-md bg-[var(--jl-surface-elevated)]">
               <div class="relative h-full w-full">
                 <div
-                  class="absolute inset-y-0 left-0 bg-amber-500/70"
+                  class="absolute inset-y-0 left-0 bg-slate-500"
                   :style="{ width: `${pctWidth(row.committed)}%` }"
                 />
                 <div
@@ -265,10 +248,10 @@ function fmt(val: string): string {
                 <span class="text-[var(--jl-text-subtle)] font-normal">/ {{ fmt(row.approved) }}</span>
               </span>
             </div>
-            <div class="mt-1.5 h-2 w-full overflow-hidden rounded-xs bg-slate-200 dark:bg-slate-800">
+            <div class="mt-1.5 h-2 w-full overflow-hidden rounded-md bg-[var(--jl-surface-elevated)]">
               <div class="relative h-full w-full">
                 <div
-                  class="absolute inset-y-0 left-0 bg-amber-500/70"
+                  class="absolute inset-y-0 left-0 bg-slate-500"
                   :style="{ width: `${pctWidth(row.committed)}%` }"
                 />
                 <div

@@ -14,7 +14,7 @@ import { useAppStore } from '~/stores/app'
 import UiBadge from '~/components/ui/Badge.vue'
 
 type SessionTab = 'ALL' | 'ACTIVE' | 'REVOKED' | 'EXPIRED'
-type BadgeVariant = 'default' | 'accent' | 'gold' | 'success' | 'warning'
+type BadgeVariant = 'default' | 'outline' | 'muted' | 'accent' | 'crimson'
 
 const emit = defineEmits<{
   'active-count': [count: number]
@@ -103,10 +103,17 @@ function formatDateTime(value: string | null | undefined): string {
 }
 
 function getSessionStatusVariant(status: SecuritySession['status']): BadgeVariant {
-  if (status === 'ACTIVE') return 'success'
-  if (status === 'REVOKED') return 'accent'
-  return 'default'
+  if (status === 'ACTIVE') return 'default'
+  if (status === 'REVOKED') return 'crimson'
+  return 'muted'
 }
+
+const sessionTabItems = computed(() =>
+  (['ACTIVE', 'REVOKED', 'EXPIRED', 'ALL'] as const).map((tabOption) => ({
+    id: tabOption,
+    label: t(`workspaces.securityBackups.sessions.tabs.${tabOption.toLowerCase()}`),
+  })),
+)
 
 function switchTab(nextTab: SessionTab): void {
   activeTab.value = nextTab
@@ -147,14 +154,14 @@ async function handleRevokeSession(sessionId: string): Promise<void> {
           <h2 class="text-sm font-semibold text-[var(--jl-text)]">
             {{ t('workspaces.securityBackups.sessions.title') }}
           </h2>
-          <UiBadge :variant="totpEnabled ? 'success' : 'warning'">
+          <UiBadge :variant="totpEnabled ? 'default' : 'outline'">
             {{
               totpEnabled
                 ? t('workspaces.securityBackups.sessions.totpEnabled')
                 : t('workspaces.securityBackups.sessions.totpDisabled')
             }}
           </UiBadge>
-          <UiBadge :variant="currentSessionTwoFactorVerified ? 'success' : 'default'">
+          <UiBadge :variant="currentSessionTwoFactorVerified ? 'default' : 'muted'">
             {{
               currentSessionTwoFactorVerified
                 ? t('workspaces.securityBackups.sessions.session2faVerified')
@@ -168,29 +175,20 @@ async function handleRevokeSession(sessionId: string): Promise<void> {
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <input
-          :value="searchText"
+        <UiInput
+          :model-value="searchText"
           type="search"
+          size="sm"
+          class="w-52"
           :placeholder="t('workspaces.securityBackups.sessions.searchPlaceholder')"
-          class="h-8 w-52 rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] px-2.5 text-xs text-[var(--jl-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--jl-ring)]"
-          @input="handleSearchChange(($event.target as HTMLInputElement).value)"
+          @update:model-value="handleSearchChange"
         />
-        <div class="inline-flex rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-0.5 text-xs">
-          <button
-            v-for="tabOption in (['ACTIVE', 'REVOKED', 'EXPIRED', 'ALL'] as const)"
-            :key="tabOption"
-            type="button"
-            class="rounded px-2.5 py-1 font-medium transition-colors cursor-pointer"
-            :class="
-              activeTab === tabOption
-                ? 'bg-[var(--jl-card)] text-[var(--jl-text)] border border-[var(--jl-border)]'
-                : 'text-[var(--jl-text-muted)] hover:text-[var(--jl-text)]'
-            "
-            @click="switchTab(tabOption)"
-          >
-            {{ t(`workspaces.securityBackups.sessions.tabs.${tabOption.toLowerCase()}`) }}
-          </button>
-        </div>
+        <UiTabs
+          :model-value="activeTab"
+          :tabs="sessionTabItems"
+          variant="pill"
+          @update:model-value="switchTab($event as SessionTab)"
+        />
         <UiButton
           variant="outline"
           size="sm"
@@ -205,8 +203,8 @@ async function handleRevokeSession(sessionId: string): Promise<void> {
     <!-- 2FA Policy Strip -->
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--jl-border)] bg-[var(--jl-surface)] px-5 py-2.5 text-xs">
       <div class="flex items-center gap-2 text-[var(--jl-text-muted)]">
-        <ShieldCheck v-if="totpEnabled" class="h-4 w-4 text-emerald-600" />
-        <ShieldAlert v-else class="h-4 w-4 text-amber-600" />
+        <ShieldCheck v-if="totpEnabled" class="h-4 w-4 text-slate-700" />
+        <ShieldAlert v-else class="h-4 w-4 text-[var(--jl-accent)]" />
         <span>
           {{ t('workspaces.securityBackups.sessions.totpPolicyHint') }}
         </span>
@@ -216,18 +214,18 @@ async function handleRevokeSession(sessionId: string): Promise<void> {
       </span>
     </div>
 
-    <div
+    <UiAlert
       v-if="sessionError"
-      class="mx-5 mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-    >
-      {{ sessionError }}
-    </div>
-    <div
+      variant="destructive"
+      class="mx-5 mt-3"
+      :description="sessionError"
+    />
+    <UiAlert
       v-if="sessionMessage"
-      class="mx-5 mt-3 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300"
-    >
-      {{ sessionMessage }}
-    </div>
+      variant="default"
+      class="mx-5 mt-3"
+      :description="sessionMessage"
+    />
 
     <div class="overflow-x-auto">
       <table class="w-full border-collapse text-left text-xs">
@@ -261,7 +259,7 @@ async function handleRevokeSession(sessionId: string): Promise<void> {
             <td class="px-4 py-2.5">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="font-medium text-[var(--jl-text)]">{{ session.user_name }}</span>
-                <UiBadge v-if="session.is_current" variant="gold">
+                <UiBadge v-if="session.is_current" variant="accent">
                   {{ t('workspaces.securityBackups.sessions.currentBadge') }}
                 </UiBadge>
               </div>
@@ -270,7 +268,7 @@ async function handleRevokeSession(sessionId: string): Promise<void> {
               </div>
             </td>
             <td class="px-4 py-2.5">
-              <UiBadge :variant="session.two_factor_verified ? 'success' : 'warning'">
+              <UiBadge :variant="session.two_factor_verified ? 'default' : 'outline'">
                 {{
                   session.two_factor_verified
                     ? t('workspaces.securityBackups.sessions.totpVerifiedShort')

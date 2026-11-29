@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { CheckCircle2, Hash, Save, Shield } from 'lucide-vue-next'
+import { Hash, Save, Shield } from 'lucide-vue-next'
 import { useAppStore } from '~/stores/app'
 import {
   extractApiError,
@@ -41,6 +41,15 @@ const rolesQuery = useQuery<RolePolicy[]>({
 
 const sequences = computed<NumberingSequence[]>(() => sequencesQuery.data.value?.data ?? [])
 const roles = computed<RolePolicy[]>(() => rolesQuery.data.value ?? [])
+
+const seqEntityOptions = [
+  'PAYMENT_REQUEST',
+  'COMMITMENT',
+  'PAYMENT_VOUCHER',
+  'PROJECT',
+  'IT_TICKET',
+  'PAYROLL_BATCH',
+].map((v) => ({ value: v, label: v }))
 
 const seqDraft = ref({
   entity_type: 'PAYMENT_REQUEST',
@@ -137,20 +146,17 @@ async function handleSaveRole(role: RolePolicy['role']): Promise<void> {
 
 <template>
   <div class="space-y-6">
-    <div
+    <UiAlert
       v-if="errorMsg"
-      class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-    >
-      {{ errorMsg }}
-    </div>
+      variant="destructive"
+      :description="errorMsg"
+    />
 
-    <div
+    <UiAlert
       v-if="successMsg"
-      class="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-    >
-      <CheckCircle2 class="h-4 w-4 shrink-0" />
-      <span>{{ successMsg }}</span>
-    </div>
+      variant="default"
+      :description="successMsg"
+    />
 
     <!-- Numbering Sequences -->
     <section class="jl-card rounded-lg p-5 space-y-4">
@@ -169,14 +175,7 @@ async function handleSaveRole(role: RolePolicy['role']): Promise<void> {
       <form class="grid grid-cols-1 gap-3 sm:grid-cols-6 items-end" @submit.prevent="handleSaveSequence">
         <div class="space-y-1 sm:col-span-2">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('adminStudio.numbering.entityType') }}</label>
-          <select v-model="seqDraft.entity_type" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-            <option value="PAYMENT_REQUEST">PAYMENT_REQUEST</option>
-            <option value="COMMITMENT">COMMITMENT</option>
-            <option value="PAYMENT_VOUCHER">PAYMENT_VOUCHER</option>
-            <option value="PROJECT">PROJECT</option>
-            <option value="IT_TICKET">IT_TICKET</option>
-            <option value="PAYROLL_BATCH">PAYROLL_BATCH</option>
-          </select>
+          <UiSelect v-model="seqDraft.entity_type" :options="seqEntityOptions" />
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('adminStudio.numbering.prefix') }}</label>
@@ -212,13 +211,13 @@ async function handleSaveRole(role: RolePolicy['role']): Promise<void> {
             <tr
               v-for="seq in sequences"
               :key="seq.id"
-              class="hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer"
+              class="hover:bg-slate-50 cursor-pointer"
               @click="loadSequenceIntoEditor(seq)"
             >
               <td class="px-3 py-2 font-medium">{{ seq.entity_type }}</td>
               <td class="px-3 py-2 font-mono">{{ seq.prefix }}</td>
               <td class="px-3 py-2">
-                <UiBadge variant="gold">{{ seq.preview }}</UiBadge>
+                <UiBadge variant="accent">{{ seq.preview }}</UiBadge>
               </td>
               <td class="px-3 py-2 text-right font-mono tabular-nums">{{ seq.current_seq + 1 }}</td>
             </tr>
@@ -230,7 +229,7 @@ async function handleSaveRole(role: RolePolicy['role']): Promise<void> {
     <!-- Role & Amount-Limit Matrix -->
     <section class="jl-card rounded-lg p-5 space-y-4">
       <div class="flex items-center gap-2 border-b border-[var(--jl-border)] pb-3">
-        <Shield class="h-4 w-4 text-[var(--jl-gold)]" />
+        <Shield class="h-4 w-4 text-[var(--jl-accent)]" />
         <div>
           <h2 class="text-sm font-semibold text-[var(--jl-text)]">
             {{ t('adminStudio.roles.title') }}

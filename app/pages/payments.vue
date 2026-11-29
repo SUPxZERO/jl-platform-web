@@ -197,12 +197,12 @@ const payeesMeta = computed<PaginationMeta>(() => payeesQuery.data.value?.meta ?
 
 function statusVariant(
   status: string,
-): 'success' | 'warning' | 'destructive' | 'gold' | 'default' {
-  if (status === 'COMPLETED' || status === 'POSTED' || status === 'PAID') return 'success'
-  if (status === 'PARTIALLY_PAID' || status === 'DUE') return 'warning'
-  if (status === 'CANCELLED' || status === 'VOIDED' || status === 'OVERDUE') return 'destructive'
-  if (status === 'ACTIVE') return 'gold'
-  return 'default'
+): 'default' | 'outline' | 'muted' | 'accent' | 'crimson' {
+  if (status === 'COMPLETED' || status === 'POSTED' || status === 'PAID') return 'default'
+  if (status === 'PARTIALLY_PAID' || status === 'DUE') return 'accent'
+  if (status === 'CANCELLED' || status === 'VOIDED' || status === 'OVERDUE') return 'crimson'
+  if (status === 'ACTIVE') return 'outline'
+  return 'muted'
 }
 
 function formatCommitmentDisplay(amount: string, baseAmount: string, row: Commitment): string {
@@ -306,7 +306,7 @@ const commitmentColumns = computed<ColumnDef<Commitment, unknown>[]>(() => [
       if (pct <= 0) return h('span', { class: 'text-xs text-[var(--jl-text-subtle)]' }, '—')
       return h(
         UiBadge,
-        { variant: row.original.retention_released ? 'success' : 'gold' },
+        { variant: row.original.retention_released ? 'default' : 'outline' },
         () => `${row.original.retention_percent}%`,
       )
     },
@@ -361,7 +361,7 @@ const paymentColumns = computed<ColumnDef<Payment, unknown>[]>(() => [
     cell: ({ row }) =>
       h(
         UiBadge,
-        { variant: row.original.payment_type === 'STANDARD' ? 'default' : 'warning' },
+        { variant: row.original.payment_type === 'STANDARD' ? 'default' : 'accent' },
         () => row.original.payment_type,
       ),
   },
@@ -441,7 +441,7 @@ const payeeColumns = computed<ColumnDef<Payee, unknown>[]>(() => [
     cell: ({ row }) =>
       h(
         UiBadge,
-        { variant: row.original.is_active ? 'success' : 'default' },
+        { variant: row.original.is_active ? 'default' : 'muted' },
         () => (row.original.is_active ? t('table.columns.active') : t('table.columns.inactive')),
       ),
   },
@@ -1064,86 +1064,74 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <NuxtLink to="/reconciliation">
-          <UiButton variant="outline" size="md">
-            <ArrowLeftRight class="h-4 w-4" />
-            {{ t('reconciliation.navShort') }}
-          </UiButton>
-        </NuxtLink>
-        <NuxtLink to="/imports?entity=PAYEE">
+        <NuxtLink v-if="viewMode === 'payees'" to="/imports?entity=PAYEE">
           <UiButton variant="outline" size="md">
             <FileSpreadsheet class="h-4 w-4" />
             {{ t('imports.quickPayees') }}
           </UiButton>
         </NuxtLink>
+        <NuxtLink v-else to="/reconciliation">
+          <UiButton variant="outline" size="md">
+            <ArrowLeftRight class="h-4 w-4" />
+            {{ t('reconciliation.navShort') }}
+          </UiButton>
+        </NuxtLink>
+
         <UiButton variant="outline" size="md" :disabled="exportLoading" @click="handleExportExcel">
           <Download class="h-4 w-4" />
           {{ exportLoading ? t('dashboard.exporting') : t('dashboard.exportExcel') }}
         </UiButton>
-        <UiButton variant="outline" size="md" @click="createPanel = 'payee'; viewMode = 'payees'">
-          <Users class="h-4 w-4" />
-          {{ t('payees.actions.newPayee') }}
-        </UiButton>
-        <UiButton variant="outline" size="md" @click="createPanel = 'commitment'; viewMode = 'commitments'">
+
+        <UiButton
+          v-if="viewMode === 'commitments'"
+          variant="default"
+          size="md"
+          @click="createPanel = 'commitment'"
+        >
           <Plus class="h-4 w-4" />
           {{ t('payments.actions.newCommitment') }}
         </UiButton>
-        <UiButton variant="default" size="md" @click="createPanel = 'payment'; viewMode = 'disbursements'">
+        <UiButton
+          v-else-if="viewMode === 'disbursements'"
+          variant="default"
+          size="md"
+          @click="createPanel = 'payment'"
+        >
           <CreditCard class="h-4 w-4" />
           {{ t('payments.actions.recordPayment') }}
+        </UiButton>
+        <UiButton
+          v-else
+          variant="default"
+          size="md"
+          @click="createPanel = 'payee'"
+        >
+          <Users class="h-4 w-4" />
+          {{ t('payees.actions.newPayee') }}
         </UiButton>
       </div>
     </div>
 
     <!-- Sub-Navigation Tabs -->
-    <div class="inline-flex rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] p-0.5 text-xs">
-      <button
-        type="button"
-        class="rounded px-3 py-1.5 font-medium cursor-pointer"
-        :class="
-          viewMode === 'commitments'
-            ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-            : 'text-[var(--jl-text-muted)]'
-        "
-        @click="viewMode = 'commitments'"
-      >
-        {{ t('payments.views.commitments') }}
-      </button>
-      <button
-        type="button"
-        class="rounded px-3 py-1.5 font-medium cursor-pointer"
-        :class="
-          viewMode === 'disbursements'
-            ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-            : 'text-[var(--jl-text-muted)]'
-        "
-        @click="viewMode = 'disbursements'"
-      >
-        {{ t('payments.views.disbursements') }}
-      </button>
-      <button
-        type="button"
-        class="rounded px-3 py-1.5 font-medium cursor-pointer"
-        :class="
-          viewMode === 'payees'
-            ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-            : 'text-[var(--jl-text-muted)]'
-        "
-        @click="viewMode = 'payees'"
-      >
-        {{ t('payments.views.payees') }}
-      </button>
-    </div>
+    <UiTabs
+      :model-value="viewMode"
+      variant="pill"
+      :tabs="[
+        { id: 'commitments', label: t('payments.views.commitments') },
+        { id: 'disbursements', label: t('payments.views.disbursements') },
+        { id: 'payees', label: t('payments.views.payees') },
+      ]"
+      @update:model-value="viewMode = $event as PaymentsViewMode"
+    />
 
-    <div
+    <UiAlert
       v-if="formSuccess"
-      class="flex items-center justify-between rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+      variant="default"
+      dismissible
+      @dismiss="formSuccess = null"
     >
-      <span>{{ formSuccess }}</span>
-      <button type="button" class="cursor-pointer" @click="formSuccess = null">
-        <X class="h-3.5 w-3.5" />
-      </button>
-    </div>
+      {{ formSuccess }}
+    </UiAlert>
 
     <!-- Create Commitment Panel -->
     <form
@@ -1153,41 +1141,38 @@ onBeforeUnmount(() => {
     >
       <div class="flex items-center justify-between border-b border-[var(--jl-border)] pb-3">
         <h2 class="text-sm font-semibold">{{ t('payments.actions.newCommitment') }}</h2>
-        <button type="button" class="cursor-pointer" @click="createPanel = 'none'">
+        <UiButton type="button" variant="ghost" size="icon" @click="createPanel = 'none'">
           <X class="h-4 w-4" />
-        </button>
+        </UiButton>
       </div>
 
-      <div v-if="formError" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+      <UiAlert v-if="formError" variant="destructive">
         {{ formError }}
-      </div>
+      </UiAlert>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('payments.fields.approvedRequest') }}</label>
-          <select
-            v-model="newCommitment.payment_request_id"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-            @change="syncCommitmentFromRequest"
-          >
-            <option value="">{{ t('payments.fields.standalonePo') }}</option>
-            <option v-for="r in approvedRequests" :key="r.id" :value="r.id">
-              {{ r.request_no }} — {{ r.title }}
-            </option>
-          </select>
+          <UiSelect
+            :model-value="newCommitment.payment_request_id || '__none__'"
+            :options="[
+              { value: '__none__', label: t('payments.fields.standalonePo') },
+              ...approvedRequests.map((r) => ({ value: r.id, label: `${r.request_no} — ${r.title}` })),
+            ]"
+            @update:model-value="newCommitment.payment_request_id = $event === '__none__' ? '' : $event; syncCommitmentFromRequest()"
+          />
         </div>
 
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('expenses.fields.payee') }}</label>
-          <select
-            v-model="newCommitment.payee_id"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option value="">—</option>
-            <option v-for="p in payeesList" :key="p.id" :value="p.id">
-              {{ p.name }} ({{ p.code }})
-            </option>
-          </select>
+          <UiSelect
+            :model-value="newCommitment.payee_id || '__none__'"
+            :options="[
+              { value: '__none__', label: '—' },
+              ...payeesList.map((p) => ({ value: p.id, label: `${p.name} (${p.code})` })),
+            ]"
+            @update:model-value="newCommitment.payee_id = $event === '__none__' ? '' : $event"
+          />
         </div>
 
         <div class="space-y-1">
@@ -1197,23 +1182,21 @@ onBeforeUnmount(() => {
 
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('expenses.fields.subtotal') }}</label>
-          <input
-            v-model="newCommitment.subtotal_amount"
-            type="text"
+          <UiInput
+            :model-value="newCommitment.subtotal_amount"
             placeholder="5000.00"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm font-mono tabular-nums"
-            @input="newCommitment.total_amount = sumManualTax(newCommitment.subtotal_amount, newCommitment.tax_amount)"
+            class="font-mono tabular-nums"
+            @update:model-value="newCommitment.subtotal_amount = $event; newCommitment.total_amount = sumManualTax(newCommitment.subtotal_amount, newCommitment.tax_amount)"
           />
         </div>
 
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('expenses.fields.taxAmount') }}</label>
-          <input
-            v-model="newCommitment.tax_amount"
-            type="text"
+          <UiInput
+            :model-value="newCommitment.tax_amount"
             placeholder="0.00"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm font-mono tabular-nums"
-            @input="newCommitment.total_amount = sumManualTax(newCommitment.subtotal_amount, newCommitment.tax_amount)"
+            class="font-mono tabular-nums"
+            @update:model-value="newCommitment.tax_amount = $event; newCommitment.total_amount = sumManualTax(newCommitment.subtotal_amount, newCommitment.tax_amount)"
           />
         </div>
 
@@ -1241,42 +1224,44 @@ onBeforeUnmount(() => {
     >
       <div class="flex items-center justify-between border-b border-[var(--jl-border)] pb-3">
         <h2 class="text-sm font-semibold">{{ t('payments.actions.recordPayment') }}</h2>
-        <button type="button" class="cursor-pointer" @click="createPanel = 'none'">
+        <UiButton type="button" variant="ghost" size="icon" @click="createPanel = 'none'">
           <X class="h-4 w-4" />
-        </button>
+        </UiButton>
       </div>
 
-      <div v-if="formError" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+      <UiAlert v-if="formError" variant="destructive">
         {{ formError }}
-      </div>
+      </UiAlert>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('payments.columns.type') }}</label>
-          <select
-            v-model="newDirectPayment.payment_type"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option value="STANDARD">STANDARD</option>
-            <option value="REFUND">REFUND</option>
-            <option value="CREDIT_NOTE">CREDIT_NOTE</option>
-          </select>
+          <UiSelect
+            :model-value="newDirectPayment.payment_type"
+            :options="[
+              { value: 'STANDARD', label: 'STANDARD' },
+              { value: 'REFUND', label: 'REFUND' },
+              { value: 'CREDIT_NOTE', label: 'CREDIT_NOTE' },
+            ]"
+            @update:model-value="newDirectPayment.payment_type = $event as 'STANDARD' | 'REFUND' | 'CREDIT_NOTE'"
+          />
         </div>
 
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('payments.columns.method') }}</label>
-          <select
-            v-model="newDirectPayment.payment_method"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option value="ABA">ABA</option>
-            <option value="ACLEDA">ACLEDA</option>
-            <option value="WING">WING</option>
-            <option value="BANK_TRANSFER">BANK_TRANSFER</option>
-            <option value="CASH">CASH</option>
-            <option value="CHEQUE">CHEQUE</option>
-            <option value="OTHER">OTHER</option>
-          </select>
+          <UiSelect
+            :model-value="newDirectPayment.payment_method"
+            :options="[
+              { value: 'ABA', label: 'ABA' },
+              { value: 'ACLEDA', label: 'ACLEDA' },
+              { value: 'WING', label: 'WING' },
+              { value: 'BANK_TRANSFER', label: 'BANK_TRANSFER' },
+              { value: 'CASH', label: 'CASH' },
+              { value: 'CHEQUE', label: 'CHEQUE' },
+              { value: 'OTHER', label: 'OTHER' },
+            ]"
+            @update:model-value="newDirectPayment.payment_method = $event as PaymentMethodType"
+          />
         </div>
 
         <div class="space-y-1">
@@ -1286,36 +1271,30 @@ onBeforeUnmount(() => {
 
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('expenses.fields.subtotal') }}</label>
-          <input
-            v-model="newDirectPayment.subtotal_amount"
-            type="text"
+          <UiInput
+            :model-value="newDirectPayment.subtotal_amount"
             placeholder="500.00"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm font-mono tabular-nums"
-            @input="newDirectPayment.total_amount = sumManualTax(newDirectPayment.subtotal_amount, newDirectPayment.tax_amount)"
+            class="font-mono tabular-nums"
+            @update:model-value="newDirectPayment.subtotal_amount = $event; newDirectPayment.total_amount = sumManualTax(newDirectPayment.subtotal_amount, newDirectPayment.tax_amount)"
           />
         </div>
 
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('expenses.fields.taxAmount') }}</label>
-          <input
-            v-model="newDirectPayment.tax_amount"
-            type="text"
+          <UiInput
+            :model-value="newDirectPayment.tax_amount"
             placeholder="0.00"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm font-mono tabular-nums"
-            @input="newDirectPayment.total_amount = sumManualTax(newDirectPayment.subtotal_amount, newDirectPayment.tax_amount)"
+            class="font-mono tabular-nums"
+            @update:model-value="newDirectPayment.tax_amount = $event; newDirectPayment.total_amount = sumManualTax(newDirectPayment.subtotal_amount, newDirectPayment.tax_amount)"
           />
         </div>
 
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('header.currency') }}</label>
-          <select
+          <UiSelect
             v-model="newDirectPayment.currency_code"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option v-for="c in appStore.activeCurrencies" :key="c.code" :value="c.code">
-              {{ c.code }}
-            </option>
-          </select>
+            :options="appStore.activeCurrencies.map((c) => ({ value: c.code, label: c.code }))"
+          />
         </div>
       </div>
 
@@ -1337,14 +1316,14 @@ onBeforeUnmount(() => {
     >
       <div class="flex items-center justify-between border-b border-[var(--jl-border)] pb-3">
         <h2 class="text-sm font-semibold">{{ t('payees.actions.newPayee') }}</h2>
-        <button type="button" class="cursor-pointer" @click="createPanel = 'none'">
+        <UiButton type="button" variant="ghost" size="icon" @click="createPanel = 'none'">
           <X class="h-4 w-4" />
-        </button>
+        </UiButton>
       </div>
 
-      <div v-if="formError" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+      <UiAlert v-if="formError" variant="destructive">
         {{ formError }}
-      </div>
+      </UiAlert>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="space-y-1">
@@ -1357,17 +1336,18 @@ onBeforeUnmount(() => {
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('payees.columns.type') }}</label>
-          <select
-            v-model="newPayee.payee_type"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option value="SUPPLIER">SUPPLIER</option>
-            <option value="CONTRACTOR">CONTRACTOR</option>
-            <option value="UTILITY">UTILITY</option>
-            <option value="GOVERNMENT">GOVERNMENT</option>
-            <option value="EMPLOYEE">EMPLOYEE</option>
-            <option value="OTHER">OTHER</option>
-          </select>
+          <UiSelect
+            :model-value="newPayee.payee_type"
+            :options="[
+              { value: 'SUPPLIER', label: 'SUPPLIER' },
+              { value: 'CONTRACTOR', label: 'CONTRACTOR' },
+              { value: 'UTILITY', label: 'UTILITY' },
+              { value: 'GOVERNMENT', label: 'GOVERNMENT' },
+              { value: 'EMPLOYEE', label: 'EMPLOYEE' },
+              { value: 'OTHER', label: 'OTHER' },
+            ]"
+            @update:model-value="newPayee.payee_type = $event as PayeeType"
+          />
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('payees.fields.bankName') }}</label>
@@ -1464,7 +1444,7 @@ onBeforeUnmount(() => {
             </div>
             <div class="text-right">
               <div class="text-[var(--jl-text-subtle)]">{{ t('payments.columns.retention') }}</div>
-              <div class="text-base font-semibold font-mono tabular-nums text-[var(--jl-gold)]">
+              <div class="text-base font-semibold font-mono tabular-nums text-[var(--jl-accent)]">
                 {{ selectedCommitment.retention_percent }}% ({{ formatMoney(selectedCommitment.retention_amount, selectedCommitment.currency_code, appStore.currencies) }})
               </div>
               <div class="text-[11px] text-[var(--jl-text-subtle)]">
@@ -1491,7 +1471,7 @@ onBeforeUnmount(() => {
               <div>
                 <div class="flex items-center gap-2 font-medium">
                   <span>#{{ inst.sequence_no }} · {{ inst.title }}</span>
-                  <UiBadge v-if="inst.is_retention_release" variant="gold">
+                  <UiBadge v-if="inst.is_retention_release" variant="outline">
                     {{ t('payments.columns.retention') }}
                   </UiBadge>
                 </div>
@@ -1519,27 +1499,30 @@ onBeforeUnmount(() => {
           <div class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-3 space-y-2">
             <div class="text-xs font-semibold">{{ t('payments.installments.add') }}</div>
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <input
+              <UiInput
                 v-model="newInstallment.title"
-                type="text"
+                size="sm"
                 :placeholder="t('payments.installments.titlePlaceholder')"
-                class="h-8 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs"
               />
-              <input
+              <UiInput
                 v-model="newInstallment.due_date"
+                size="sm"
                 type="date"
-                class="h-8 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs"
               />
-              <input
+              <UiInput
                 v-model="newInstallment.amount"
-                type="text"
+                size="sm"
                 placeholder="1000.00"
-                class="h-8 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs font-mono tabular-nums"
+                class="font-mono tabular-nums"
               />
             </div>
             <div class="flex items-center justify-between pt-1">
               <label class="inline-flex items-center gap-1.5 text-xs">
-                <input v-model="newInstallment.is_retention_release" type="checkbox" />
+                <input
+                  v-model="newInstallment.is_retention_release"
+                  type="checkbox"
+                  class="h-4 w-4 rounded border-[var(--jl-border-strong)] accent-[var(--jl-accent)]"
+                />
                 {{ t('payments.installments.retentionRelease') }}
               </label>
               <UiButton size="sm" :disabled="formSubmitting" @click="handleAddInstallment">
@@ -1558,12 +1541,9 @@ onBeforeUnmount(() => {
               <UiBadge variant="default">{{ changeOrders.length }}</UiBadge>
             </div>
 
-            <div
-              v-if="changeOrderError"
-              class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-            >
+            <UiAlert v-if="changeOrderError" variant="destructive">
               {{ changeOrderError }}
-            </div>
+            </UiAlert>
 
             <div v-if="changeOrdersLoading" class="text-xs text-[var(--jl-text-subtle)]">
               {{ t('table.loading') }}
@@ -1588,10 +1568,10 @@ onBeforeUnmount(() => {
                     <UiBadge
                       :variant="
                         co.status === 'APPROVED'
-                          ? 'success'
+                          ? 'default'
                           : co.status === 'REJECTED'
-                            ? 'destructive'
-                            : 'warning'
+                            ? 'crimson'
+                            : 'muted'
                       "
                     >
                       {{ co.status }}
@@ -1602,19 +1582,18 @@ onBeforeUnmount(() => {
                   </span>
                 </div>
                 <p class="text-[var(--jl-text-muted)]">{{ co.reason }}</p>
-                <div v-if="co.rejection_reason" class="text-[11px] text-red-600 dark:text-red-400">
+                <div v-if="co.rejection_reason" class="text-[11px] text-[var(--jl-accent)]">
                   {{ co.rejection_reason }}
                 </div>
 
                 <div
                   v-if="rejectChangeOrderId === co.id"
-                  class="rounded border border-red-200 bg-red-50/60 p-2 space-y-1.5 dark:border-red-900 dark:bg-red-950/30"
+                  class="rounded-md border border-[var(--jl-accent-border)] bg-[var(--jl-accent-soft)] p-2 space-y-1.5"
                 >
-                  <input
+                  <UiInput
                     v-model="rejectChangeOrderReason"
-                    type="text"
+                    size="sm"
                     :placeholder="t('changeOrders.fields.rejectReason')"
-                    class="h-7 w-full rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs"
                   />
                   <div class="flex justify-end gap-1.5">
                     <UiButton size="sm" variant="outline" @click="rejectChangeOrderId = null">
@@ -1656,24 +1635,22 @@ onBeforeUnmount(() => {
             <div class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-3 space-y-2">
               <div class="text-xs font-semibold">{{ t('changeOrders.actions.new') }}</div>
               <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <input
+                <UiInput
                   v-model="changeOrderForm.delta_amount"
-                  type="text"
+                  size="sm"
                   :placeholder="t('changeOrders.fields.deltaPlaceholder')"
-                  class="h-8 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs font-mono tabular-nums"
+                  class="font-mono tabular-nums"
                 />
-                <input
+                <UiInput
                   v-model="changeOrderForm.reason"
-                  type="text"
+                  size="sm"
                   :placeholder="t('changeOrders.fields.reasonPlaceholder')"
-                  class="h-8 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs"
                 />
               </div>
-              <input
+              <UiInput
                 v-model="changeOrderForm.over_budget_justification"
-                type="text"
+                size="sm"
                 :placeholder="t('changeOrders.fields.overBudgetPlaceholder')"
-                class="h-8 w-full rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs"
               />
               <div class="flex justify-end">
                 <UiButton size="sm" :disabled="formSubmitting" @click="handleCreateChangeOrder">
@@ -1758,13 +1735,12 @@ onBeforeUnmount(() => {
 
           <div
             v-if="voidModalOpen"
-            class="rounded-md border border-red-200 bg-red-50/70 p-3 space-y-2"
+            class="rounded-md border border-[var(--jl-accent-border)] bg-[var(--jl-accent-soft)] p-3 space-y-2"
           >
-            <label class="block text-xs font-semibold text-red-800">{{ t('payments.actions.voidReason') }}</label>
-            <textarea
+            <label class="block text-xs font-semibold text-[var(--jl-accent)]">{{ t('payments.actions.voidReason') }}</label>
+            <UiTextarea
               v-model="voidReason"
-              rows="2"
-              class="w-full rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 py-1.5 text-xs"
+              :rows="2"
             />
             <div class="flex justify-end gap-2">
               <UiButton size="sm" variant="outline" @click="voidModalOpen = false">
@@ -1828,17 +1804,18 @@ onBeforeUnmount(() => {
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('payees.columns.type') }}</label>
-            <select
-              v-model="editPayee.payee_type"
-              class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-            >
-              <option value="SUPPLIER">SUPPLIER</option>
-              <option value="CONTRACTOR">CONTRACTOR</option>
-              <option value="UTILITY">UTILITY</option>
-              <option value="GOVERNMENT">GOVERNMENT</option>
-              <option value="EMPLOYEE">EMPLOYEE</option>
-              <option value="OTHER">OTHER</option>
-            </select>
+            <UiSelect
+              :model-value="editPayee.payee_type"
+              :options="[
+                { value: 'SUPPLIER', label: 'SUPPLIER' },
+                { value: 'CONTRACTOR', label: 'CONTRACTOR' },
+                { value: 'UTILITY', label: 'UTILITY' },
+                { value: 'GOVERNMENT', label: 'GOVERNMENT' },
+                { value: 'EMPLOYEE', label: 'EMPLOYEE' },
+                { value: 'OTHER', label: 'OTHER' },
+              ]"
+              @update:model-value="editPayee.payee_type = $event as PayeeType"
+            />
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div class="space-y-1">
@@ -1855,7 +1832,11 @@ onBeforeUnmount(() => {
             <UiInput v-model="editPayee.tax_id" class="font-mono" />
           </div>
           <label class="inline-flex items-center gap-2 text-xs">
-            <input v-model="editPayee.is_active" type="checkbox" />
+            <input
+              v-model="editPayee.is_active"
+              type="checkbox"
+              class="h-4 w-4 rounded border-[var(--jl-border-strong)] accent-[var(--jl-accent)]"
+            />
             {{ t('table.columns.active') }}
           </label>
           <div class="flex justify-end pt-2">

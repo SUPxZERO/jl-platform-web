@@ -4,13 +4,17 @@ import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { type ColumnDef } from '@tanstack/vue-table'
 import {
+  AlertCircle,
   AlertTriangle,
   Check,
   ChevronLeft,
   ChevronRight,
   Eye,
   Kanban,
+  Lock,
+  LogIn,
   Plus,
+  RefreshCw,
   ShieldAlert,
   Table2,
   UploadCloud,
@@ -46,7 +50,7 @@ import type {
 } from '~/components/ui/ServerDataTable.vue'
 import UiBadge from '~/components/ui/Badge.vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const appStore = useAppStore()
@@ -72,6 +76,36 @@ const currencyParam = computed(() =>
     : appStore.activeCurrency,
 )
 
+class ApiRequestError extends Error {
+  readonly status?: number
+  readonly code?: string
+
+  constructor(message: string, status?: number, code?: string) {
+    super(message)
+    this.name = 'ApiRequestError'
+    this.status = status
+    this.code = code
+  }
+}
+
+function isAuthError(err: unknown): boolean {
+  if (err instanceof ApiRequestError) {
+    return (
+      err.status === 401 ||
+      err.code === 'UNAUTHORIZED' ||
+      err.code === 'UNAUTHENTICATED'
+    )
+  }
+  return false
+}
+
+function getErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof Error && err.message) {
+    return err.message
+  }
+  return fallback
+}
+
 const requestsQuery = useQuery<PaginatedPaymentRequests>({
   queryKey: [
     'payment-requests',
@@ -83,7 +117,7 @@ const requestsQuery = useQuery<PaginatedPaymentRequests>({
   enabled: () => displayView.value === 'table',
   queryFn: async () => {
     const qState = tableQuery.state.value
-    const { data, error } = await api.GET('/api/v1/requests', {
+    const { data, error, response } = await api.GET('/api/v1/requests', {
       params: {
         query: {
           tab: qState.tab,
@@ -97,8 +131,10 @@ const requestsQuery = useQuery<PaginatedPaymentRequests>({
         },
       },
     })
+    const status = response.status
     if (error || !data) {
-      throw new Error(extractApiError(error, t('table.error')).message)
+      const parsed = extractApiError(error, t('table.error'))
+      throw new ApiRequestError(parsed.message, status, parsed.code)
     }
     return data
   },
@@ -117,7 +153,7 @@ const requestsKanbanQuery = useQuery<RequestsKanbanResponse>({
   queryFn: async () => {
     kanbanColumnsOverride.value = {}
     const qState = tableQuery.state.value
-    const { data, error } = await api.GET('/api/v1/requests/kanban', {
+    const { data, error, response } = await api.GET('/api/v1/requests/kanban', {
       params: {
         query: {
           dept: qState.dept !== 'all' ? qState.dept : appStore.activeDepartment,
@@ -128,8 +164,10 @@ const requestsKanbanQuery = useQuery<RequestsKanbanResponse>({
         },
       },
     })
+    const status = response.status
     if (error || !data) {
-      throw new Error(extractApiError(error, t('table.error')).message)
+      const parsed = extractApiError(error, t('table.error'))
+      throw new ApiRequestError(parsed.message, status, parsed.code)
     }
     return data
   },
@@ -229,6 +267,175 @@ const budgetLines = computed<BudgetLine[]>(() => budgetLinesQuery.data.value?.da
 const requestTypes = computed<RequestType[]>(() => requestTypesQuery.data.value?.data ?? [])
 const payees = computed<Payee[]>(() => payeesQuery.data.value?.data ?? [])
 
+const isKhmer = computed(() => locale.value === 'km')
+
+const requestsQueryIsAuthError = computed(
+  () => requestsQuery.isError.value && isAuthError(requestsQuery.error.value),
+)
+const requestsQueryErrorMessage = computed(() =>
+  getErrorMessage(requestsQuery.error.value, t('table.error')),
+)
+
+const kanbanQueryIsAuthError = computed(
+  () => requestsKanbanQuery.isError.value && isAuthError(requestsKanbanQuery.error.value),
+)
+const kanbanQueryErrorMessage = computed(() =>
+  getErrorMessage(requestsKanbanQuery.error.value, t('table.error')),
+)
+
+const activeViewIsAuthError = computed(() =>
+  displayView.value === 'kanban'
+    ? kanbanQueryIsAuthError.value
+    : requestsQueryIsAuthError.value,
+)
+
+const authCardCopy = computed(() =>
+  isKhmer.value
+    ? {
+        title: 'សូមចូលប្រព័ន្ធដើម្បីមើលសំណើចំណាយ',
+        description:
+          'សម័យប្រើប្រាស់របស់អ្នកមិនទាន់បានចូលប្រព័ន្ធ ឬបានផុតកំណត់។ សូមចូលប្រព័ន្ធដើម្បីមើល និងអនុម័តសំណើចំណាយ។',
+      }
+    : {
+        title: 'Sign in required to view expense requests',
+        description:
+          'Your session is not signed in or has expired. Sign in to view, create, and approve expense requests.',
+      },
+)
+
+function retryActiveView(): void {
+  if (displayView.value === 'kanban') {
+    void requestsKanbanQuery.refetch()
+    return
+  }
+  void requestsQuery.refetch()
+}
+
+const kpiCurrencyCode = computed(() =>
+  appStore.activeCurrency === 'ORIGINAL'
+    ? appStore.baseCurrencyCode
+    : appStore.activeCurrency,
+)
+
+function toKpiDisplayAmount(row: PaymentRequest): number {
+  return resolveDisplayMoney({
+    originalAmount: row.total_amount,
+    originalCurrencyCode: row.currency_code,
+    baseAmount: row.base_amount,
+    baseCurrencyCode: row.base_currency_code,
+    displayMode: kpiCurrencyCode.value,
+    currencies: appStore.currencies,
+  }).amount
+}
+
+function baseToKpiDisplayAmount(baseAmount: string): number {
+  return resolveDisplayMoney({
+    originalAmount: baseAmount,
+    originalCurrencyCode: appStore.baseCurrencyCode,
+    baseAmount,
+    baseCurrencyCode: appStore.baseCurrencyCode,
+    displayMode: kpiCurrencyCode.value,
+    currencies: appStore.currencies,
+  }).amount
+}
+
+const kpiSummary = computed(() => {
+  if (displayView.value === 'kanban') {
+    let totalCount = 0
+    let totalAmount = 0
+    let pendingCount = 0
+    let pendingAmount = 0
+    let approvedCommittedCount = 0
+    let approvedCommittedAmount = 0
+    let paidCount = 0
+    let paidAmount = 0
+
+    for (const col of kanbanColumns.value) {
+      const colAmount = baseToKpiDisplayAmount(col.totalBaseAmount)
+      totalCount += col.total
+      totalAmount += colAmount
+      if (col.status === 'PENDING_APPROVAL') {
+        pendingCount += col.total
+        pendingAmount += colAmount
+      } else if (col.status === 'APPROVED' || col.status === 'COMMITTED') {
+        approvedCommittedCount += col.total
+        approvedCommittedAmount += colAmount
+      } else if (col.status === 'PAID') {
+        paidCount += col.total
+        paidAmount += colAmount
+      }
+    }
+
+    return {
+      totalCount,
+      totalAmount,
+      pendingCount,
+      pendingAmount,
+      approvedCommittedCount,
+      approvedCommittedAmount,
+      paidCount,
+      paidAmount,
+    }
+  }
+
+  let totalAmount = 0
+  let pendingAmount = 0
+  let approvedCommittedAmount = 0
+  let paidAmount = 0
+
+  for (const row of tableRows.value) {
+    const amount = toKpiDisplayAmount(row)
+    totalAmount += amount
+    if (row.status === 'PENDING_APPROVAL') {
+      pendingAmount += amount
+    } else if (row.status === 'APPROVED' || row.status === 'COMMITTED') {
+      approvedCommittedAmount += amount
+    } else if (row.status === 'PAID') {
+      paidAmount += amount
+    }
+  }
+
+  const counts = tableMeta.value.tabCounts ?? {}
+  const totalCount =
+    typeof counts.all === 'number' ? counts.all : tableMeta.value.total
+  const pendingCount =
+    typeof counts.PENDING_APPROVAL === 'number' ? counts.PENDING_APPROVAL : 0
+  const approvedCount =
+    typeof counts.APPROVED === 'number' ? counts.APPROVED : 0
+  const committedCount =
+    typeof counts.COMMITTED === 'number' ? counts.COMMITTED : 0
+  const paidCount = typeof counts.PAID === 'number' ? counts.PAID : 0
+
+  return {
+    totalCount,
+    totalAmount,
+    pendingCount,
+    pendingAmount,
+    approvedCommittedCount: approvedCount + committedCount,
+    approvedCommittedAmount,
+    paidCount,
+    paidAmount,
+  }
+})
+
+const kpiLabels = computed(() =>
+  isKhmer.value
+    ? {
+        totalTitle: 'សំណើសរុប',
+        totalSub: 'សំណើទាំងអស់',
+        pendingSub: 'រង់ចាំការពិនិត្យ',
+        approvedCommittedSub: 'បានអនុម័ត និងបានប្តេជ្ញា',
+        paidSub: 'បានទូទាត់រួចរាល់',
+      }
+    : {
+        totalTitle: 'Total Requests',
+        totalSub: 'All statuses',
+        pendingSub: 'Awaiting approval',
+        approvedCommittedSub: 'Approved or committed',
+        paidSub: 'Disbursed',
+      },
+)
+
 const requestTabs = computed<ServerTableTab[]>(() => [
   { id: 'all', label: t('table.tabs.all'), countKey: 'all' },
   { id: 'DRAFT', label: t('expenses.tabs.draft'), countKey: 'DRAFT' },
@@ -269,12 +476,12 @@ const requestPresets = computed<ServerTablePreset[]>(() => [
 
 function statusVariant(
   status: string,
-): 'success' | 'warning' | 'destructive' | 'gold' | 'default' {
-  if (status === 'APPROVED' || status === 'PAID') return 'success'
-  if (status === 'PENDING_APPROVAL') return 'warning'
-  if (status === 'REJECTED' || status === 'CANCELLED') return 'destructive'
-  if (status === 'COMMITTED') return 'gold'
-  return 'default'
+): 'default' | 'outline' | 'muted' | 'accent' | 'crimson' {
+  if (status === 'APPROVED' || status === 'PAID') return 'default'
+  if (status === 'PENDING_APPROVAL') return 'muted'
+  if (status === 'REJECTED' || status === 'CANCELLED') return 'crimson'
+  if (status === 'COMMITTED') return 'outline'
+  return 'muted'
 }
 
 function displayRowAmount(row: PaymentRequest): string {
@@ -321,7 +528,7 @@ const columns = computed<ColumnDef<PaymentRequest, unknown>[]>(() => [
       h('div', { class: 'flex items-center gap-2' }, [
         h('span', { class: 'font-medium text-[var(--jl-text)]' }, row.original.title),
         isRowOverBudget(row.original)
-          ? h(UiBadge, { variant: 'warning' }, () => t('dashboard.actionQueue.overBudgetBadge'))
+          ? h(UiBadge, { variant: 'accent' }, () => t('dashboard.actionQueue.overBudgetBadge'))
           : null,
       ]),
   },
@@ -658,36 +865,16 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <div
-          class="hidden md:inline-flex items-center rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-0.5 text-xs"
-        >
-          <button
-            type="button"
-            class="inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-medium cursor-pointer"
-            :class="
-              displayView === 'table'
-                ? 'bg-[var(--jl-card)] text-[var(--jl-text)] border border-[var(--jl-border)]'
-                : 'text-[var(--jl-text-muted)] border border-transparent'
-            "
-            @click="displayView = 'table'"
-          >
-            <Table2 class="h-3.5 w-3.5" />
-            {{ t('projects.views.table') }}
-          </button>
-          <button
-            type="button"
-            class="inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-medium cursor-pointer"
-            :class="
-              displayView === 'kanban'
-                ? 'bg-[var(--jl-card)] text-[var(--jl-text)] border border-[var(--jl-border)]'
-                : 'text-[var(--jl-text-muted)] border border-transparent'
-            "
-            @click="displayView = 'kanban'"
-          >
-            <Kanban class="h-3.5 w-3.5" />
-            {{ t('projects.views.kanban') }}
-          </button>
-        </div>
+        <UiTabs
+          :model-value="displayView"
+          variant="pill"
+          class="hidden md:inline-flex"
+          :tabs="[
+            { id: 'table', label: t('projects.views.table') },
+            { id: 'kanban', label: t('projects.views.kanban') },
+          ]"
+          @update:model-value="displayView = $event === 'kanban' ? 'kanban' : 'table'"
+        />
 
         <NuxtLink to="/hr?view=claims">
           <UiButton variant="outline" size="md">
@@ -701,15 +888,14 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
       </div>
     </div>
 
-    <div
+    <UiAlert
       v-if="createSuccess"
-      class="flex items-center justify-between rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+      variant="default"
+      dismissible
+      @dismiss="createSuccess = null"
     >
-      <span>{{ createSuccess }}</span>
-      <button type="button" class="cursor-pointer" @click="createSuccess = null">
-        <X class="h-3.5 w-3.5" />
-      </button>
-    </div>
+      {{ createSuccess }}
+    </UiAlert>
 
     <!-- New Payment Request Form -->
     <form
@@ -719,56 +905,53 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
     >
       <div class="flex items-center justify-between border-b border-[var(--jl-border)] pb-3">
         <h2 class="text-sm font-semibold">{{ t('expenses.newRequest') }}</h2>
-        <button type="button" class="cursor-pointer" @click="createOpen = false">
+        <UiButton type="button" variant="ghost" size="icon" @click="createOpen = false">
           <X class="h-4 w-4" />
-        </button>
+        </UiButton>
       </div>
 
-      <div
-        v-if="createError"
-        class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-      >
+      <UiAlert v-if="createError" variant="destructive">
         {{ createError }}
-      </div>
+      </UiAlert>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('nav.departments') }}</label>
-          <select
-            v-model="newReq.department_id"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option value="">{{ t('common.selectDefault') }}</option>
-            <option v-for="d in appStore.departments" :key="d.id" :value="d.id">
-              {{ d.name }} ({{ d.code }})
-            </option>
-          </select>
+          <UiSelect
+            :model-value="newReq.department_id || '__none__'"
+            :options="[
+              { value: '__none__', label: t('common.selectDefault') },
+              ...appStore.departments.map((d) => ({ value: d.id, label: `${d.name} (${d.code})` })),
+            ]"
+            @update:model-value="newReq.department_id = $event === '__none__' ? '' : $event"
+          />
         </div>
 
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('budget.views.lines') }}</label>
-          <select
-            v-model="newReq.budget_line_id"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option value="">—</option>
-            <option v-for="l in budgetLines" :key="l.id" :value="l.id">
-              {{ l.category_code }} — {{ l.name }} ({{ formatMoney(l.available_base, l.base_currency_code, appStore.currencies) }})
-            </option>
-          </select>
+          <UiSelect
+            :model-value="newReq.budget_line_id || '__none__'"
+            :options="[
+              { value: '__none__', label: '—' },
+              ...budgetLines.map((l) => ({
+                value: l.id,
+                label: `${l.category_code} — ${l.name} (${formatMoney(l.available_base, l.base_currency_code, appStore.currencies)})`,
+              })),
+            ]"
+            @update:model-value="newReq.budget_line_id = $event === '__none__' ? '' : $event"
+          />
         </div>
 
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('expenses.fields.payee') }}</label>
-          <select
-            v-model="newReq.payee_id"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option value="">—</option>
-            <option v-for="p in payees" :key="p.id" :value="p.id">
-              {{ p.name }} ({{ p.code }})
-            </option>
-          </select>
+          <UiSelect
+            :model-value="newReq.payee_id || '__none__'"
+            :options="[
+              { value: '__none__', label: '—' },
+              ...payees.map((p) => ({ value: p.id, label: `${p.name} (${p.code})` })),
+            ]"
+            @update:model-value="newReq.payee_id = $event === '__none__' ? '' : $event"
+          />
         </div>
 
         <div class="space-y-1 sm:col-span-2">
@@ -778,49 +961,42 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
 
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('expenses.fields.requestType') }}</label>
-          <select
-            v-model="newReq.request_type_id"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option value="">—</option>
-            <option v-for="rt in requestTypes" :key="rt.id" :value="rt.id">
-              {{ rt.name }}
-            </option>
-          </select>
+          <UiSelect
+            :model-value="newReq.request_type_id || '__none__'"
+            :options="[
+              { value: '__none__', label: '—' },
+              ...requestTypes.map((rt) => ({ value: rt.id, label: rt.name })),
+            ]"
+            @update:model-value="newReq.request_type_id = $event === '__none__' ? '' : $event"
+          />
         </div>
 
         <!-- Manual Tax Inputs + Currency -->
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('header.currency') }}</label>
-          <select
+          <UiSelect
             v-model="newReq.currency_code"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option v-for="c in appStore.activeCurrencies" :key="c.code" :value="c.code">
-              {{ c.code }} ({{ c.symbol }})
-            </option>
-          </select>
+            :options="appStore.activeCurrencies.map((c) => ({ value: c.code, label: `${c.code} (${c.symbol})` }))"
+          />
         </div>
 
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('expenses.fields.subtotal') }}</label>
-          <input
-            v-model="newReq.subtotal_amount"
-            type="text"
+          <UiInput
+            :model-value="newReq.subtotal_amount"
             placeholder="0.00"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm font-mono tabular-nums"
-            @input="handleSubtotalOrTaxInput"
+            class="font-mono tabular-nums"
+            @update:model-value="newReq.subtotal_amount = $event; handleSubtotalOrTaxInput()"
           />
         </div>
 
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('expenses.fields.taxAmount') }}</label>
-          <input
-            v-model="newReq.tax_amount"
-            type="text"
+          <UiInput
+            :model-value="newReq.tax_amount"
             placeholder="0.00"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm font-mono tabular-nums"
-            @input="handleSubtotalOrTaxInput"
+            class="font-mono tabular-nums"
+            @update:model-value="newReq.tax_amount = $event; handleSubtotalOrTaxInput()"
           />
         </div>
 
@@ -836,11 +1012,7 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
 
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('expenses.fields.neededByDate') }}</label>
-          <input
-            v-model="newReq.needed_by_date"
-            type="date"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          />
+          <UiInput v-model="newReq.needed_by_date" type="date" />
         </div>
       </div>
 
@@ -865,8 +1037,8 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
             class="mt-2 rounded-md border p-2.5 text-xs space-y-2"
             :class="
               selectedBudgetLineObj.effective_guardrail_mode === 'HARD_BLOCK'
-                ? 'border-red-300 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200'
-                : 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200'
+                ? 'border-[var(--jl-accent-border)] bg-[var(--jl-accent-soft)] text-[var(--jl-accent)]'
+                : 'border-[var(--jl-border-strong)] bg-[var(--jl-surface-elevated)] text-[var(--jl-text)]'
             "
           >
             <div class="flex items-center gap-1.5 font-semibold">
@@ -881,11 +1053,10 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
                   : t('expenses.guardrail.softWarning')
               }}
             </div>
-            <textarea
+            <UiTextarea
               v-model="newReq.over_budget_justification"
-              rows="2"
+              :rows="2"
               :placeholder="t('expenses.fields.overBudgetPlaceholder')"
-              class="w-full rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 py-1.5 text-xs text-[var(--jl-text)]"
             />
           </div>
         </div>
@@ -895,7 +1066,7 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
           class="flex flex-col items-center justify-center rounded-md border border-dashed p-4 text-center transition-colors cursor-pointer"
           :class="
             stagedDragActive
-              ? 'border-[var(--jl-accent)] bg-[#B3202F]/5'
+              ? 'border-[var(--jl-accent)] bg-[var(--jl-accent-soft)]'
               : 'border-[var(--jl-border-strong)] bg-[var(--jl-surface)]'
           "
           @dragover.prevent="stagedDragActive = true"
@@ -941,10 +1112,113 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
       </div>
     </form>
 
+    <!-- 4-Card KPI Summary Strip -->
+    <div
+      v-if="!activeViewIsAuthError"
+      class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+    >
+      <div class="jl-card rounded-lg p-4 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-[var(--jl-text-subtle)]">
+            {{ kpiLabels.totalTitle }}
+          </span>
+          <UiBadge variant="default" class="tabular-nums">
+            {{ kpiSummary.totalCount }}
+          </UiBadge>
+        </div>
+        <div class="text-2xl font-semibold tabular-nums text-[var(--jl-text)]">
+          {{ formatMoney(kpiSummary.totalAmount, kpiCurrencyCode, appStore.currencies) }}
+        </div>
+        <p class="text-[11px] text-[var(--jl-text-muted)]">
+          {{ kpiLabels.totalSub }} · {{ kpiCurrencyCode }}
+        </p>
+      </div>
+
+      <div class="jl-card rounded-lg p-4 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-[var(--jl-text-subtle)]">
+            {{ t('expenses.tabs.pending') }}
+          </span>
+          <UiBadge variant="muted" class="tabular-nums">
+            {{ kpiSummary.pendingCount }}
+          </UiBadge>
+        </div>
+        <div class="text-2xl font-semibold tabular-nums text-[var(--jl-text)]">
+          {{ formatMoney(kpiSummary.pendingAmount, kpiCurrencyCode, appStore.currencies) }}
+        </div>
+        <p class="text-[11px] text-[var(--jl-text-muted)]">
+          {{ kpiLabels.pendingSub }}
+        </p>
+      </div>
+
+      <div class="jl-card rounded-lg p-4 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-[var(--jl-text-subtle)]">
+            {{ t('expenses.tabs.approved') }} / {{ t('expenses.tabs.committed') }}
+          </span>
+          <UiBadge variant="outline" class="tabular-nums">
+            {{ kpiSummary.approvedCommittedCount }}
+          </UiBadge>
+        </div>
+        <div class="text-2xl font-semibold tabular-nums text-[var(--jl-text)]">
+          {{ formatMoney(kpiSummary.approvedCommittedAmount, kpiCurrencyCode, appStore.currencies) }}
+        </div>
+        <p class="text-[11px] text-[var(--jl-text-muted)]">
+          {{ kpiLabels.approvedCommittedSub }}
+        </p>
+      </div>
+
+      <div class="jl-card rounded-lg p-4 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-[var(--jl-text-subtle)]">
+            {{ t('expenses.tabs.paid') }}
+          </span>
+          <UiBadge variant="default" class="tabular-nums">
+            {{ kpiSummary.paidCount }}
+          </UiBadge>
+        </div>
+        <div class="text-2xl font-semibold tabular-nums text-[var(--jl-accent)]">
+          {{ formatMoney(kpiSummary.paidAmount, kpiCurrencyCode, appStore.currencies) }}
+        </div>
+        <p class="text-[11px] text-[var(--jl-text-muted)]">
+          {{ kpiLabels.paidSub }}
+        </p>
+      </div>
+    </div>
+
     <!-- Desktop High-Density Server-Driven Table or Kanban Board -->
     <div class="hidden md:block">
+      <div
+        v-if="activeViewIsAuthError"
+        class="jl-card rounded-lg p-8 text-center"
+      >
+        <div class="mx-auto flex max-w-md flex-col items-center space-y-3">
+          <div class="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--jl-accent-soft)] text-[var(--jl-accent)]">
+            <Lock class="h-5 w-5" />
+          </div>
+          <h2 class="text-base font-semibold text-[var(--jl-text)]">
+            {{ authCardCopy.title }}
+          </h2>
+          <p class="text-xs leading-relaxed text-[var(--jl-text-muted)]">
+            {{ authCardCopy.description }}
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+            <NuxtLink to="/login">
+              <UiButton variant="default" size="md">
+                <LogIn class="h-4 w-4" />
+                {{ t('header.signIn') }}
+              </UiButton>
+            </NuxtLink>
+            <UiButton variant="outline" size="md" @click="retryActiveView">
+              <RefreshCw class="h-4 w-4" />
+              {{ t('table.retry') }}
+            </UiButton>
+          </div>
+        </div>
+      </div>
+
       <UiServerDataTable
-        v-if="displayView === 'table'"
+        v-else-if="displayView === 'table'"
         page-key="expenses"
         :columns="columns"
         :data="tableRows"
@@ -964,6 +1238,22 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
           class="jl-card rounded-lg p-8 text-center text-xs text-[var(--jl-text-subtle)]"
         >
           {{ t('table.loading') }}
+        </div>
+
+        <div
+          v-else-if="requestsKanbanQuery.isError.value"
+          class="jl-card rounded-lg p-6 text-center space-y-3"
+        >
+          <div class="mx-auto flex max-w-md flex-col items-center space-y-2">
+            <AlertCircle class="h-5 w-5 text-[var(--jl-accent)]" />
+            <p class="text-sm font-medium text-[var(--jl-text)]">
+              {{ kanbanQueryErrorMessage }}
+            </p>
+            <UiButton size="sm" variant="outline" @click="requestsKanbanQuery.refetch()">
+              <RefreshCw class="h-3.5 w-3.5" />
+              {{ t('table.retry') }}
+            </UiButton>
+          </div>
         </div>
 
         <div v-else class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
@@ -987,7 +1277,7 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
             <div class="flex-1 space-y-2 p-2.5">
               <div
                 v-if="col.items.length === 0"
-                class="rounded border border-dashed border-[var(--jl-border)] p-4 text-center text-[11px] text-[var(--jl-text-subtle)]"
+                class="rounded-md border border-dashed border-[var(--jl-border)] p-4 text-center text-[11px] text-[var(--jl-text-subtle)]"
               >
                 {{ t('table.empty') }}
               </div>
@@ -1003,7 +1293,7 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
                   <span class="font-mono text-[10px] font-semibold text-[var(--jl-text-subtle)] tabular-nums">
                     {{ req.request_no }}
                   </span>
-                  <UiBadge v-if="isRowOverBudget(req)" variant="warning">!</UiBadge>
+                  <UiBadge v-if="isRowOverBudget(req)" variant="accent">!</UiBadge>
                 </div>
                 <div class="text-xs font-medium text-[var(--jl-text)] line-clamp-2">
                   {{ req.title }}
@@ -1015,25 +1305,27 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
               </button>
             </div>
 
-            <div class="flex items-center justify-between border-t border-[var(--jl-border)] bg-[var(--jl-surface)]/50 px-2.5 py-1.5 text-[10px] tabular-nums">
+            <div class="flex items-center justify-between border-t border-[var(--jl-border)] bg-[var(--jl-surface)] px-2.5 py-1.5 text-[10px] tabular-nums">
               <span>{{ col.page }}/{{ Math.max(1, col.totalPages) }}</span>
               <div class="flex items-center gap-1">
-                <button
-                  type="button"
-                  class="inline-flex h-6 w-6 items-center justify-center rounded border border-[var(--jl-border)] bg-[var(--jl-card)] disabled:opacity-40 cursor-pointer"
+                <UiButton
+                  variant="outline"
+                  size="icon"
+                  class="h-6 w-6"
                   :disabled="col.page <= 1"
                   @click="loadKanbanColumnPage(col.status, col.page - 1)"
                 >
                   <ChevronLeft class="h-3 w-3" />
-                </button>
-                <button
-                  type="button"
-                  class="inline-flex h-6 w-6 items-center justify-center rounded border border-[var(--jl-border)] bg-[var(--jl-card)] disabled:opacity-40 cursor-pointer"
+                </UiButton>
+                <UiButton
+                  variant="outline"
+                  size="icon"
+                  class="h-6 w-6"
                   :disabled="col.page >= col.totalPages"
                   @click="loadKanbanColumnPage(col.status, col.page + 1)"
                 >
                   <ChevronRight class="h-3 w-3" />
-                </button>
+                </UiButton>
               </div>
             </div>
           </div>
@@ -1043,35 +1335,63 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
 
     <!-- Mobile (<768px) 1-Tap Manager Approval Cards -->
     <div class="space-y-3 md:hidden">
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button
-          v-for="tab in requestTabs"
-          :key="tab.id"
-          type="button"
-          class="rounded border px-2.5 py-1 text-xs font-medium cursor-pointer"
-          :class="
-            tableQuery.state.value.tab === tab.id
-              ? 'border-[var(--jl-accent)] bg-[#B3202F]/10 text-[var(--jl-accent)]'
-              : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)]'
-          "
-          @click="tableQuery.setTab(tab.id)"
-        >
-          {{ tab.label }}
-        </button>
-      </div>
+      <UiTabs
+        :model-value="tableQuery.state.value.tab"
+        variant="pill"
+        :tabs="requestTabs.map((tab) => ({ id: tab.id, label: tab.label }))"
+        @update:model-value="tableQuery.setTab($event)"
+      />
 
-      <div
-        v-if="mobileError"
-        class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-      >
+      <UiAlert v-if="mobileError" variant="destructive">
         {{ mobileError }}
-      </div>
+      </UiAlert>
 
       <div
         v-if="requestsQuery.isLoading.value"
         class="jl-card rounded-lg p-6 text-center text-xs text-[var(--jl-text-subtle)]"
       >
         {{ t('table.loading') }}
+      </div>
+
+      <div
+        v-else-if="requestsQueryIsAuthError"
+        class="jl-card rounded-lg p-6 text-center space-y-3"
+      >
+        <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[var(--jl-accent-soft)] text-[var(--jl-accent)]">
+          <Lock class="h-4 w-4" />
+        </div>
+        <h2 class="text-sm font-semibold text-[var(--jl-text)]">
+          {{ authCardCopy.title }}
+        </h2>
+        <p class="text-xs text-[var(--jl-text-muted)]">
+          {{ authCardCopy.description }}
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <NuxtLink to="/login">
+            <UiButton variant="default" size="sm">
+              <LogIn class="h-3.5 w-3.5" />
+              {{ t('header.signIn') }}
+            </UiButton>
+          </NuxtLink>
+          <UiButton variant="outline" size="sm" @click="requestsQuery.refetch()">
+            <RefreshCw class="h-3.5 w-3.5" />
+            {{ t('table.retry') }}
+          </UiButton>
+        </div>
+      </div>
+
+      <div
+        v-else-if="requestsQuery.isError.value"
+        class="jl-card rounded-lg p-6 text-center space-y-3"
+      >
+        <AlertCircle class="mx-auto h-5 w-5 text-[var(--jl-accent)]" />
+        <p class="text-xs font-medium text-[var(--jl-text)]">
+          {{ requestsQueryErrorMessage }}
+        </p>
+        <UiButton size="sm" variant="outline" @click="requestsQuery.refetch()">
+          <RefreshCw class="h-3.5 w-3.5" />
+          {{ t('table.retry') }}
+        </UiButton>
       </div>
 
       <div
@@ -1100,7 +1420,7 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
                 {{ req.request_no }}
               </span>
               <UiBadge
-                :variant="isRowOverBudget(req) ? 'destructive' : 'success'"
+                :variant="isRowOverBudget(req) ? 'crimson' : 'default'"
               >
                 {{
                   isRowOverBudget(req)
@@ -1143,14 +1463,13 @@ async function handleCreateRequest(submitImmediately: boolean): Promise<void> {
 
         <div
           v-if="mobileRejectId === req.id"
-          class="space-y-2 rounded-md border border-red-200 bg-red-50/70 p-2.5"
+          class="space-y-2 rounded-md border border-[var(--jl-accent-border)] bg-[var(--jl-accent-soft)] p-2.5"
           @click.stop
         >
-          <textarea
+          <UiTextarea
             v-model="mobileRejectReason"
-            rows="2"
+            :rows="2"
             :placeholder="t('expenses.actions.rejectReasonPlaceholder')"
-            class="w-full rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 py-1.5 text-xs"
           />
           <div class="flex justify-end gap-2">
             <UiButton size="sm" variant="outline" @click="mobileRejectId = null">

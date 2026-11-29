@@ -4,13 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { type ColumnDef } from '@tanstack/vue-table'
 import {
-  Banknote,
-  CalendarOff,
   Lock,
   Plus,
-  Receipt,
-  Users,
-  Wallet,
   X,
 } from 'lucide-vue-next'
 import { useAppStore } from '~/stores/app'
@@ -41,6 +36,8 @@ import {
   parseDecimal,
 } from '~/composables/useCurrencyFormat'
 import type { ServerTableTab } from '~/components/ui/ServerDataTable.vue'
+import type { SelectOption } from '~/components/ui/Select.vue'
+import type { TabItem } from '~/components/ui/Tabs.vue'
 import UiBadge from '~/components/ui/Badge.vue'
 import type { HrOperationItem } from '~/components/hr/HrOperationsDrawer.vue'
 
@@ -319,17 +316,51 @@ const leaveMeta = computed<PaginationMeta>(() => leaveQuery.data.value?.meta ?? 
 
 function statusVariant(
   status: string,
-): 'success' | 'warning' | 'destructive' | 'gold' | 'default' {
+): 'default' | 'outline' | 'muted' | 'crimson' {
   if (status === 'ACTIVE' || status === 'APPROVED' || status === 'PAID' || status === 'SETTLED') {
-    return 'success'
+    return 'default'
   }
-  if (status === 'PENDING' || status === 'PARTIALLY_SETTLED') return 'warning'
-  if (status === 'ON_LEAVE' || status === 'SUBMITTED') return 'gold'
+  if (status === 'PENDING' || status === 'PARTIALLY_SETTLED' || status === 'ON_LEAVE' || status === 'SUBMITTED') {
+    return 'outline'
+  }
   if (status === 'REJECTED' || status === 'CANCELLED' || status === 'TERMINATED' || status === 'SUSPENDED') {
-    return 'destructive'
+    return 'crimson'
   }
-  return 'default'
+  return 'muted'
 }
+
+const hrViewTabs = computed<TabItem[]>(() => [
+  { id: 'employees', label: t('hr.tabs.employees') },
+  { id: 'payroll', label: t('hr.tabs.payroll') },
+  { id: 'claims', label: t('hr.tabs.claims') },
+  { id: 'advances', label: t('hr.tabs.advances') },
+  { id: 'leave', label: t('hr.tabs.leave') },
+])
+
+const departmentDefaultOptions = computed<SelectOption[]>(() => [
+  { value: '__none__', label: t('common.selectDefault') },
+  ...appStore.departments.map((d) => ({ value: d.id, label: `${d.name} (${d.code})` })),
+])
+
+const departmentAllOptions = computed<SelectOption[]>(() => [
+  { value: '__none__', label: t('departments.all') },
+  ...appStore.departments.map((d) => ({ value: d.id, label: `${d.name} (${d.code})` })),
+])
+
+const currencyOptions = computed<SelectOption[]>(() =>
+  appStore.activeCurrencies.map((c) => ({ value: c.code, label: `${c.code} (${c.symbol})` })),
+)
+
+const employeeSelectOptions = computed<SelectOption[]>(() => [
+  { value: '__none__', label: '—' },
+  ...employeeOptions.value.map((e) => ({ value: e.id, label: `${e.name} (${e.employee_code})` })),
+])
+
+const leaveTypeOptions: SelectOption[] = [
+  { value: 'ANNUAL', label: 'ANNUAL' },
+  { value: 'SICK', label: 'SICK' },
+  { value: 'UNPAID', label: 'UNPAID' },
+]
 
 // Tabs per view
 const employeeTabs = computed<ServerTableTab[]>(() => [
@@ -587,7 +618,7 @@ const leaveColumns = computed<ColumnDef<LeaveRequest, unknown>[]>(() => [
     id: 'leave_type',
     accessorKey: 'leave_type',
     header: () => t('hr.leave.fields.leaveType'),
-    cell: ({ row }) => h(UiBadge, { variant: 'gold' }, () => row.original.leave_type),
+    cell: ({ row }) => h(UiBadge, { variant: 'outline' }, () => row.original.leave_type),
   },
   {
     id: 'start_date',
@@ -1028,92 +1059,47 @@ const canCreateInCurrentView = computed(() => {
     </div>
 
     <!-- View Switcher -->
-    <div
-      class="flex flex-wrap items-center gap-1 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] p-1 w-fit"
-      role="tablist"
-    >
-      <button
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
-        :class="viewMode === 'employees' ? 'bg-[var(--jl-accent)] text-white' : 'text-[var(--jl-text-muted)] hover:text-[var(--jl-text)]'"
-        @click="switchView('employees')"
-      >
-        <Users class="h-3.5 w-3.5" />
-        {{ t('hr.tabs.employees') }}
-      </button>
-      <button
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
-        :class="viewMode === 'payroll' ? 'bg-[var(--jl-accent)] text-white' : 'text-[var(--jl-text-muted)] hover:text-[var(--jl-text)]'"
-        @click="switchView('payroll')"
-      >
-        <Banknote class="h-3.5 w-3.5" />
-        {{ t('hr.tabs.payroll') }}
-      </button>
-      <button
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
-        :class="viewMode === 'claims' ? 'bg-[var(--jl-accent)] text-white' : 'text-[var(--jl-text-muted)] hover:text-[var(--jl-text)]'"
-        @click="switchView('claims')"
-      >
-        <Receipt class="h-3.5 w-3.5" />
-        {{ t('hr.tabs.claims') }}
-      </button>
-      <button
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
-        :class="viewMode === 'advances' ? 'bg-[var(--jl-accent)] text-white' : 'text-[var(--jl-text-muted)] hover:text-[var(--jl-text)]'"
-        @click="switchView('advances')"
-      >
-        <Wallet class="h-3.5 w-3.5" />
-        {{ t('hr.tabs.advances') }}
-      </button>
-      <button
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
-        :class="viewMode === 'leave' ? 'bg-[var(--jl-accent)] text-white' : 'text-[var(--jl-text-muted)] hover:text-[var(--jl-text)]'"
-        @click="switchView('leave')"
-      >
-        <CalendarOff class="h-3.5 w-3.5" />
-        {{ t('hr.tabs.leave') }}
-      </button>
-    </div>
+    <UiTabs
+      :model-value="viewMode"
+      :tabs="hrViewTabs"
+      variant="pill"
+      class="w-auto"
+      @update:model-value="switchView($event as HrViewMode)"
+    />
 
-    <div
+    <UiAlert
       v-if="createSuccess"
-      class="flex items-center justify-between rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-    >
-      <span>{{ createSuccess }}</span>
-      <button type="button" class="cursor-pointer" @click="createSuccess = null">
-        <X class="h-3.5 w-3.5" />
-      </button>
-    </div>
+      variant="accent"
+      :description="createSuccess"
+      dismissible
+      @dismiss="createSuccess = null"
+    />
 
     <!-- Creation Panels -->
     <div v-if="createOpen" class="jl-card rounded-lg p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-[var(--jl-border)] pb-3">
         <h2 class="text-sm font-semibold">{{ createButtonLabel }}</h2>
-        <button type="button" class="cursor-pointer" @click="createOpen = false">
+        <UiButton type="button" variant="ghost" size="icon" @click="createOpen = false">
           <X class="h-4 w-4" />
-        </button>
+        </UiButton>
       </div>
 
-      <div
+      <UiAlert
         v-if="createError"
-        class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-      >
-        {{ createError }}
-      </div>
+        variant="destructive"
+        :description="createError"
+      />
 
       <!-- 1. Create Employee -->
       <form v-if="viewMode === 'employees'" class="space-y-4" @submit.prevent="handleCreateEmployee">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('nav.departments') }}</label>
-            <select v-model="newEmp.department_id" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-              <option value="">{{ t('common.selectDefault') }}</option>
-              <option v-for="d in appStore.departments" :key="d.id" :value="d.id">{{ d.name }} ({{ d.code }})</option>
-            </select>
+            <UiSelect
+              :model-value="newEmp.department_id || '__none__'"
+              :options="departmentDefaultOptions"
+              @update:model-value="newEmp.department_id = $event === '__none__' ? '' : $event"
+            />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('hr.employees.fields.code') }}</label>
@@ -1137,13 +1123,14 @@ const canCreateInCurrentView = computed(() => {
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('hr.employees.fields.hireDate') }}</label>
-            <input v-model="newEmp.hire_date" type="date" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm" />
+            <UiInput v-model="newEmp.hire_date" type="date" />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('header.currency') }}</label>
-            <select v-model="newEmp.currency_code" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-              <option v-for="c in appStore.activeCurrencies" :key="c.code" :value="c.code">{{ c.code }} ({{ c.symbol }})</option>
-            </select>
+            <UiSelect
+              v-model="newEmp.currency_code"
+              :options="currencyOptions"
+            />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('hr.employees.fields.baseSalary') }}</label>
@@ -1173,28 +1160,48 @@ const canCreateInCurrentView = computed(() => {
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('hr.payroll.fields.year') }}</label>
-            <input v-model.number="newPayroll.period_year" type="number" min="2020" max="2100" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm font-mono tabular-nums" />
+            <UiInput
+              :model-value="String(newPayroll.period_year)"
+              type="number"
+              min="2020"
+              max="2100"
+              class="font-mono tabular-nums"
+              @update:model-value="newPayroll.period_year = Number($event) || now.getFullYear()"
+            />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('hr.payroll.fields.month') }}</label>
-            <input v-model.number="newPayroll.period_month" type="number" min="1" max="12" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm font-mono tabular-nums" />
+            <UiInput
+              :model-value="String(newPayroll.period_month)"
+              type="number"
+              min="1"
+              max="12"
+              class="font-mono tabular-nums"
+              @update:model-value="newPayroll.period_month = Number($event) || 1"
+            />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('nav.departments') }}</label>
-            <select v-model="newPayroll.department_id" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-              <option value="">{{ t('departments.all') }}</option>
-              <option v-for="d in appStore.departments" :key="d.id" :value="d.id">{{ d.name }} ({{ d.code }})</option>
-            </select>
+            <UiSelect
+              :model-value="newPayroll.department_id || '__none__'"
+              :options="departmentAllOptions"
+              @update:model-value="newPayroll.department_id = $event === '__none__' ? '' : $event"
+            />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('header.currency') }}</label>
-            <select v-model="newPayroll.currency_code" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-              <option v-for="c in appStore.activeCurrencies" :key="c.code" :value="c.code">{{ c.code }} ({{ c.symbol }})</option>
-            </select>
+            <UiSelect
+              v-model="newPayroll.currency_code"
+              :options="currencyOptions"
+            />
           </div>
           <div class="flex items-end pb-2 sm:col-span-2">
             <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
-              <input v-model="newPayroll.auto_populate" type="checkbox" />
+              <input
+                v-model="newPayroll.auto_populate"
+                type="checkbox"
+                class="h-4 w-4 rounded border-[var(--jl-border-strong)] accent-[var(--jl-accent)]"
+              />
               <span>{{ t('hr.payroll.fields.autoPopulate') }}</span>
             </label>
           </div>
@@ -1219,16 +1226,16 @@ const canCreateInCurrentView = computed(() => {
                   {{ row.employee_name }} <span class="font-mono text-[10px] text-[var(--jl-text-subtle)]">({{ row.employee_code }})</span>
                 </td>
                 <td class="px-2 py-1.5">
-                  <input v-model="row.base_salary" type="text" class="h-7 w-24 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 font-mono tabular-nums" />
+                  <UiInput v-model="row.base_salary" size="sm" class="w-24 font-mono tabular-nums" />
                 </td>
                 <td class="px-2 py-1.5">
-                  <input v-model="row.allowances" type="text" class="h-7 w-24 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 font-mono tabular-nums" />
+                  <UiInput v-model="row.allowances" size="sm" class="w-24 font-mono tabular-nums" />
                 </td>
                 <td class="px-2 py-1.5">
-                  <input v-model="row.advance_deductions" type="text" class="h-7 w-24 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 font-mono tabular-nums" />
+                  <UiInput v-model="row.advance_deductions" size="sm" class="w-24 font-mono tabular-nums" />
                 </td>
                 <td class="px-2 py-1.5">
-                  <input v-model="row.other_deductions" type="text" class="h-7 w-24 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 font-mono tabular-nums" />
+                  <UiInput v-model="row.other_deductions" size="sm" class="w-24 font-mono tabular-nums" />
                 </td>
                 <td class="px-3 py-1.5 text-right font-mono font-semibold tabular-nums">
                   {{
@@ -1287,10 +1294,11 @@ const canCreateInCurrentView = computed(() => {
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('hr.employees.fields.name') }}</label>
-            <select v-model="newClaim.employee_id" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-              <option value="">—</option>
-              <option v-for="e in employeeOptions" :key="e.id" :value="e.id">{{ e.name }} ({{ e.employee_code }})</option>
-            </select>
+            <UiSelect
+              :model-value="newClaim.employee_id || '__none__'"
+              :options="employeeSelectOptions"
+              @update:model-value="newClaim.employee_id = $event === '__none__' ? '' : $event"
+            />
           </div>
           <div class="space-y-1 sm:col-span-2">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('expenses.columns.title') }}</label>
@@ -1298,13 +1306,14 @@ const canCreateInCurrentView = computed(() => {
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('hr.claims.claimDate') }}</label>
-            <input v-model="newClaim.claim_date" type="date" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm" />
+            <UiInput v-model="newClaim.claim_date" type="date" />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('header.currency') }}</label>
-            <select v-model="newClaim.currency_code" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-              <option v-for="c in appStore.activeCurrencies" :key="c.code" :value="c.code">{{ c.code }} ({{ c.symbol }})</option>
-            </select>
+            <UiSelect
+              v-model="newClaim.currency_code"
+              :options="currencyOptions"
+            />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('expenses.columns.amount') }}</label>
@@ -1328,10 +1337,11 @@ const canCreateInCurrentView = computed(() => {
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('hr.employees.fields.name') }}</label>
-            <select v-model="newAdvance.employee_id" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-              <option value="">—</option>
-              <option v-for="e in employeeOptions" :key="e.id" :value="e.id">{{ e.name }} ({{ e.employee_code }})</option>
-            </select>
+            <UiSelect
+              :model-value="newAdvance.employee_id || '__none__'"
+              :options="employeeSelectOptions"
+              @update:model-value="newAdvance.employee_id = $event === '__none__' ? '' : $event"
+            />
           </div>
           <div class="space-y-1 sm:col-span-2">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('expenses.columns.title') }}</label>
@@ -1339,13 +1349,14 @@ const canCreateInCurrentView = computed(() => {
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('hr.advances.requestedDate') }}</label>
-            <input v-model="newAdvance.requested_date" type="date" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm" />
+            <UiInput v-model="newAdvance.requested_date" type="date" />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('header.currency') }}</label>
-            <select v-model="newAdvance.currency_code" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-              <option v-for="c in appStore.activeCurrencies" :key="c.code" :value="c.code">{{ c.code }} ({{ c.symbol }})</option>
-            </select>
+            <UiSelect
+              v-model="newAdvance.currency_code"
+              :options="currencyOptions"
+            />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('expenses.columns.amount') }}</label>
@@ -1369,30 +1380,38 @@ const canCreateInCurrentView = computed(() => {
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('hr.employees.fields.name') }}</label>
-            <select v-model="newLeave.employee_id" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-              <option value="">—</option>
-              <option v-for="e in employeeOptions" :key="e.id" :value="e.id">{{ e.name }} ({{ e.employee_code }})</option>
-            </select>
+            <UiSelect
+              :model-value="newLeave.employee_id || '__none__'"
+              :options="employeeSelectOptions"
+              @update:model-value="newLeave.employee_id = $event === '__none__' ? '' : $event"
+            />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('hr.leave.fields.leaveType') }}</label>
-            <select v-model="newLeave.leave_type" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-              <option value="ANNUAL">ANNUAL</option>
-              <option value="SICK">SICK</option>
-              <option value="UNPAID">UNPAID</option>
-            </select>
+            <UiSelect
+              :model-value="newLeave.leave_type"
+              :options="leaveTypeOptions"
+              @update:model-value="newLeave.leave_type = $event as CreateLeaveRequest['leave_type']"
+            />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('hr.leave.fields.daysCount') }}</label>
-            <input v-model.number="newLeave.days_count" type="number" min="0.5" step="0.5" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm font-mono tabular-nums" />
+            <UiInput
+              :model-value="String(newLeave.days_count)"
+              type="number"
+              min="0.5"
+              step="0.5"
+              class="font-mono tabular-nums"
+              @update:model-value="newLeave.days_count = Number($event) || 1"
+            />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('hr.leave.fields.startDate') }}</label>
-            <input v-model="newLeave.start_date" type="date" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm" />
+            <UiInput v-model="newLeave.start_date" type="date" />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('hr.leave.fields.endDate') }}</label>
-            <input v-model="newLeave.end_date" type="date" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm" />
+            <UiInput v-model="newLeave.end_date" type="date" />
           </div>
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('hr.advances.reason') }}</label>

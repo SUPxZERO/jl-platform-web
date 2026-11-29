@@ -108,16 +108,15 @@ async function handleProvision(): Promise<void> {
     @update:open="emit('update:open', $event)"
   >
     <template #metadata>
-      <div
+      <UiAlert
         v-if="errorMsg"
-        class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-      >
-        {{ errorMsg }}
-      </div>
+        variant="destructive"
+        :description="errorMsg"
+      />
 
       <div
         v-if="provisionedResult"
-        class="space-y-3 rounded-md border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200"
+        class="space-y-3 rounded-md border border-slate-300 bg-slate-50 p-4 text-xs text-slate-900"
       >
         <div class="flex items-center gap-2 font-semibold">
           <CheckCircle2 class="h-4 w-4" />
@@ -165,14 +164,16 @@ async function handleProvision(): Promise<void> {
           <div v-for="(dept, idx) in form.departments" :key="idx" class="flex items-center gap-2">
             <UiInput v-model="dept.code" placeholder="CODE" class="w-24 font-mono uppercase" />
             <UiInput v-model="dept.name" placeholder="Department Name" class="flex-1" />
-            <button
+            <UiButton
               v-if="form.departments.length > 1"
               type="button"
-              class="text-[var(--jl-text-subtle)] hover:text-red-600 cursor-pointer"
+              variant="ghost"
+              size="icon"
+              class="h-7 w-7 text-[var(--jl-text-subtle)] hover:text-[var(--jl-accent)]"
               @click="removeDepartmentRow(idx)"
             >
               <Trash2 class="h-3.5 w-3.5" />
-            </button>
+            </UiButton>
           </div>
         </div>
 

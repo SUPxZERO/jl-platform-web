@@ -142,10 +142,47 @@ const jobTabs = computed<ServerTableTab[]>(() => [
   { id: 'FAILED', label: t('imports.status.failed'), countKey: 'FAILED' },
 ])
 
-function statusVariant(status: ImportJob['status']): 'success' | 'warning' | 'destructive' {
-  if (status === 'COMMITTED') return 'success'
-  if (status === 'FAILED') return 'destructive'
-  return 'warning'
+function statusVariant(status: ImportJob['status']): 'default' | 'outline' | 'crimson' {
+  if (status === 'COMMITTED') return 'default'
+  if (status === 'FAILED') return 'crimson'
+  return 'outline'
+}
+
+const UNMAPPED_SENTINEL = '__UNMAPPED__'
+const AUTO_BUDGET_SENTINEL = '__AUTO__'
+
+const entityTypeOptions = computed(() => [
+  { value: 'PAYEE', label: t('imports.entities.payee') },
+  { value: 'BUDGET_LINE', label: t('imports.entities.budgetLine') },
+  { value: 'PAYMENT_REQUEST', label: t('imports.entities.paymentRequest') },
+])
+
+const budgetOptions = computed(() => [
+  { value: AUTO_BUDGET_SENTINEL, label: t('imports.fields.autoBudget') },
+  ...budgets.value.map((b) => ({
+    value: b.id,
+    label: `${b.code} — ${b.name} (FY ${b.fiscal_year})`,
+  })),
+])
+
+const sourceHeaderOptions = computed(() => [
+  { value: UNMAPPED_SENTINEL, label: `— ${t('imports.mapping.unmapped')} —` },
+  ...sourceHeaders.value.map((hdr) => ({ value: hdr, label: hdr })),
+])
+
+const selectedBudgetModel = computed({
+  get: () => selectedBudgetId.value || AUTO_BUDGET_SENTINEL,
+  set: (val: string) => {
+    selectedBudgetId.value = val === AUTO_BUDGET_SENTINEL ? '' : val
+  },
+})
+
+function getColumnMappingValue(key: string): string {
+  return columnMapping.value[key] || UNMAPPED_SENTINEL
+}
+
+function setColumnMappingValue(key: string, val: string): void {
+  columnMapping.value[key] = val === UNMAPPED_SENTINEL ? '' : val
 }
 
 const jobColumns = computed<ColumnDef<ImportJob, unknown>[]>(() => [
@@ -423,12 +460,12 @@ const canCommit = computed(() => {
           step === s.num
             ? 'border-[var(--jl-accent)] bg-[var(--jl-accent)]/10 text-[var(--jl-accent)]'
             : step > s.num
-              ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+              ? 'border-slate-300 bg-slate-100 text-slate-900'
               : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)]'
         "
       >
         <span
-          class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border text-[11px] font-mono font-semibold tabular-nums"
+          class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[11px] font-mono font-semibold tabular-nums"
           :class="
             step === s.num
               ? 'border-[var(--jl-accent)] bg-[var(--jl-accent)] text-white'
@@ -441,12 +478,11 @@ const canCommit = computed(() => {
       </div>
     </div>
 
-    <div
+    <UiAlert
       v-if="wizardError"
-      class="rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-    >
-      {{ wizardError }}
-    </div>
+      variant="destructive"
+      :description="wizardError"
+    />
 
     <!-- Step 1: Upload -->
     <div v-if="step === 1" class="jl-card rounded-lg p-5 space-y-5">
@@ -455,29 +491,21 @@ const canCommit = computed(() => {
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">
             {{ t('imports.fields.entityType') }}
           </label>
-          <select
-            v-model="entityType"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm text-[var(--jl-text)]"
-          >
-            <option value="PAYEE">{{ t('imports.entities.payee') }}</option>
-            <option value="BUDGET_LINE">{{ t('imports.entities.budgetLine') }}</option>
-            <option value="PAYMENT_REQUEST">{{ t('imports.entities.paymentRequest') }}</option>
-          </select>
+          <UiSelect
+            :model-value="entityType"
+            :options="entityTypeOptions"
+            @update:model-value="entityType = $event as ImportEntityType"
+          />
         </div>
 
         <div v-if="entityType === 'BUDGET_LINE'" class="space-y-1.5">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">
             {{ t('imports.fields.targetBudget') }}
           </label>
-          <select
-            v-model="selectedBudgetId"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm text-[var(--jl-text)]"
-          >
-            <option value="">{{ t('imports.fields.autoBudget') }}</option>
-            <option v-for="b in budgets" :key="b.id" :value="b.id">
-              {{ b.code }} — {{ b.name }} (FY {{ b.fiscal_year }})
-            </option>
-          </select>
+          <UiSelect
+            v-model="selectedBudgetModel"
+            :options="budgetOptions"
+          />
         </div>
       </div>
 
@@ -502,7 +530,7 @@ const canCommit = computed(() => {
 
         <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
           <label
-            class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-xs font-medium text-[var(--jl-text)] hover:bg-slate-50 dark:hover:bg-slate-800"
+            class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-xs font-medium text-[var(--jl-text)] hover:bg-slate-50"
           >
             <FileSpreadsheet class="h-3.5 w-3.5" />
             <span>{{ loadingPreview ? t('table.loading') : t('imports.actions.chooseFile') }}</span>
@@ -554,15 +582,13 @@ const canCommit = computed(() => {
                 </UiBadge>
               </td>
               <td class="px-3.5 py-2">
-                <select
-                  v-model="columnMapping[field.key]"
-                  class="h-8 w-full max-w-xs rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs text-[var(--jl-text)]"
-                >
-                  <option value="">— {{ t('imports.mapping.unmapped') }} —</option>
-                  <option v-for="hdr in sourceHeaders" :key="hdr" :value="hdr">
-                    {{ hdr }}
-                  </option>
-                </select>
+                <UiSelect
+                  :model-value="getColumnMappingValue(field.key)"
+                  :options="sourceHeaderOptions"
+                  size="sm"
+                  class="max-w-xs"
+                  @update:model-value="setColumnMappingValue(field.key, $event)"
+                />
               </td>
             </tr>
           </tbody>
@@ -592,7 +618,7 @@ const canCommit = computed(() => {
         </div>
         <div class="jl-card rounded-lg p-3.5">
           <div class="text-[11px] text-[var(--jl-text-subtle)]">{{ t('imports.summary.validRows') }}</div>
-          <div class="mt-1 text-xl font-semibold font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
+          <div class="mt-1 text-xl font-semibold font-mono tabular-nums text-slate-900">
             {{ previewResult.data.summary_json.valid_rows }}
           </div>
         </div>
@@ -600,7 +626,7 @@ const canCommit = computed(() => {
           <div class="text-[11px] text-[var(--jl-text-subtle)]">{{ t('imports.summary.errorRows') }}</div>
           <div
             class="mt-1 text-xl font-semibold font-mono tabular-nums"
-            :class="previewResult.data.summary_json.error_rows > 0 ? 'text-red-600 dark:text-red-400' : 'text-[var(--jl-text)]'"
+            :class="previewResult.data.summary_json.error_rows > 0 ? 'text-[var(--jl-accent)]' : 'text-[var(--jl-text)]'"
           >
             {{ previewResult.data.summary_json.error_rows }}
           </div>
@@ -609,7 +635,7 @@ const canCommit = computed(() => {
           <div class="text-[11px] text-[var(--jl-text-subtle)]">{{ t('imports.summary.duplicateWarnings') }}</div>
           <div
             class="mt-1 text-xl font-semibold font-mono tabular-nums"
-            :class="previewResult.data.summary_json.duplicate_rows > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-[var(--jl-text)]'"
+            :class="previewResult.data.summary_json.duplicate_rows > 0 ? 'text-[var(--jl-accent)]' : 'text-[var(--jl-text)]'"
           >
             {{ previewResult.data.summary_json.duplicate_rows }}
           </div>
@@ -633,7 +659,7 @@ const canCommit = computed(() => {
         v-if="previewResult.data.errors_json.length > 0"
         class="jl-card rounded-lg overflow-hidden"
       >
-        <div class="flex items-center gap-2 border-b border-[var(--jl-border)] bg-red-50/70 px-4 py-2.5 text-xs font-semibold text-red-800 dark:bg-red-950/30 dark:text-red-300">
+        <div class="flex items-center gap-2 border-b border-[var(--jl-border)] bg-[var(--jl-accent-soft)] px-4 py-2.5 text-xs font-semibold text-[var(--jl-accent)]">
           <AlertTriangle class="h-4 w-4" />
           {{ t('imports.summary.errorsTableTitle') }} ({{ previewResult.data.errors_json.length }})
         </div>
@@ -652,7 +678,7 @@ const canCommit = computed(() => {
                 <td class="px-3.5 py-2 font-mono tabular-nums">{{ err.row_number }}</td>
                 <td class="px-3.5 py-2 font-mono">{{ err.field }}</td>
                 <td class="px-3.5 py-2">
-                  <UiBadge :variant="err.code.includes('DUPLICATE') ? 'warning' : 'destructive'">
+                  <UiBadge :variant="err.code.includes('DUPLICATE') ? 'outline' : 'crimson'">
                     {{ err.code }}
                   </UiBadge>
                 </td>
@@ -714,7 +740,7 @@ const canCommit = computed(() => {
     <!-- Step 4: Committed -->
     <div v-if="step === 4 && previewResult" class="jl-card rounded-lg p-6 space-y-4">
       <div class="flex items-start gap-3">
-        <CheckCircle2 class="h-6 w-6 shrink-0 text-emerald-600" />
+        <CheckCircle2 class="h-6 w-6 shrink-0 text-slate-900" />
         <div class="space-y-1">
           <h2 class="text-base font-semibold text-[var(--jl-text)]">
             {{ t('imports.committed.title') }}

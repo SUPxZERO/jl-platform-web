@@ -3,14 +3,17 @@ import { onMounted } from 'vue'
 import { useAppStore } from '~/stores/app'
 
 const appStore = useAppStore()
-const { locale } = useI18n()
+const { locale, setLocale } = useI18n()
 
-onMounted(() => {
+onMounted(async () => {
   appStore.initPreferences()
+  void appStore.hydrateSession()
   if (typeof localStorage !== 'undefined') {
     const savedLocale = localStorage.getItem('jl_locale')
     if (savedLocale === 'km' || savedLocale === 'en') {
-      locale.value = savedLocale
+      if (locale.value !== savedLocale) {
+        await setLocale(savedLocale)
+      }
     }
   }
   if (typeof document !== 'undefined') {
@@ -23,4 +26,5 @@ onMounted(() => {
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
+  <UiToaster />
 </template>

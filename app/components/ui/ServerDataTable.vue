@@ -8,6 +8,7 @@ import {
   type ColumnDef,
 } from '@tanstack/vue-table'
 import {
+  AlertCircle,
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
@@ -195,9 +196,14 @@ function handleColumnSort(columnId: string, canSort: boolean): void {
   void props.tableQuery.setSort(columnId, nextDir)
 }
 
-function handlePageSizeChange(event: Event): void {
-  const target = event.target as HTMLSelectElement
-  const nextSize = Number.parseInt(target.value, 10)
+const pageSizeOptions = [
+  { value: '10', label: '10' },
+  { value: '20', label: '20' },
+  { value: '50', label: '50' },
+]
+
+function handlePageSizeChange(value: string): void {
+  const nextSize = Number.parseInt(value, 10)
   if (Number.isFinite(nextSize)) {
     void props.tableQuery.setPageSize(nextSize)
   }
@@ -232,11 +238,11 @@ const rangeEnd = computed(() => {
 </script>
 
 <template>
-  <div class="jl-card rounded-lg overflow-hidden">
+  <div class="jl-card rounded-lg overflow-hidden shadow-xs">
     <div
       v-if="props.tabs && props.tabs.length > 0"
       role="tablist"
-      class="flex flex-wrap items-center gap-1 border-b border-[var(--jl-border)] bg-[var(--jl-surface)]/60 px-4 pt-1.5"
+      class="flex flex-wrap items-center gap-1 border-b border-[var(--jl-border)] bg-[var(--jl-surface-muted)] px-4 pt-1.5"
     >
       <button
         v-for="tab in props.tabs"
@@ -255,7 +261,7 @@ const rangeEnd = computed(() => {
         <span>{{ tab.label }}</span>
         <span
           v-if="getTabCount(tab) !== undefined"
-          class="rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-1.5 py-0.5 text-[11px] leading-none font-medium text-[var(--jl-text-muted)] tabular-nums"
+          class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-1.5 py-0.5 text-[11px] leading-none font-medium text-[var(--jl-text-muted)] tabular-nums"
         >
           {{ getTabCount(tab) }}
         </span>
@@ -292,7 +298,7 @@ const rangeEnd = computed(() => {
 
     <div
       v-if="(props.presets && props.presets.length > 0) || Boolean(props.pageKey)"
-      class="flex flex-wrap items-center gap-1.5 border-b border-[var(--jl-border)] bg-[var(--jl-surface)]/40 px-4 py-2"
+      class="flex flex-wrap items-center gap-1.5 border-b border-[var(--jl-border)] bg-[var(--jl-surface-muted)] px-4 py-2"
     >
       <span class="mr-1 text-[11px] font-medium uppercase tracking-wide text-[var(--jl-text-subtle)]">
         {{ t('table.presets.label') }}
@@ -301,10 +307,10 @@ const rangeEnd = computed(() => {
         v-for="preset in props.presets ?? []"
         :key="preset.id"
         type="button"
-        class="inline-flex items-center rounded border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer"
+        class="inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer"
         :class="
           isPresetActive(preset.patch)
-            ? 'border-[var(--jl-accent)] bg-[var(--jl-accent)]/10 text-[var(--jl-accent)]'
+            ? 'border-[var(--jl-accent)] bg-[var(--jl-accent-soft)] text-[var(--jl-accent)]'
             : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)] hover:border-[var(--jl-border-strong)] hover:text-[var(--jl-text)]'
         "
         @click="props.tableQuery.updateQuery(preset.patch, { resetPage: true })"
@@ -315,10 +321,10 @@ const rangeEnd = computed(() => {
       <div
         v-for="saved in savedPresets"
         :key="saved.id"
-        class="inline-flex items-center rounded border transition-colors"
+        class="inline-flex items-center rounded-md border transition-colors"
         :class="
           isPresetActive(extractPresetPatch(saved.query_params_json))
-            ? 'border-[var(--jl-accent)] bg-[var(--jl-accent)]/10 text-[var(--jl-accent)]'
+            ? 'border-[var(--jl-accent)] bg-[var(--jl-accent-soft)] text-[var(--jl-accent)]'
             : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)] hover:border-[var(--jl-border-strong)]'
         "
       >
@@ -331,7 +337,7 @@ const rangeEnd = computed(() => {
         </button>
         <button
           type="button"
-          class="pr-1.5 text-[var(--jl-text-subtle)] hover:text-red-600 cursor-pointer"
+          class="pr-1.5 text-[var(--jl-text-subtle)] hover:text-[var(--jl-accent)] cursor-pointer"
           :aria-label="t('table.presets.delete')"
           :disabled="savePresetBusy"
           @click.stop="handleDeletePreset(saved.id)"
@@ -344,7 +350,7 @@ const rangeEnd = computed(() => {
         <button
           v-if="!savePresetOpen"
           type="button"
-          class="inline-flex items-center gap-1 rounded border border-dashed border-[var(--jl-border-strong)] bg-[var(--jl-card)] px-2 py-1 text-xs font-medium text-[var(--jl-text-muted)] hover:text-[var(--jl-text)] cursor-pointer"
+          class="inline-flex items-center gap-1 rounded-md border border-dashed border-[var(--jl-border-strong)] bg-[var(--jl-card)] px-2 py-1 text-xs font-medium text-[var(--jl-text-muted)] hover:text-[var(--jl-text)] cursor-pointer"
           @click="savePresetOpen = true"
         >
           <BookmarkPlus class="h-3 w-3" />
@@ -356,26 +362,28 @@ const rangeEnd = computed(() => {
           class="inline-flex flex-wrap items-center gap-1.5"
           @submit.prevent="handleSavePreset"
         >
-          <input
+          <UiInput
             v-model="savePresetName"
-            type="text"
+            size="sm"
             :placeholder="t('table.presets.namePlaceholder')"
-            class="h-7 w-36 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs text-[var(--jl-text)]"
+            class="w-36"
           />
           <label class="inline-flex items-center gap-1 text-[11px] text-[var(--jl-text-muted)]">
-            <input v-model="savePresetShared" type="checkbox" />
+            <input v-model="savePresetShared" type="checkbox" class="accent-[var(--jl-accent)]" />
             {{ t('table.presets.shared') }}
           </label>
           <UiButton type="submit" size="sm" :disabled="savePresetBusy || !savePresetName.trim()">
             {{ t('table.presets.saveButton') }}
           </UiButton>
-          <button
+          <UiButton
             type="button"
-            class="inline-flex h-7 w-7 items-center justify-center rounded border border-[var(--jl-border)] text-[var(--jl-text-subtle)] cursor-pointer"
+            size="icon"
+            variant="outline"
+            class="h-8 w-8"
             @click="savePresetOpen = false"
           >
-            <X class="h-3 w-3" />
-          </button>
+            <X class="h-3.5 w-3.5" />
+          </UiButton>
         </form>
       </template>
     </div>
@@ -447,25 +455,23 @@ const rangeEnd = computed(() => {
           </tr>
 
           <tr v-else-if="props.isError">
-            <td
-              :colspan="totalColumnCount"
-              class="px-4 py-10 text-center text-xs text-red-600 dark:text-red-400"
-            >
-              <div class="flex flex-col items-center gap-2">
-                <span>{{ t('table.error') }}</span>
-                <UiButton size="sm" variant="outline" @click="emit('retry')">
-                  {{ t('table.retry') }}
-                </UiButton>
-              </div>
+            <td :colspan="totalColumnCount" class="p-4">
+              <UiEmptyState compact :title="t('table.error')">
+                <template #icon>
+                  <AlertCircle class="h-4 w-4 text-[var(--jl-accent)]" />
+                </template>
+                <template #action>
+                  <UiButton size="sm" variant="outline" @click="emit('retry')">
+                    {{ t('table.retry') }}
+                  </UiButton>
+                </template>
+              </UiEmptyState>
             </td>
           </tr>
 
           <tr v-else-if="table.getRowModel().rows.length === 0">
-            <td
-              :colspan="totalColumnCount"
-              class="px-4 py-10 text-center text-xs text-[var(--jl-text-subtle)]"
-            >
-              {{ t('table.empty') }}
+            <td :colspan="totalColumnCount" class="p-4">
+              <UiEmptyState compact :title="t('table.empty')" />
             </td>
           </tr>
 
@@ -473,7 +479,7 @@ const rangeEnd = computed(() => {
             v-for="row in table.getRowModel().rows"
             v-else
             :key="row.id"
-            class="group transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer"
+            class="group transition-colors hover:bg-[var(--jl-surface-muted)] cursor-pointer"
             @click="emit('row-click', row.original)"
           >
             <td
@@ -487,12 +493,12 @@ const rangeEnd = computed(() => {
               />
             </td>
             <td
-              class="sticky right-0 z-[1] whitespace-nowrap border-l border-[var(--jl-border)] bg-[var(--jl-card)] px-4 py-2 text-right transition-colors group-hover:bg-slate-50 dark:group-hover:bg-slate-800/60"
+              class="sticky right-0 z-[1] whitespace-nowrap border-l border-[var(--jl-border)] bg-[var(--jl-card)] px-4 py-2 text-right transition-colors group-hover:bg-[var(--jl-surface-muted)]"
             >
               <UiButton
                 size="sm"
                 variant="ghost"
-                class="h-7 px-2 text-xs font-medium text-[var(--jl-accent)] hover:bg-[var(--jl-accent)]/10 hover:text-[var(--jl-accent)]"
+                class="h-7 px-2 text-xs font-medium text-[var(--jl-accent)] hover:bg-[var(--jl-accent-soft)] hover:text-[var(--jl-accent)]"
                 @click.stop="emit('row-click', row.original)"
               >
                 <Eye class="h-3.5 w-3.5" />
@@ -515,15 +521,13 @@ const rangeEnd = computed(() => {
       <div class="flex items-center gap-3">
         <label class="inline-flex items-center gap-1.5">
           <span>{{ t('table.rowsPerPage') }}</span>
-          <select
-            :value="props.meta.pageSize"
-            class="h-7 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-1.5 text-xs tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--jl-ring)]"
-            @change="handlePageSizeChange"
-          >
-            <option value="10">10</option>
-            <option value="20">20</option>
-            <option value="50">50</option>
-          </select>
+          <UiSelect
+            :model-value="String(props.meta.pageSize)"
+            :options="pageSizeOptions"
+            size="sm"
+            class="w-20 tabular-nums"
+            @update:model-value="handlePageSizeChange"
+          />
         </label>
 
         <div class="flex items-center gap-1.5 tabular-nums">

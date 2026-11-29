@@ -17,12 +17,10 @@ import {
   LayoutDashboard,
   LogOut,
   MonitorCog,
-  Moon,
   PieChart,
   Receipt,
   Settings2,
   ShieldCheck,
-  Sun,
   UploadCloud,
   Users,
 } from 'lucide-vue-next'
@@ -30,11 +28,18 @@ import {
   useAppStore,
   type CurrencyDisplayMode,
   type DepartmentFilter,
+  type UserRole,
 } from '~/stores/app'
 import { useLocaleSwitcher } from '~/composables/useLocaleShortcut'
 import { dispatchShortcutEvent } from '~/composables/useShortcuts'
-import { useApiClient, type InAppNotification } from '~/composables/useApiClient'
+import {
+  DEV_ROLE_PRESETS,
+  postDevLogin,
+  useApiClient,
+  type InAppNotification,
+} from '~/composables/useApiClient'
 
+const isDev = import.meta.dev
 const route = useRoute()
 const router = useRouter()
 const appStore = useAppStore()
@@ -45,6 +50,32 @@ const { locale, toggleLocale } = useLocaleSwitcher()
 const notificationsOpen = ref(false)
 const alerts = ref<InAppNotification[]>([])
 const unreadAlertsCount = ref(0)
+const roleSwitching = ref(false)
+
+const devRoleSelectOptions = computed(() =>
+  DEV_ROLE_PRESETS.map((preset) => ({
+    value: preset.role,
+    label: t(`auth.roles.${preset.role}.label`),
+  })),
+)
+
+async function handleDevRoleSwitch(nextRole: string): Promise<void> {
+  const preset = DEV_ROLE_PRESETS.find((item) => item.role === (nextRole as UserRole))
+  if (!preset || roleSwitching.value) return
+  roleSwitching.value = true
+  try {
+    const { data } = await postDevLogin({
+      email: preset.email,
+      role: preset.role,
+    })
+    if (data) {
+      appStore.applyAuthSession(data)
+      void loadAlerts()
+    }
+  } finally {
+    roleSwitching.value = false
+  }
+}
 
 async function loadAlerts(): Promise<void> {
   try {
@@ -140,11 +171,21 @@ const currentBreadcrumb = computed(() => {
   return match?.label ?? path.replace('/', '')
 })
 
+const departmentSelectOptions = computed(() =>
+  departmentOptions.value.map((d) => ({ value: d.id, label: d.label })),
+)
+
+const companySelectOptions = computed(() =>
+  appStore.companies.map((c) => ({ value: c.id, label: c.name })),
+)
+
+const currencySelectOptions = computed(() =>
+  currencyModes.value.map((m) => ({ value: m.id, label: m.label })),
+)
+
 const DEPT_SYNCED_ROUTES = new Set(['/', '/budget', '/expenses', '/payments', '/hr', '/it', '/plan', '/projects', '/schedule'])
 
-function handleDepartmentChange(event: Event): void {
-  const target = event.target as HTMLSelectElement
-  const nextDept = target.value
+function handleDepartmentChange(nextDept: string): void {
   appStore.setDepartment(nextDept)
   if (DEPT_SYNCED_ROUTES.has(route.path)) {
     void router.replace({
@@ -155,16 +196,6 @@ function handleDepartmentChange(event: Event): void {
       },
     })
   }
-}
-
-function handleCompanyChange(event: Event): void {
-  const target = event.target as HTMLSelectElement
-  appStore.setCompany(target.value)
-}
-
-function handleCurrencySelectChange(event: Event): void {
-  const target = event.target as HTMLSelectElement
-  appStore.setCurrency(target.value)
 }
 
 async function handleSignOut(): Promise<void> {
@@ -194,26 +225,7 @@ function handleGlobalKeydown(event: KeyboardEvent): void {
 
 onMounted(() => {
   window.addEventListener('keydown', handleGlobalKeydown)
-  void api.GET('/api/v1/auth/session').then(({ data }) => {
-    if (data) {
-      appStore.setCompanyProfile({
-        id: data.company.id,
-        name: data.company.name,
-        legalName: data.company.legal_name,
-        accentColor: data.company.accent_color,
-        baseCurrency: appStore.baseCurrencyCode,
-        logoUrl: data.company.logo_url,
-      })
-      appStore.setUser({
-        id: data.user.id,
-        email: data.user.email,
-        name: data.user.name,
-        role: data.membership.role,
-        twoFactorEnabled: data.user.totp_enabled,
-        preferredLocale: data.user.preferred_locale,
-      })
-    }
-  }).catch(() => {})
+  void appStore.hydrateSession()
 
   void api.GET('/api/v1/currencies', {
     params: { query: { pageSize: 50, tab: 'ACTIVE' } },
@@ -276,25 +288,19 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <select
+          <UiSelect
             :aria-label="t('app.companySwitcher')"
-            :value="appStore.activeCompanyId"
-            class="mt-2.5 h-8 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] px-2 text-xs font-medium text-[var(--jl-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--jl-ring)]"
-            @change="handleCompanyChange"
-          >
-            <option
-              v-for="company in appStore.companies"
-              :key="company.id"
-              :value="company.id"
-            >
-              {{ company.name }}
-            </option>
-          </select>
+            :model-value="appStore.activeCompanyId"
+            :options="companySelectOptions"
+            size="sm"
+            class="mt-2.5"
+            @update:model-value="appStore.setCompany($event)"
+          />
         </div>
 
         <button
           type="button"
-          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--jl-border)] text-[var(--jl-text-muted)] hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--jl-border)] text-[var(--jl-text-muted)] hover:bg-[var(--jl-surface-elevated)] hover:text-[var(--jl-text)] cursor-pointer"
           :title="
             appStore.sidebarCollapsed
               ? t('nav.expandSidebar')
@@ -335,19 +341,12 @@ onBeforeUnmount(() => {
           >
             {{ t('nav.departments') }}
           </label>
-          <select
-            :value="appStore.activeDepartment"
-            class="h-8 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs text-[var(--jl-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--jl-ring)]"
-            @change="handleDepartmentChange"
-          >
-            <option
-              v-for="dept in departmentOptions"
-              :key="dept.id"
-              :value="dept.id"
-            >
-              {{ dept.label }}
-            </option>
-          </select>
+          <UiSelect
+            :model-value="appStore.activeDepartment"
+            :options="departmentSelectOptions"
+            size="sm"
+            @update:model-value="handleDepartmentChange"
+          />
         </div>
 
         <nav class="space-y-1">
@@ -356,8 +355,8 @@ onBeforeUnmount(() => {
             class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors"
             :class="
               route.path === '/'
-                ? 'bg-[#B3202F]/10 text-[#B3202F] dark:bg-[#B3202F]/20 dark:text-red-300'
-                : 'text-[var(--jl-text-muted)] hover:bg-slate-100 hover:text-[var(--jl-text)] dark:hover:bg-slate-800'
+                ? 'bg-[var(--jl-accent-soft)] text-[var(--jl-accent)]'
+                : 'text-[var(--jl-text-muted)] hover:bg-[var(--jl-surface-elevated)] hover:text-[var(--jl-text)]'
             "
           >
             <LayoutDashboard class="h-4 w-4 shrink-0" />
@@ -380,8 +379,8 @@ onBeforeUnmount(() => {
             class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors"
             :class="
               route.path === item.to
-                ? 'bg-[#B3202F]/10 text-[#B3202F] dark:bg-[#B3202F]/20 dark:text-red-300'
-                : 'text-[var(--jl-text-muted)] hover:bg-slate-100 hover:text-[var(--jl-text)] dark:hover:bg-slate-800'
+                ? 'bg-[var(--jl-accent-soft)] text-[var(--jl-accent)]'
+                : 'text-[var(--jl-text-muted)] hover:bg-[var(--jl-surface-elevated)] hover:text-[var(--jl-text)]'
             "
           >
             <component :is="item.icon" class="h-4 w-4 shrink-0" />
@@ -406,8 +405,8 @@ onBeforeUnmount(() => {
             class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors"
             :class="
               route.path === item.to
-                ? 'bg-[#B3202F]/10 text-[#B3202F] dark:bg-[#B3202F]/20 dark:text-red-300'
-                : 'text-[var(--jl-text-muted)] hover:bg-slate-100 hover:text-[var(--jl-text)] dark:hover:bg-slate-800'
+                ? 'bg-[var(--jl-accent-soft)] text-[var(--jl-accent)]'
+                : 'text-[var(--jl-text-muted)] hover:bg-[var(--jl-surface-elevated)] hover:text-[var(--jl-text)]'
             "
           >
             <component :is="item.icon" class="h-4 w-4 shrink-0" />
@@ -424,7 +423,7 @@ onBeforeUnmount(() => {
           class="flex items-center justify-between text-[11px] text-[var(--jl-text-subtle)]"
         >
           <span class="flex items-center gap-1.5">
-            <Building2 class="h-3.5 w-3.5 text-[var(--jl-gold)]" />
+            <Building2 class="h-3.5 w-3.5 text-[var(--jl-accent)]" />
             {{ appStore.baseCurrencyCode }}
           </span>
           <span class="font-mono">M4</span>
@@ -456,7 +455,7 @@ onBeforeUnmount(() => {
               v-for="mode in currencyModes"
               :key="mode.id"
               type="button"
-              class="rounded px-2 py-1 font-medium transition-colors cursor-pointer"
+              class="rounded-md px-2 py-1 font-medium transition-colors cursor-pointer"
               :class="
                 appStore.activeCurrency === mode.id
                   ? 'bg-[var(--jl-card)] text-[var(--jl-text)] border border-[var(--jl-border)]'
@@ -468,20 +467,26 @@ onBeforeUnmount(() => {
             </button>
           </div>
 
-          <select
+          <UiSelect
             :aria-label="t('header.currency')"
-            :value="appStore.activeCurrency"
-            class="md:hidden h-8 rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] px-2 text-xs font-medium text-[var(--jl-text)]"
-            @change="handleCurrencySelectChange"
-          >
-            <option
-              v-for="mode in currencyModes"
-              :key="mode.id"
-              :value="mode.id"
-            >
-              {{ mode.label }}
-            </option>
-          </select>
+            :model-value="appStore.activeCurrency"
+            :options="currencySelectOptions"
+            size="sm"
+            class="md:hidden w-28"
+            @update:model-value="appStore.setCurrency($event)"
+          />
+
+          <UiSelect
+            v-if="isDev"
+            :aria-label="t('header.quickRoleSwitcher')"
+            :model-value="appStore.user?.role"
+            :placeholder="t('header.quickRoleSwitcher')"
+            :options="devRoleSelectOptions"
+            :disabled="roleSwitching"
+            size="sm"
+            class="w-36 border-dashed"
+            @update:model-value="handleDevRoleSwitch"
+          />
 
           <UiButton
             variant="outline"
@@ -491,17 +496,6 @@ onBeforeUnmount(() => {
           >
             <Languages class="h-3.5 w-3.5" />
             <span class="font-semibold uppercase">{{ locale }}</span>
-          </UiButton>
-
-          <UiButton
-            variant="outline"
-            size="icon"
-            :title="t('header.themeToggle')"
-            :aria-label="t('header.themeToggle')"
-            @click="appStore.toggleTheme()"
-          >
-            <Sun v-if="appStore.theme === 'dark'" class="h-4 w-4" />
-            <Moon v-else class="h-4 w-4" />
           </UiButton>
 
           <div class="relative">
@@ -522,7 +516,7 @@ onBeforeUnmount(() => {
             </UiButton>
             <div
               v-if="notificationsOpen"
-              class="absolute right-0 mt-2 w-80 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] p-2 text-xs text-[var(--jl-text-muted)] shadow-sm"
+              class="absolute right-0 mt-2 w-80 rounded-lg border border-[var(--jl-border)] bg-[var(--jl-card)] p-2 text-xs text-[var(--jl-text-muted)] shadow-lg"
             >
               <div class="flex items-center justify-between border-b border-[var(--jl-border)] px-2 py-1.5">
                 <span class="font-semibold text-[var(--jl-text)]">{{ t('header.notifications') }}</span>
@@ -534,20 +528,23 @@ onBeforeUnmount(() => {
                   {{ t('it.alerts.viewAll') }}
                 </NuxtLink>
               </div>
-              <div v-if="alerts.length === 0" class="px-2 py-4 text-center">
-                {{ t('header.noNotifications') }}
-              </div>
+              <UiEmptyState
+                v-if="alerts.length === 0"
+                compact
+                :title="t('header.noNotifications')"
+                class="mt-2"
+              />
               <div v-else class="max-h-72 divide-y divide-[var(--jl-border)] overflow-y-auto">
                 <button
                   v-for="alert in alerts"
                   :key="alert.id"
                   type="button"
-                  class="flex w-full flex-col gap-0.5 px-2 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer"
+                  class="flex w-full flex-col gap-0.5 rounded-md px-2 py-2 text-left hover:bg-[var(--jl-surface-muted)] cursor-pointer"
                   @click="markAlertRead(alert)"
                 >
                   <div class="flex items-center justify-between gap-2">
                     <span class="font-medium text-[var(--jl-text)] truncate">{{ alert.title }}</span>
-                    <UiBadge :variant="alert.severity === 'CRITICAL' ? 'destructive' : 'warning'">
+                    <UiBadge :variant="alert.severity === 'CRITICAL' ? 'crimson' : 'accent'">
                       {{ alert.severity }}
                     </UiBadge>
                   </div>
@@ -563,7 +560,7 @@ onBeforeUnmount(() => {
             v-if="appStore.user"
             class="hidden sm:flex items-center gap-2 border-l border-[var(--jl-border)] pl-3"
           >
-            <UiBadge :variant="appStore.user.twoFactorEnabled ? 'success' : 'warning'">
+            <UiBadge :variant="appStore.user.twoFactorEnabled ? 'outline' : 'accent'">
               <ShieldCheck class="h-3 w-3" />
               {{
                 appStore.user.twoFactorEnabled
@@ -595,8 +592,8 @@ onBeforeUnmount(() => {
       >
         <NuxtLink
           to="/"
-          class="shrink-0 rounded px-2.5 py-1 font-medium"
-          :class="route.path === '/' ? 'bg-[#B3202F]/10 text-[#B3202F]' : 'text-[var(--jl-text-muted)]'"
+          class="shrink-0 rounded-md px-2.5 py-1 font-medium"
+          :class="route.path === '/' ? 'bg-[var(--jl-accent-soft)] text-[var(--jl-accent)]' : 'text-[var(--jl-text-muted)]'"
         >
           {{ t('nav.overview') }}
         </NuxtLink>
@@ -604,8 +601,8 @@ onBeforeUnmount(() => {
           v-for="item in workspaceLinks"
           :key="item.to"
           :to="item.to"
-          class="shrink-0 rounded px-2.5 py-1 font-medium"
-          :class="route.path === item.to ? 'bg-[#B3202F]/10 text-[#B3202F]' : 'text-[var(--jl-text-muted)]'"
+          class="shrink-0 rounded-md px-2.5 py-1 font-medium"
+          :class="route.path === item.to ? 'bg-[var(--jl-accent-soft)] text-[var(--jl-accent)]' : 'text-[var(--jl-text-muted)]'"
         >
           {{ item.label }}
         </NuxtLink>

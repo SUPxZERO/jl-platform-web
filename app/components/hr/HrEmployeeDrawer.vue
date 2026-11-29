@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Edit3, FileText, Lock, Save, UploadCloud, Eye } from 'lucide-vue-next'
+import type { SelectOption } from '~/components/ui/Select.vue'
 import { useAppStore } from '~/stores/app'
 import {
   extractApiError,
@@ -123,13 +124,28 @@ watch(
 
 function statusVariant(
   status: string,
-): 'success' | 'warning' | 'destructive' | 'gold' | 'default' {
-  if (status === 'ACTIVE') return 'success'
-  if (status === 'ON_LEAVE') return 'gold'
-  if (status === 'SUSPENDED') return 'warning'
-  if (status === 'TERMINATED') return 'destructive'
-  return 'default'
+): 'default' | 'outline' | 'muted' | 'crimson' {
+  if (status === 'ACTIVE') return 'default'
+  if (status === 'ON_LEAVE') return 'outline'
+  if (status === 'SUSPENDED') return 'muted'
+  if (status === 'TERMINATED') return 'crimson'
+  return 'muted'
 }
+
+const departmentOptions = computed<SelectOption[]>(() =>
+  appStore.departments.map((d) => ({ value: d.id, label: `${d.name} (${d.code})` })),
+)
+
+const employeeStatusOptions: SelectOption[] = [
+  { value: 'ACTIVE', label: 'ACTIVE' },
+  { value: 'ON_LEAVE', label: 'ON_LEAVE' },
+  { value: 'SUSPENDED', label: 'SUSPENDED' },
+  { value: 'TERMINATED', label: 'TERMINATED' },
+]
+
+const currencyOptions = computed<SelectOption[]>(() =>
+  appStore.activeCurrencies.map((c) => ({ value: c.code, label: `${c.code} (${c.symbol})` })),
+)
 
 async function handleSaveEdit(): Promise<void> {
   if (!detail.value) return
@@ -270,19 +286,17 @@ function isImageUrl(keyOrUrl: string): boolean {
         {{ t('table.loading') }}
       </div>
 
-      <div
+      <UiAlert
         v-if="actionError"
-        class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-      >
-        {{ actionError }}
-      </div>
+        variant="destructive"
+        :description="actionError"
+      />
 
-      <div
+      <UiAlert
         v-if="actionSuccess"
-        class="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-      >
-        {{ actionSuccess }}
-      </div>
+        variant="accent"
+        :description="actionSuccess"
+      />
 
       <template v-if="detail">
         <!-- Edit Mode -->
@@ -304,28 +318,20 @@ function isImageUrl(keyOrUrl: string): boolean {
               <label class="block text-xs font-medium text-[var(--jl-text-muted)]">
                 {{ t('nav.departments') }}
               </label>
-              <select
+              <UiSelect
                 v-model="editForm.department_id"
-                class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-              >
-                <option v-for="d in appStore.departments" :key="d.id" :value="d.id">
-                  {{ d.name }} ({{ d.code }})
-                </option>
-              </select>
+                :options="departmentOptions"
+              />
             </div>
             <div class="space-y-1">
               <label class="block text-xs font-medium text-[var(--jl-text-muted)]">
                 {{ t('table.columns.status') }}
               </label>
-              <select
-                v-model="editForm.status"
-                class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-              >
-                <option value="ACTIVE">ACTIVE</option>
-                <option value="ON_LEAVE">ON_LEAVE</option>
-                <option value="SUSPENDED">SUSPENDED</option>
-                <option value="TERMINATED">TERMINATED</option>
-              </select>
+              <UiSelect
+                :model-value="editForm.status"
+                :options="employeeStatusOptions"
+                @update:model-value="editForm.status = $event as NonNullable<UpdateEmployeeRequest['status']>"
+              />
             </div>
             <div class="space-y-1">
               <label class="block text-xs font-medium text-[var(--jl-text-muted)]">
@@ -343,11 +349,7 @@ function isImageUrl(keyOrUrl: string): boolean {
               <label class="block text-xs font-medium text-[var(--jl-text-muted)]">
                 {{ t('hr.employees.fields.hireDate') }}
               </label>
-              <input
-                v-model="editForm.hire_date"
-                type="date"
-                class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-              />
+              <UiInput v-model="editForm.hire_date" type="date" />
             </div>
 
             <template v-if="!detail.salary_redacted">
@@ -361,14 +363,10 @@ function isImageUrl(keyOrUrl: string): boolean {
                 <label class="block text-xs font-medium text-[var(--jl-text-muted)]">
                   {{ t('header.currency') }}
                 </label>
-                <select
+                <UiSelect
                   v-model="editForm.currency_code"
-                  class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-                >
-                  <option v-for="c in appStore.activeCurrencies" :key="c.code" :value="c.code">
-                    {{ c.code }} ({{ c.symbol }})
-                  </option>
-                </select>
+                  :options="currencyOptions"
+                />
               </div>
               <div class="space-y-1">
                 <label class="block text-xs font-medium text-[var(--jl-text-muted)]">
@@ -433,7 +431,7 @@ function isImageUrl(keyOrUrl: string): boolean {
               <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--jl-text-subtle)]">
                 {{ t('hr.employees.compensationTitle') }}
               </h3>
-              <UiBadge v-if="detail.salary_redacted || detail.base_salary === null" variant="warning">
+              <UiBadge v-if="detail.salary_redacted || detail.base_salary === null" variant="outline">
                 <Lock class="h-3 w-3" />
                 {{ t('hr.employees.redactedBadge') }}
               </UiBadge>
@@ -481,7 +479,7 @@ function isImageUrl(keyOrUrl: string): boolean {
               <span class="text-xs font-semibold text-[var(--jl-text)]">
                 {{ t('hr.employees.docContract') }}
               </span>
-              <UiBadge :variant="detail.contract_doc_key ? 'success' : 'default'">
+              <UiBadge :variant="detail.contract_doc_key ? 'accent' : 'muted'">
                 {{ detail.contract_doc_key ? t('hr.employees.docUploaded') : t('hr.employees.docMissing') }}
               </UiBadge>
             </div>
@@ -521,7 +519,7 @@ function isImageUrl(keyOrUrl: string): boolean {
               <span class="text-xs font-semibold text-[var(--jl-text)]">
                 {{ t('hr.employees.docNationalId') }}
               </span>
-              <UiBadge :variant="detail.id_doc_key ? 'success' : 'default'">
+              <UiBadge :variant="detail.id_doc_key ? 'accent' : 'muted'">
                 {{ detail.id_doc_key ? t('hr.employees.docUploaded') : t('hr.employees.docMissing') }}
               </UiBadge>
             </div>
@@ -575,13 +573,13 @@ function isImageUrl(keyOrUrl: string): boolean {
             v-if="isImageUrl(previewDoc.key)"
             :src="previewDoc.url"
             :alt="previewDoc.docType"
-            class="max-h-96 w-full rounded border border-[var(--jl-border)] object-contain bg-white"
+            class="max-h-96 w-full rounded-md border border-[var(--jl-border)] object-contain bg-white"
           />
           <iframe
             v-else
             :src="previewDoc.url"
             title="Employee Document Preview"
-            class="h-96 w-full rounded border border-[var(--jl-border)] bg-white"
+            class="h-96 w-full rounded-md border border-[var(--jl-border)] bg-white"
           />
         </div>
         <div

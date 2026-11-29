@@ -172,8 +172,8 @@ function formatLineAmount(baseAmount: string, row: BudgetLine): string {
   return formatMoney(resolved.amount, resolved.currencyCode, appStore.currencies)
 }
 
-function guardrailVariant(mode: string): 'warning' | 'destructive' {
-  return mode === 'HARD_BLOCK' ? 'destructive' : 'warning'
+function guardrailVariant(mode: string): 'accent' | 'crimson' {
+  return mode === 'HARD_BLOCK' ? 'crimson' : 'accent'
 }
 
 const lineTabs = computed<ServerTableTab[]>(() => [
@@ -264,7 +264,7 @@ const lineColumns = computed<ColumnDef<BudgetLine, unknown>[]>(() => [
         'span',
         {
           class: `block text-right font-mono text-xs font-semibold tabular-nums ${
-            avail <= 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'
+            avail <= 0 ? 'text-[var(--jl-accent)]' : 'text-[var(--jl-text)]'
           }`,
         },
         formatLineAmount(row.original.available_base, row.original),
@@ -324,7 +324,7 @@ const budgetColumns = computed<ColumnDef<Budget, unknown>[]>(() => [
     cell: ({ row }) =>
       h(
         UiBadge,
-        { variant: row.original.status === 'APPROVED' ? 'success' : 'default' },
+        { variant: row.original.status === 'APPROVED' ? 'default' : 'muted' },
         () => row.original.status,
       ),
   },
@@ -363,7 +363,7 @@ const transferColumns = computed<ColumnDef<BudgetTransfer, unknown>[]>(() => [
     cell: ({ row }) =>
       h(
         UiBadge,
-        { variant: row.original.status === 'APPROVED' ? 'success' : 'default' },
+        { variant: row.original.status === 'APPROVED' ? 'default' : 'muted' },
         () => row.original.status,
       ),
   },
@@ -543,96 +543,81 @@ function openTransferFromLine(line: BudgetLine): void {
             {{ t('imports.quickBudget') }}
           </UiButton>
         </NuxtLink>
-        <UiButton variant="outline" size="md" @click="openModal('transfer')">
-          <ArrowRightLeft class="h-4 w-4" />
-          {{ t('budget.actions.transfer') }}
-        </UiButton>
-        <UiButton variant="outline" size="md" @click="openModal('create-line')">
-          <Plus class="h-4 w-4" />
-          {{ t('budget.actions.newLine') }}
-        </UiButton>
-        <UiButton variant="default" size="md" @click="openModal('create-budget')">
-          <Plus class="h-4 w-4" />
-          {{ t('budget.actions.newBudget') }}
-        </UiButton>
+
+        <template v-if="viewMode === 'lines'">
+          <UiButton variant="outline" size="md" @click="openModal('transfer')">
+            <ArrowRightLeft class="h-4 w-4" />
+            {{ t('budget.actions.transfer') }}
+          </UiButton>
+          <UiButton variant="default" size="md" @click="openModal('create-line')">
+            <Plus class="h-4 w-4" />
+            {{ t('budget.actions.newLine') }}
+          </UiButton>
+        </template>
+
+        <template v-else-if="viewMode === 'budgets'">
+          <UiButton variant="default" size="md" @click="openModal('create-budget')">
+            <Plus class="h-4 w-4" />
+            {{ t('budget.actions.newBudget') }}
+          </UiButton>
+        </template>
+
+        <template v-else-if="viewMode === 'transfers'">
+          <UiButton variant="outline" size="md" @click="openModal('create-line')">
+            <Plus class="h-4 w-4" />
+            {{ t('budget.actions.newLine') }}
+          </UiButton>
+          <UiButton variant="default" size="md" @click="openModal('transfer')">
+            <ArrowRightLeft class="h-4 w-4" />
+            {{ t('budget.actions.transfer') }}
+          </UiButton>
+        </template>
+
+        <template v-else>
+          <UiButton variant="default" size="md" @click="openModal('create-budget')">
+            <Plus class="h-4 w-4" />
+            {{ t('budget.actions.newBudget') }}
+          </UiButton>
+        </template>
       </div>
     </div>
 
     <!-- View Mode Switcher & Budget Filter -->
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="inline-flex rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] p-0.5 text-xs">
-        <button
-          type="button"
-          class="rounded px-3 py-1.5 font-medium cursor-pointer"
-          :class="
-            viewMode === 'lines'
-              ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-              : 'text-[var(--jl-text-muted)]'
-          "
-          @click="viewMode = 'lines'"
-        >
-          {{ t('budget.views.lines') }}
-        </button>
-        <button
-          type="button"
-          class="rounded px-3 py-1.5 font-medium cursor-pointer"
-          :class="
-            viewMode === 'budgets'
-              ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-              : 'text-[var(--jl-text-muted)]'
-          "
-          @click="viewMode = 'budgets'"
-        >
-          {{ t('budget.views.budgets') }}
-        </button>
-        <button
-          type="button"
-          class="rounded px-3 py-1.5 font-medium cursor-pointer"
-          :class="
-            viewMode === 'transfers'
-              ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-              : 'text-[var(--jl-text-muted)]'
-          "
-          @click="viewMode = 'transfers'"
-        >
-          {{ t('budget.views.transfers') }}
-        </button>
-        <button
-          type="button"
-          class="rounded px-3 py-1.5 font-medium cursor-pointer"
-          :class="
-            viewMode === 'forecast'
-              ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-              : 'text-[var(--jl-text-muted)]'
-          "
-          @click="viewMode = 'forecast'"
-        >
-          {{ t('forecast.tabLabel') }}
-        </button>
-      </div>
+      <UiTabs
+        :model-value="viewMode"
+        variant="pill"
+        :tabs="[
+          { id: 'lines', label: t('budget.views.lines') },
+          { id: 'budgets', label: t('budget.views.budgets') },
+          { id: 'transfers', label: t('budget.views.transfers') },
+          { id: 'forecast', label: t('forecast.tabLabel') },
+        ]"
+        @update:model-value="viewMode = $event as BudgetViewMode"
+      />
 
-      <select
+      <UiSelect
         v-if="viewMode === 'lines'"
-        v-model="selectedBudgetId"
+        :model-value="selectedBudgetId || '__all__'"
+        size="sm"
         :aria-label="t('budget.filterByBudget')"
-        class="h-9 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-xs text-[var(--jl-text)]"
-      >
-        <option value="">{{ t('budget.allBudgets') }}</option>
-        <option v-for="b in budgetsList" :key="b.id" :value="b.id">
-          {{ b.code }} — {{ b.name }}
-        </option>
-      </select>
+        :options="[
+          { value: '__all__', label: t('budget.allBudgets') },
+          ...budgetsList.map((b) => ({ value: b.id, label: `${b.code} — ${b.name}` })),
+        ]"
+        class="w-64"
+        @update:model-value="selectedBudgetId = $event === '__all__' ? '' : $event"
+      />
     </div>
 
-    <div
+    <UiAlert
       v-if="formSuccess"
-      class="flex items-center justify-between rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+      variant="default"
+      dismissible
+      @dismiss="formSuccess = null"
     >
-      <span>{{ formSuccess }}</span>
-      <button type="button" class="cursor-pointer" @click="formSuccess = null">
-        <X class="h-3.5 w-3.5" />
-      </button>
-    </div>
+      {{ formSuccess }}
+    </UiAlert>
 
     <!-- Modal / Inline Panel: Create Budget -->
     <form
@@ -642,17 +627,14 @@ function openTransferFromLine(line: BudgetLine): void {
     >
       <div class="flex items-center justify-between border-b border-[var(--jl-border)] pb-3">
         <h2 class="text-sm font-semibold">{{ t('budget.actions.newBudget') }}</h2>
-        <button type="button" class="cursor-pointer" @click="activeModal = 'none'">
+        <UiButton type="button" variant="ghost" size="icon" @click="activeModal = 'none'">
           <X class="h-4 w-4" />
-        </button>
+        </UiButton>
       </div>
 
-      <div
-        v-if="formError"
-        class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-      >
+      <UiAlert v-if="formError" variant="destructive">
         {{ formError }}
-      </div>
+      </UiAlert>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="space-y-1">
@@ -665,44 +647,41 @@ function openTransferFromLine(line: BudgetLine): void {
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('nav.departments') }}</label>
-          <select
-            v-model="newBudget.department_id"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option value="">{{ t('departments.all') }}</option>
-            <option v-for="d in appStore.departments" :key="d.id" :value="d.id">
-              {{ d.name }} ({{ d.code }})
-            </option>
-          </select>
+          <UiSelect
+            :model-value="newBudget.department_id || '__all__'"
+            :options="[
+              { value: '__all__', label: t('departments.all') },
+              ...appStore.departments.map((d) => ({ value: d.id, label: `${d.name} (${d.code})` })),
+            ]"
+            @update:model-value="newBudget.department_id = $event === '__all__' ? '' : $event"
+          />
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('dashboard.fiscalYear') }}</label>
-          <input
-            v-model.number="newBudget.fiscal_year"
+          <UiInput
+            :model-value="String(newBudget.fiscal_year)"
             type="number"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm tabular-nums"
+            class="tabular-nums"
+            @update:model-value="newBudget.fiscal_year = Number($event) || new Date().getFullYear()"
           />
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('budget.columns.guardrail') }}</label>
-          <select
-            v-model="newBudget.guardrail_mode"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option value="SOFT_WARNING">SOFT_WARNING</option>
-            <option value="HARD_BLOCK">HARD_BLOCK</option>
-          </select>
+          <UiSelect
+            :model-value="newBudget.guardrail_mode"
+            :options="[
+              { value: 'SOFT_WARNING', label: 'SOFT_WARNING' },
+              { value: 'HARD_BLOCK', label: 'HARD_BLOCK' },
+            ]"
+            @update:model-value="newBudget.guardrail_mode = $event as 'SOFT_WARNING' | 'HARD_BLOCK'"
+          />
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('header.currency') }}</label>
-          <select
+          <UiSelect
             v-model="newBudget.currency_code"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option v-for="c in appStore.activeCurrencies" :key="c.code" :value="c.code">
-              {{ c.code }}
-            </option>
-          </select>
+            :options="appStore.activeCurrencies.map((c) => ({ value: c.code, label: c.code }))"
+          />
         </div>
       </div>
 
@@ -724,29 +703,22 @@ function openTransferFromLine(line: BudgetLine): void {
     >
       <div class="flex items-center justify-between border-b border-[var(--jl-border)] pb-3">
         <h2 class="text-sm font-semibold">{{ t('budget.actions.newLine') }}</h2>
-        <button type="button" class="cursor-pointer" @click="activeModal = 'none'">
+        <UiButton type="button" variant="ghost" size="icon" @click="activeModal = 'none'">
           <X class="h-4 w-4" />
-        </button>
+        </UiButton>
       </div>
 
-      <div
-        v-if="formError"
-        class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-      >
+      <UiAlert v-if="formError" variant="destructive">
         {{ formError }}
-      </div>
+      </UiAlert>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('budget.views.budgets') }}</label>
-          <select
+          <UiSelect
             v-model="newLine.budget_id"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option v-for="b in budgetsList" :key="b.id" :value="b.id">
-              {{ b.code }} — {{ b.name }}
-            </option>
-          </select>
+            :options="budgetsList.map((b) => ({ value: b.id, label: `${b.code} — ${b.name}` }))"
+          />
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('budget.columns.categoryCode') }}</label>
@@ -762,25 +734,22 @@ function openTransferFromLine(line: BudgetLine): void {
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('header.currency') }}</label>
-          <select
+          <UiSelect
             v-model="newLine.currency_code"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option v-for="c in appStore.activeCurrencies" :key="c.code" :value="c.code">
-              {{ c.code }}
-            </option>
-          </select>
+            :options="appStore.activeCurrencies.map((c) => ({ value: c.code, label: c.code }))"
+          />
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('budget.columns.guardrail') }}</label>
-          <select
-            v-model="newLine.guardrail_mode"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option value="">{{ t('budget.inheritBudget') }}</option>
-            <option value="SOFT_WARNING">SOFT_WARNING</option>
-            <option value="HARD_BLOCK">HARD_BLOCK</option>
-          </select>
+          <UiSelect
+            :model-value="newLine.guardrail_mode || '__inherit__'"
+            :options="[
+              { value: '__inherit__', label: t('budget.inheritBudget') },
+              { value: 'SOFT_WARNING', label: 'SOFT_WARNING' },
+              { value: 'HARD_BLOCK', label: 'HARD_BLOCK' },
+            ]"
+            @update:model-value="newLine.guardrail_mode = $event === '__inherit__' ? '' : ($event as 'SOFT_WARNING' | 'HARD_BLOCK')"
+          />
         </div>
       </div>
 
@@ -802,42 +771,43 @@ function openTransferFromLine(line: BudgetLine): void {
     >
       <div class="flex items-center justify-between border-b border-[var(--jl-border)] pb-3">
         <h2 class="text-sm font-semibold">{{ t('budget.actions.transfer') }}</h2>
-        <button type="button" class="cursor-pointer" @click="activeModal = 'none'">
+        <UiButton type="button" variant="ghost" size="icon" @click="activeModal = 'none'">
           <X class="h-4 w-4" />
-        </button>
+        </UiButton>
       </div>
 
-      <div
-        v-if="formError"
-        class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-      >
+      <UiAlert v-if="formError" variant="destructive">
         {{ formError }}
-      </div>
+      </UiAlert>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('budget.transfer.fromLine') }}</label>
-          <select
-            v-model="transferForm.from_budget_line_id"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option value="">—</option>
-            <option v-for="l in linesList" :key="l.id" :value="l.id">
-              {{ l.category_code }} — {{ l.name }} ({{ l.available_base }} {{ l.base_currency_code }})
-            </option>
-          </select>
+          <UiSelect
+            :model-value="transferForm.from_budget_line_id || '__none__'"
+            :options="[
+              { value: '__none__', label: '—' },
+              ...linesList.map((l) => ({
+                value: l.id,
+                label: `${l.category_code} — ${l.name} (${l.available_base} ${l.base_currency_code})`,
+              })),
+            ]"
+            @update:model-value="transferForm.from_budget_line_id = $event === '__none__' ? '' : $event"
+          />
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('budget.transfer.toLine') }}</label>
-          <select
-            v-model="transferForm.to_budget_line_id"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option value="">—</option>
-            <option v-for="l in linesList" :key="l.id" :value="l.id">
-              {{ l.category_code }} — {{ l.name }}
-            </option>
-          </select>
+          <UiSelect
+            :model-value="transferForm.to_budget_line_id || '__none__'"
+            :options="[
+              { value: '__none__', label: '—' },
+              ...linesList.map((l) => ({
+                value: l.id,
+                label: `${l.category_code} — ${l.name}`,
+              })),
+            ]"
+            @update:model-value="transferForm.to_budget_line_id = $event === '__none__' ? '' : $event"
+          />
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('budget.columns.transferAmount') }}</label>
@@ -913,7 +883,7 @@ function openTransferFromLine(line: BudgetLine): void {
         <template v-if="selectedLine">
           <div class="flex items-center justify-between rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] px-4 py-3 text-xs">
             <span class="flex items-center gap-1.5 font-medium">
-              <ShieldAlert class="h-4 w-4 text-[var(--jl-gold)]" />
+              <ShieldAlert class="h-4 w-4 text-[var(--jl-accent)]" />
               {{ t('budget.columns.guardrail') }}
             </span>
             <UiBadge :variant="guardrailVariant(selectedLine.effective_guardrail_mode)">
@@ -954,7 +924,7 @@ function openTransferFromLine(line: BudgetLine): void {
             </div>
             <div class="flex items-center justify-between px-4 py-2.5 text-xs">
               <dt class="text-[var(--jl-text-subtle)]">{{ t('budget.columns.available') }}</dt>
-              <dd class="font-mono font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+              <dd class="font-mono font-semibold tabular-nums text-[var(--jl-text)]">
                 {{ formatMoney(selectedLine.available_base, selectedLine.base_currency_code, appStore.currencies) }}
               </dd>
             </div>

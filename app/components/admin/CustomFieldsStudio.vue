@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/vue-query'
 import {
   ArrowDown,
   ArrowUp,
-  CheckCircle2,
   Eye,
   GripVertical,
   Plus,
@@ -89,6 +88,13 @@ const previewFields = computed<CustomFieldDefinition[]>(() =>
     ? orderedFields.value
     : orderedFields.value.filter((f) => f.status === 'PUBLISHED'),
 )
+
+const entityTypeOptions = ENTITY_TYPES.map((ent) => ({ value: ent, label: ent }))
+const fieldTypeOptions = FIELD_TYPES.map((ft) => ({ value: ft, label: ft }))
+const fieldStatusOptions = [
+  { value: 'DRAFT', label: 'DRAFT' },
+  { value: 'PUBLISHED', label: 'PUBLISHED' },
+]
 
 const newField = ref({
   field_key: '',
@@ -244,14 +250,12 @@ async function handleDeleteField(id: string): Promise<void> {
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <select
+        <UiSelect
           v-model="selectedEntity"
-          class="h-8 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 text-xs font-medium"
-        >
-          <option v-for="ent in ENTITY_TYPES" :key="ent" :value="ent">
-            {{ ent }}
-          </option>
-        </select>
+          :options="entityTypeOptions"
+          size="sm"
+          class="w-48"
+        />
 
         <UiButton size="sm" variant="outline" @click="previewOpen = true">
           <Eye class="h-3.5 w-3.5" />
@@ -265,20 +269,17 @@ async function handleDeleteField(id: string): Promise<void> {
       </div>
     </div>
 
-    <div
+    <UiAlert
       v-if="errorMsg"
-      class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-    >
-      {{ errorMsg }}
-    </div>
+      variant="destructive"
+      :description="errorMsg"
+    />
 
-    <div
+    <UiAlert
       v-if="successMsg"
-      class="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-    >
-      <CheckCircle2 class="h-4 w-4 shrink-0" />
-      <span>{{ successMsg }}</span>
-    </div>
+      variant="default"
+      :description="successMsg"
+    />
 
     <!-- Inline Create Field -->
     <form
@@ -303,9 +304,11 @@ async function handleDeleteField(id: string): Promise<void> {
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">
             {{ t('adminStudio.customFields.fieldType') }}
           </label>
-          <select v-model="newField.field_type" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-            <option v-for="ft in FIELD_TYPES" :key="ft" :value="ft">{{ ft }}</option>
-          </select>
+          <UiSelect
+            :model-value="newField.field_type"
+            :options="fieldTypeOptions"
+            @update:model-value="newField.field_type = $event as CreateCustomFieldDefinitionRequest['field_type']"
+          />
         </div>
         <div
           v-if="newField.field_type === 'SELECT' || newField.field_type === 'MULTI_SELECT'"
@@ -321,10 +324,13 @@ async function handleDeleteField(id: string): Promise<void> {
             <input v-model="newField.is_required" type="checkbox" class="h-4 w-4 accent-[var(--jl-accent)]" />
             <span>{{ t('adminStudio.customFields.required') }}</span>
           </label>
-          <select v-model="newField.status" class="h-8 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs">
-            <option value="DRAFT">DRAFT</option>
-            <option value="PUBLISHED">PUBLISHED</option>
-          </select>
+          <UiSelect
+            :model-value="newField.status"
+            :options="fieldStatusOptions"
+            size="sm"
+            class="w-32"
+            @update:model-value="newField.status = $event as NonNullable<CreateCustomFieldDefinitionRequest['status']>"
+          />
         </div>
       </div>
 
@@ -379,7 +385,7 @@ async function handleDeleteField(id: string): Promise<void> {
         </div>
 
         <div class="flex items-center gap-1.5">
-          <UiBadge :variant="field.status === 'PUBLISHED' ? 'success' : 'warning'">
+          <UiBadge :variant="field.status === 'PUBLISHED' ? 'default' : 'outline'">
             {{ field.status }} · v{{ field.version }}
           </UiBadge>
 
@@ -408,7 +414,7 @@ async function handleDeleteField(id: string): Promise<void> {
             }}
           </UiButton>
           <UiButton size="sm" variant="ghost" :disabled="busy" @click="handleDeleteField(field.id)">
-            <Trash2 class="h-3.5 w-3.5 text-red-600" />
+            <Trash2 class="h-3.5 w-3.5 text-[var(--jl-accent)]" />
           </UiButton>
         </div>
       </div>

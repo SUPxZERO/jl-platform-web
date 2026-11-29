@@ -160,7 +160,7 @@ function formatBytes(bytes: number): string {
       class="rounded-md border border-dashed p-4 text-center transition-colors cursor-pointer"
       :class="
         isDragging
-          ? 'border-[var(--jl-accent)] bg-[#B3202F]/5'
+          ? 'border-[var(--jl-accent)] bg-[var(--jl-accent-soft)]'
           : 'border-[var(--jl-border-strong)] bg-[var(--jl-surface)] hover:border-[var(--jl-accent)]'
       "
       @dragover.prevent="isDragging = true"
@@ -184,19 +184,13 @@ function formatBytes(bytes: number): string {
       </p>
     </div>
 
-    <div
-      v-if="uploadError"
-      class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-    >
+    <UiAlert v-if="uploadError" variant="destructive">
       {{ uploadError }}
-    </div>
+    </UiAlert>
 
-    <div
-      v-if="uploadSuccess"
-      class="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-    >
+    <UiAlert v-if="uploadSuccess" variant="default">
       {{ t('receipts.uploadedPrefix') }} {{ uploadSuccess }}
-    </div>
+    </UiAlert>
 
     <div v-if="(docsQuery.data.value?.data ?? []).length > 0" class="space-y-1.5">
       <div

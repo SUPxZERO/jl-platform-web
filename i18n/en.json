@@ -53,7 +53,9 @@
     "signIn": "Sign in",
     "roleManager": "Manager",
     "roleAdmin": "Admin",
-    "roleFinance": "Finance"
+    "roleFinance": "Finance",
+    "quickRoleSwitcher": "Dev Role",
+    "devRoleSwitching": "Switching role..."
   },
   "commandPalette": {
     "title": "Command Palette",
@@ -411,9 +413,11 @@
     "title": "Sign in to JL Platform",
     "subtitle": "SEPAKAM JL FOOD PRODUCT INDUSTRIES CO., LTD.",
     "emailLabel": "Work Email",
-    "emailPlaceholder": "manager{'@'}sepakamjl.com",
+    "emailPlaceholder": "admin{'@'}jl.local",
     "passwordLabel": "Password",
     "passwordPlaceholder": "Enter your password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "signInButton": "Continue",
     "signingIn": "Verifying credentials...",
     "totpTitle": "Two-Factor Verification",
@@ -425,7 +429,32 @@
     "backToLogin": "Back to sign in",
     "errorGeneric": "Authentication failed. Please check your credentials.",
     "errorTotp": "Invalid 2FA verification code.",
-    "sessionCookieHint": "Secured by HTTP-only session cookies and 2FA."
+    "sessionCookieHint": "Secured by HTTP-only session cookies and 2FA.",
+    "fastLoginTitle": "Fast Login",
+    "fastLoginSubtitle": "Sign in with 1 click as any seeded role (bypasses password & 2FA).",
+    "fastLoginBadge": "DEV ONLY",
+    "roles": {
+      "DEVELOPER_ADMIN": {
+        "label": "Developer Admin",
+        "summary": "Full platform, Admin Studio, Security & Backups"
+      },
+      "COMPANY_OWNER": {
+        "label": "Company Owner",
+        "summary": "Executive approvals, budget overrides & all modules"
+      },
+      "DEPARTMENT_LEAD": {
+        "label": "Department Lead",
+        "summary": "OPS department requests, HR & schedule approvals"
+      },
+      "FINANCE_OFFICER": {
+        "label": "Finance Officer",
+        "summary": "Budgets, payments, bank reconciliation & forecasts"
+      },
+      "MEMBER": {
+        "label": "Member",
+        "summary": "Submit expense requests, claims, leave & tasks"
+      }
+    }
   },
   "common": {
     "cancel": "Cancel",

@@ -4,13 +4,13 @@
   --font-sans: "Inter", "Noto Sans Khmer", ui-sans-serif, system-ui, sans-serif;
   --color-crimson-500: #b3202f;
   --color-crimson-600: #991b28;
-  --color-gold-500: #c99a2e;
-  --color-gold-600: #b08523;
 }
 
 :root {
-  --jl-surface: #f8fafc;
+  color-scheme: light;
+  --jl-surface: #ffffff;
   --jl-card: #ffffff;
+  --jl-surface-muted: #f8fafc;
   --jl-surface-elevated: #f1f5f9;
   --jl-border: #e2e8f0;
   --jl-border-strong: #cbd5e1;
@@ -19,25 +19,10 @@
   --jl-text-subtle: #64748b;
   --jl-accent: #b3202f;
   --jl-accent-hover: #991b28;
+  --jl-accent-soft: #fdf2f3;
+  --jl-accent-border: #f4c7cc;
   --jl-accent-foreground: #ffffff;
-  --jl-gold: #c99a2e;
   --jl-ring: #b3202f;
-}
-
-.dark {
-  --jl-surface: #0f172a;
-  --jl-card: #1e293b;
-  --jl-surface-elevated: #0f172a;
-  --jl-border: #334155;
-  --jl-border-strong: #475569;
-  --jl-text: #f8fafc;
-  --jl-text-muted: #cbd5e1;
-  --jl-text-subtle: #94a3b8;
-  --jl-accent: #b3202f;
-  --jl-accent-hover: #c92a3a;
-  --jl-accent-foreground: #ffffff;
-  --jl-gold: #c99a2e;
-  --jl-ring: #c99a2e;
 }
 
 html,

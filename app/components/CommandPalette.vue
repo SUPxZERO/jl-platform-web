@@ -21,7 +21,6 @@ import {
   Languages,
   LayoutDashboard,
   MonitorCog,
-  Moon,
   PieChart,
   Plus,
   Receipt,
@@ -307,13 +306,6 @@ const staticItems = computed<CommandItem[]>(() => {
       icon: Languages,
       run: () => toggleLocale(),
     },
-    {
-      id: 'action-theme',
-      group: 'actions',
-      label: t('commandPalette.actionToggleTheme'),
-      icon: Moon,
-      run: () => appStore.toggleTheme(),
-    },
   )
 
   return items
@@ -397,7 +389,7 @@ function handleInputKeydown(event: KeyboardEvent): void {
     <DialogPortal>
       <DialogOverlay class="fixed inset-0 z-50 bg-slate-950/40" />
       <DialogContent
-        class="fixed left-1/2 top-20 z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-lg border border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text)] focus:outline-none"
+        class="fixed left-1/2 top-20 z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-lg border border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text)] shadow-lg focus:outline-none"
       >
         <DialogTitle class="sr-only">{{ t('commandPalette.title') }}</DialogTitle>
         <DialogDescription class="sr-only">
@@ -406,12 +398,12 @@ function handleInputKeydown(event: KeyboardEvent): void {
 
         <div class="flex items-center gap-2 border-b border-[var(--jl-border)] px-3.5 py-2.5">
           <Search class="h-4 w-4 text-[var(--jl-text-subtle)]" />
-          <input
+          <UiInput
             v-model="query"
-            type="text"
+            size="sm"
             autofocus
             :placeholder="t('commandPalette.placeholder')"
-            class="h-8 w-full bg-transparent text-sm text-[var(--jl-text)] placeholder:text-[var(--jl-text-subtle)] focus:outline-none"
+            class="border-0 bg-transparent px-0 focus-visible:ring-0"
             @keydown="handleInputKeydown"
           />
           <span
@@ -421,19 +413,18 @@ function handleInputKeydown(event: KeyboardEvent): void {
             {{ t('commandPalette.searching') }}
           </span>
           <span
-            class="shrink-0 rounded border border-[var(--jl-border)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--jl-text-subtle)]"
+            class="shrink-0 rounded-md border border-[var(--jl-border)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--jl-text-subtle)]"
           >
             {{ t('commandPalette.shortcutHint') }}
           </span>
         </div>
 
         <div class="max-h-96 overflow-y-auto p-2">
-          <div
+          <UiEmptyState
             v-if="groupedItems.length === 0"
-            class="px-3 py-8 text-center text-xs text-[var(--jl-text-subtle)]"
-          >
-            {{ t('commandPalette.empty') }}
-          </div>
+            compact
+            :title="t('commandPalette.empty')"
+          />
 
           <div
             v-for="group in groupedItems"
@@ -449,10 +440,10 @@ function handleInputKeydown(event: KeyboardEvent): void {
               v-for="item in group.items"
               :key="item.id"
               type="button"
-              class="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-sm transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              class="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-sm transition-colors hover:bg-[var(--jl-surface-elevated)] cursor-pointer"
               :class="
                 flatVisibleItems[activeIndex]?.id === item.id
-                  ? 'bg-slate-100 dark:bg-slate-800'
+                  ? 'bg-[var(--jl-surface-elevated)]'
                   : ''
               "
               @click="closeAndRun(item.run)"

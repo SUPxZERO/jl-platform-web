@@ -3,16 +3,11 @@ import { computed, h, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { type ColumnDef } from '@tanstack/vue-table'
 import {
-  AlertCircle,
   Building2,
-  CheckCircle2,
   Coins,
-  Hash,
-  ListChecks,
   Plus,
   RefreshCw,
   Save,
-  ShieldCheck,
   UploadCloud,
   X,
 } from 'lucide-vue-next'
@@ -31,9 +26,8 @@ type PaginatedCurrencies = components['schemas']['PaginatedCurrencies']
 type PaginationMeta = components['schemas']['PaginationMeta']
 
 const ACCENT_SWATCHES = [
-  { label: 'Slate', hex: '#334155' },
+  { label: 'Slate', hex: '#0F172A' },
   { label: 'Crimson', hex: '#B3202F' },
-  { label: 'Gold', hex: '#C99A2E' },
 ] as const
 
 const HEX_COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/
@@ -43,6 +37,12 @@ const appStore = useAppStore()
 const api = useApiClient()
 
 const activeStudioTab = ref<StudioTab>('brandingCurrency')
+const studioTabs = computed(() => [
+  { id: 'brandingCurrency', label: t('adminStudio.tabs.brandingCurrency') },
+  { id: 'customFields', label: t('adminStudio.tabs.customFields') },
+  { id: 'approvalRules', label: t('adminStudio.tabs.approvalRules') },
+  { id: 'numberingRoles', label: t('adminStudio.tabs.numberingRoles') },
+])
 const provisionWizardOpen = ref(false)
 const logoUploading = ref(false)
 const logoInputRef = ref<HTMLInputElement | null>(null)
@@ -331,7 +331,7 @@ const columns = computed<ColumnDef<Currency, unknown>[]>(() => [
     cell: ({ row }) =>
       h(
         UiBadge,
-        { variant: row.original.is_base ? 'gold' : 'default' },
+        { variant: row.original.is_base ? 'accent' : 'muted' },
         () =>
           row.original.is_base
             ? t('workspaces.adminStudio.baseBadge')
@@ -345,7 +345,7 @@ const columns = computed<ColumnDef<Currency, unknown>[]>(() => [
     cell: ({ row }) =>
       h(
         UiBadge,
-        { variant: row.original.is_active ? 'success' : 'default' },
+        { variant: row.original.is_active ? 'default' : 'muted' },
         () =>
           row.original.is_active
             ? t('table.columns.active')
@@ -533,7 +533,7 @@ async function handleSetBaseCurrency(currencyId: string): Promise<void> {
           <h1 class="text-xl font-semibold tracking-tight text-[var(--jl-text)]">
             {{ t('workspaces.adminStudio.title') }}
           </h1>
-          <UiBadge variant="gold">
+          <UiBadge variant="accent">
             {{ t('workspaces.adminStudio.scaffoldBadge') }}
           </UiBadge>
         </div>
@@ -549,60 +549,11 @@ async function handleSetBaseCurrency(currencyId: string): Promise<void> {
     </div>
 
     <!-- Studio Navigation Tabs -->
-    <div class="flex flex-wrap items-center gap-1.5 border-b border-[var(--jl-border)] pb-3">
-      <button
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium cursor-pointer"
-        :class="
-          activeStudioTab === 'brandingCurrency'
-            ? 'border-[var(--jl-accent)] bg-[#B3202F]/10 text-[var(--jl-accent)]'
-            : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)]'
-        "
-        @click="activeStudioTab = 'brandingCurrency'"
-      >
-        <Coins class="h-3.5 w-3.5" />
-        {{ t('adminStudio.tabs.brandingCurrency') }}
-      </button>
-      <button
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium cursor-pointer"
-        :class="
-          activeStudioTab === 'customFields'
-            ? 'border-[var(--jl-accent)] bg-[#B3202F]/10 text-[var(--jl-accent)]'
-            : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)]'
-        "
-        @click="activeStudioTab = 'customFields'"
-      >
-        <ListChecks class="h-3.5 w-3.5" />
-        {{ t('adminStudio.tabs.customFields') }}
-      </button>
-      <button
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium cursor-pointer"
-        :class="
-          activeStudioTab === 'approvalRules'
-            ? 'border-[var(--jl-accent)] bg-[#B3202F]/10 text-[var(--jl-accent)]'
-            : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)]'
-        "
-        @click="activeStudioTab = 'approvalRules'"
-      >
-        <ShieldCheck class="h-3.5 w-3.5" />
-        {{ t('adminStudio.tabs.approvalRules') }}
-      </button>
-      <button
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium cursor-pointer"
-        :class="
-          activeStudioTab === 'numberingRoles'
-            ? 'border-[var(--jl-accent)] bg-[#B3202F]/10 text-[var(--jl-accent)]'
-            : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)]'
-        "
-        @click="activeStudioTab = 'numberingRoles'"
-      >
-        <Hash class="h-3.5 w-3.5" />
-        {{ t('adminStudio.tabs.numberingRoles') }}
-      </button>
-    </div>
+    <UiTabs
+      v-model="activeStudioTab"
+      :tabs="studioTabs"
+      variant="underline"
+    />
 
     <template v-if="activeStudioTab === 'brandingCurrency'">
     <!-- Section 1: Company Profile & Branding -->
@@ -634,29 +585,23 @@ async function handleSetBaseCurrency(currencyId: string): Promise<void> {
       </div>
 
       <form class="space-y-5 p-5" @submit.prevent="handleSaveCompany">
-        <div
+        <UiAlert
           v-if="companyQuery.isError.value"
-          class="flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
-        >
-          <AlertCircle class="h-4 w-4 shrink-0" />
-          <span>{{ t('workspaces.adminStudio.companyLoadError') }}</span>
-        </div>
+          variant="accent"
+          :description="t('workspaces.adminStudio.companyLoadError')"
+        />
 
-        <div
+        <UiAlert
           v-if="companySaveError"
-          class="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-        >
-          <AlertCircle class="h-4 w-4 shrink-0" />
-          <span>{{ companySaveError }}</span>
-        </div>
+          variant="destructive"
+          :description="companySaveError"
+        />
 
-        <div
+        <UiAlert
           v-if="companySaved"
-          class="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-        >
-          <CheckCircle2 class="h-4 w-4 shrink-0" />
-          <span>{{ t('workspaces.adminStudio.companySaved') }}</span>
-        </div>
+          variant="default"
+          :description="t('workspaces.adminStudio.companySaved')"
+        />
 
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div class="space-y-1.5">
@@ -731,12 +676,12 @@ async function handleSetBaseCurrency(currencyId: string): Promise<void> {
                   :class="
                     companyForm.accent_color.toUpperCase() === swatch.hex.toUpperCase()
                       ? 'border-[var(--jl-text)] bg-[var(--jl-surface-elevated)] text-[var(--jl-text)]'
-                      : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)] hover:bg-slate-50 dark:hover:bg-slate-800'
+                      : 'border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text-muted)] hover:bg-slate-50'
                   "
                   @click="selectAccentSwatch(swatch.hex)"
                 >
                   <span
-                    class="h-3 w-3 rounded-sm border border-[var(--jl-border)]"
+                    class="h-3 w-3 rounded-md border border-[var(--jl-border)]"
                     :style="{ backgroundColor: swatch.hex }"
                   />
                   <span>{{ swatch.label }}</span>
@@ -829,7 +774,7 @@ async function handleSetBaseCurrency(currencyId: string): Promise<void> {
     <section class="space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-start gap-2.5">
-          <Coins class="mt-0.5 h-4 w-4 shrink-0 text-[var(--jl-gold)]" />
+          <Coins class="mt-0.5 h-4 w-4 shrink-0 text-[var(--jl-accent)]" />
           <div>
             <h2 class="text-sm font-semibold text-[var(--jl-text)]">
               {{ t('workspaces.adminStudio.currencySectionTitle') }}
@@ -861,13 +806,11 @@ async function handleSetBaseCurrency(currencyId: string): Promise<void> {
         </div>
       </div>
 
-      <div
+      <UiAlert
         v-if="currencyCreatedMessage"
-        class="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-      >
-        <CheckCircle2 class="h-4 w-4 shrink-0" />
-        <span>{{ currencyCreatedMessage }}</span>
-      </div>
+        variant="default"
+        :description="currencyCreatedMessage"
+      />
 
       <!-- Inline Add Currency Form -->
       <div
@@ -878,23 +821,24 @@ async function handleSetBaseCurrency(currencyId: string): Promise<void> {
           <h3 class="text-sm font-semibold text-[var(--jl-text)]">
             {{ t('workspaces.adminStudio.addCurrencyTitle') }}
           </h3>
-          <button
+          <UiButton
             type="button"
-            class="inline-flex h-7 w-7 items-center justify-center rounded border border-[var(--jl-border)] text-[var(--jl-text-muted)] hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            variant="outline"
+            size="icon"
+            class="h-7 w-7"
             :aria-label="t('workspaces.adminStudio.cancel')"
             @click="cancelAddCurrency"
           >
             <X class="h-3.5 w-3.5" />
-          </button>
+          </UiButton>
         </div>
 
-        <div
+        <UiAlert
           v-if="currencyCreateError"
-          class="mb-4 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-        >
-          <AlertCircle class="h-4 w-4 shrink-0" />
-          <span>{{ currencyCreateError }}</span>
-        </div>
+          variant="destructive"
+          class="mb-4"
+          :description="currencyCreateError"
+        />
 
         <form class="space-y-4" @submit.prevent="handleCreateCurrency">
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -1107,7 +1051,7 @@ async function handleSetBaseCurrency(currencyId: string): Promise<void> {
               {{ t('workspaces.adminStudio.isBaseLabel') }}
             </dt>
             <dd>
-              <UiBadge :variant="selectedCurrency.is_base ? 'gold' : 'default'">
+              <UiBadge :variant="selectedCurrency.is_base ? 'accent' : 'muted'">
                 {{
                   selectedCurrency.is_base
                     ? t('workspaces.adminStudio.yes')
@@ -1121,7 +1065,7 @@ async function handleSetBaseCurrency(currencyId: string): Promise<void> {
               {{ t('workspaces.adminStudio.isActiveLabel') }}
             </dt>
             <dd>
-              <UiBadge :variant="selectedCurrency.is_active ? 'success' : 'default'">
+              <UiBadge :variant="selectedCurrency.is_active ? 'default' : 'muted'">
                 {{
                   selectedCurrency.is_active
                     ? t('workspaces.adminStudio.yes')

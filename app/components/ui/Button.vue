@@ -11,13 +11,13 @@ const buttonVariants = cva(
         default:
           'bg-[var(--jl-accent)] text-[var(--jl-accent-foreground)] hover:bg-[var(--jl-accent-hover)] border border-transparent',
         secondary:
-          'bg-slate-100 text-slate-900 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 border border-[var(--jl-border)]',
+          'bg-[var(--jl-surface-elevated)] text-[var(--jl-text)] hover:bg-[var(--jl-border)] border border-[var(--jl-border)]',
         outline:
-          'bg-[var(--jl-card)] text-[var(--jl-text)] border border-[var(--jl-border)] hover:bg-slate-50 dark:hover:bg-slate-800',
+          'bg-[var(--jl-card)] text-[var(--jl-text)] border border-[var(--jl-border-strong)] hover:bg-[var(--jl-surface-muted)]',
         ghost:
-          'text-[var(--jl-text-muted)] hover:bg-slate-100 hover:text-[var(--jl-text)] dark:hover:bg-slate-800',
+          'text-[var(--jl-text-muted)] hover:bg-[var(--jl-surface-elevated)] hover:text-[var(--jl-text)] border border-transparent',
         destructive:
-          'bg-red-700 text-white hover:bg-red-800 border border-transparent',
+          'bg-[var(--jl-accent)] text-[var(--jl-accent-foreground)] hover:bg-[var(--jl-accent-hover)] border border-transparent',
       },
       size: {
         sm: 'h-8 px-2.5 text-xs',

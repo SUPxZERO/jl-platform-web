@@ -3,15 +3,9 @@ import { computed, h, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { type ColumnDef } from '@tanstack/vue-table'
 import {
-  AlertTriangle,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  GanttChartSquare,
-  Kanban,
   Plus,
-  ShieldAlert,
-  Table2,
   X,
 } from 'lucide-vue-next'
 import { useAppStore } from '~/stores/app'
@@ -40,6 +34,8 @@ import {
   computeSlippageDays,
 } from '~/composables/useProjectMetrics'
 import type { ServerTableTab } from '~/components/ui/ServerDataTable.vue'
+import type { SelectOption } from '~/components/ui/Select.vue'
+import type { TabItem } from '~/components/ui/Tabs.vue'
 import UiBadge from '~/components/ui/Badge.vue'
 
 type DisplayView = 'table' | 'kanban'
@@ -189,12 +185,68 @@ async function moveKanbanActivity(
 
 function projectStatusVariant(
   status: string,
-): 'success' | 'warning' | 'destructive' | 'gold' | 'default' {
-  if (status === 'ACTIVE' || status === 'COMPLETED' || status === 'DONE') return 'success'
-  if (status === 'ON_HOLD' || status === 'IN_PROGRESS') return 'gold'
-  if (status === 'BLOCKED' || status === 'CANCELLED') return 'destructive'
-  return 'default'
+): 'default' | 'outline' | 'muted' | 'accent' | 'crimson' {
+  if (status === 'ACTIVE' || status === 'COMPLETED' || status === 'DONE') return 'default'
+  if (status === 'ON_HOLD' || status === 'IN_PROGRESS') return 'outline'
+  if (status === 'BLOCKED' || status === 'CANCELLED') return 'crimson'
+  return 'muted'
 }
+
+const displayViewTabs = computed<TabItem[]>(() => [
+  { id: 'table', label: t('projects.views.table') },
+  { id: 'kanban', label: t('projects.views.kanban') },
+])
+
+const departmentSelectOptions = computed<SelectOption[]>(() => [
+  { value: '__none__', label: t('common.selectDefault') },
+  ...appStore.departments.map((d) => ({ value: d.id, label: `${d.name} (${d.code})` })),
+])
+
+const budgetSelectOptions = computed<SelectOption[]>(() => [
+  { value: '__none__', label: '—' },
+  ...budgets.value.map((b) => ({ value: b.id, label: `${b.name} (${b.fiscal_year})` })),
+])
+
+const newProjectStatusOptions: SelectOption[] = [
+  { value: 'PLANNING', label: 'PLANNING' },
+  { value: 'ACTIVE', label: 'ACTIVE' },
+  { value: 'ON_HOLD', label: 'ON_HOLD' },
+]
+
+const activityStatusOptions: SelectOption[] = [
+  { value: 'TODO', label: 'TODO' },
+  { value: 'IN_PROGRESS', label: 'IN_PROGRESS' },
+  { value: 'BLOCKED', label: 'BLOCKED' },
+  { value: 'DONE', label: 'DONE' },
+]
+
+const likelihoodOptions: SelectOption[] = [
+  { value: 'LOW', label: 'L: LOW' },
+  { value: 'MEDIUM', label: 'L: MEDIUM' },
+  { value: 'HIGH', label: 'L: HIGH' },
+  { value: 'CRITICAL', label: 'L: CRITICAL' },
+]
+
+const impactOptions: SelectOption[] = [
+  { value: 'LOW', label: 'I: LOW' },
+  { value: 'MEDIUM', label: 'I: MEDIUM' },
+  { value: 'HIGH', label: 'I: HIGH' },
+  { value: 'CRITICAL', label: 'I: CRITICAL' },
+]
+
+const riskStatusOptions: SelectOption[] = [
+  { value: 'OPEN', label: 'OPEN' },
+  { value: 'MITIGATING', label: 'MITIGATING' },
+  { value: 'CLOSED', label: 'CLOSED' },
+]
+
+const projectStatusOptions: SelectOption[] = [
+  { value: 'PLANNING', label: 'PLANNING' },
+  { value: 'ACTIVE', label: 'ACTIVE' },
+  { value: 'ON_HOLD', label: 'ON_HOLD' },
+  { value: 'COMPLETED', label: 'COMPLETED' },
+  { value: 'CANCELLED', label: 'CANCELLED' },
+]
 
 const projectTabs = computed<ServerTableTab[]>(() => [
   { id: 'all', label: t('table.tabs.all'), countKey: 'all' },
@@ -229,7 +281,7 @@ const columns = computed<ColumnDef<Project, unknown>[]>(() => [
     cell: ({ row }) => {
       const pct = Math.min(100, Math.max(0, Number.parseFloat(row.original.weighted_progress) || 0))
       return h('div', { class: 'flex items-center gap-2 min-w-[140px]' }, [
-        h('div', { class: 'h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700' }, [
+        h('div', { class: 'h-1.5 flex-1 overflow-hidden rounded-md bg-slate-200' }, [
           h('div', {
             class: 'h-full bg-[var(--jl-accent)]',
             style: { width: `${pct}%` },
@@ -548,6 +600,12 @@ async function handleUpdateRiskStatus(riskId: string, status: RiskItem['status']
   }
 }
 
+const drawerTabs = computed<TabItem[]>(() => [
+  { id: 'gantt', label: t('projects.tabs.gantt') },
+  { id: 'risks', label: t('projects.tabs.risks'), count: risksList.value.length },
+  { id: 'details', label: t('projects.tabs.details') },
+])
+
 async function handleSaveProjectDetails(): Promise<void> {
   if (!selectedProjectId.value) return
   drawerBusy.value = true
@@ -588,36 +646,13 @@ async function handleSaveProjectDetails(): Promise<void> {
 
       <div class="flex flex-wrap items-center gap-2">
         <!-- Table vs Kanban Toggle -->
-        <div
-          class="inline-flex items-center rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-0.5 text-xs"
-        >
-          <button
-            type="button"
-            class="inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-medium cursor-pointer"
-            :class="
-              displayView === 'table'
-                ? 'bg-[var(--jl-card)] text-[var(--jl-text)] border border-[var(--jl-border)]'
-                : 'text-[var(--jl-text-muted)] border border-transparent'
-            "
-            @click="displayView = 'table'"
-          >
-            <Table2 class="h-3.5 w-3.5" />
-            {{ t('projects.views.table') }}
-          </button>
-          <button
-            type="button"
-            class="inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-medium cursor-pointer"
-            :class="
-              displayView === 'kanban'
-                ? 'bg-[var(--jl-card)] text-[var(--jl-text)] border border-[var(--jl-border)]'
-                : 'text-[var(--jl-text-muted)] border border-transparent'
-            "
-            @click="displayView = 'kanban'"
-          >
-            <Kanban class="h-3.5 w-3.5" />
-            {{ t('projects.views.kanban') }}
-          </button>
-        </div>
+        <UiTabs
+          :model-value="displayView"
+          :tabs="displayViewTabs"
+          variant="pill"
+          class="w-auto"
+          @update:model-value="displayView = $event as DisplayView"
+        />
 
         <UiButton variant="default" size="sm" @click="createOpen = !createOpen">
           <Plus class="h-3.5 w-3.5" />
@@ -626,18 +661,13 @@ async function handleSaveProjectDetails(): Promise<void> {
       </div>
     </div>
 
-    <div
+    <UiAlert
       v-if="createSuccess"
-      class="flex items-center justify-between rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-    >
-      <span class="flex items-center gap-1.5">
-        <CheckCircle2 class="h-4 w-4" />
-        {{ createSuccess }}
-      </span>
-      <button type="button" class="cursor-pointer" @click="createSuccess = null">
-        <X class="h-3.5 w-3.5" />
-      </button>
-    </div>
+      variant="accent"
+      :description="createSuccess"
+      dismissible
+      @dismiss="createSuccess = null"
+    />
 
     <!-- New Project Form -->
     <form
@@ -647,27 +677,25 @@ async function handleSaveProjectDetails(): Promise<void> {
     >
       <div class="flex items-center justify-between border-b border-[var(--jl-border)] pb-3">
         <h2 class="text-sm font-semibold">{{ t('projects.actions.newProject') }}</h2>
-        <button type="button" class="cursor-pointer" @click="createOpen = false">
+        <UiButton type="button" variant="ghost" size="icon" @click="createOpen = false">
           <X class="h-4 w-4" />
-        </button>
+        </UiButton>
       </div>
 
-      <div
+      <UiAlert
         v-if="createError"
-        class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-      >
-        {{ createError }}
-      </div>
+        variant="destructive"
+        :description="createError"
+      />
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('nav.departments') }}</label>
-          <select v-model="newProject.department_id" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-            <option value="">{{ t('common.selectDefault') }}</option>
-            <option v-for="d in appStore.departments" :key="d.id" :value="d.id">
-              {{ d.name }} ({{ d.code }})
-            </option>
-          </select>
+          <UiSelect
+            :model-value="newProject.department_id || '__none__'"
+            :options="departmentSelectOptions"
+            @update:model-value="newProject.department_id = $event === '__none__' ? '' : $event"
+          />
         </div>
         <div class="space-y-1 sm:col-span-2">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('projects.columns.name') }}</label>
@@ -675,20 +703,19 @@ async function handleSaveProjectDetails(): Promise<void> {
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('nav.budget') }}</label>
-          <select v-model="newProject.budget_id" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-            <option value="">—</option>
-            <option v-for="b in budgets" :key="b.id" :value="b.id">
-              {{ b.name }} ({{ b.fiscal_year }})
-            </option>
-          </select>
+          <UiSelect
+            :model-value="newProject.budget_id || '__none__'"
+            :options="budgetSelectOptions"
+            @update:model-value="newProject.budget_id = $event === '__none__' ? '' : $event"
+          />
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('projects.fields.startDate') }}</label>
-          <input v-model="newProject.start_date" type="date" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm" />
+          <UiInput v-model="newProject.start_date" type="date" />
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('projects.fields.targetEndDate') }}</label>
-          <input v-model="newProject.target_end_date" type="date" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm" />
+          <UiInput v-model="newProject.target_end_date" type="date" />
         </div>
         <div class="space-y-1 sm:col-span-2">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('projects.fields.initialPhase') }}</label>
@@ -696,11 +723,11 @@ async function handleSaveProjectDetails(): Promise<void> {
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('table.columns.status') }}</label>
-          <select v-model="newProject.status" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-            <option value="PLANNING">PLANNING</option>
-            <option value="ACTIVE">ACTIVE</option>
-            <option value="ON_HOLD">ON_HOLD</option>
-          </select>
+          <UiSelect
+            :model-value="newProject.status"
+            :options="newProjectStatusOptions"
+            @update:model-value="newProject.status = $event as NonNullable<CreateProjectRequest['status']>"
+          />
         </div>
       </div>
 
@@ -757,7 +784,7 @@ async function handleSaveProjectDetails(): Promise<void> {
           <div class="flex-1 space-y-2.5 p-3">
             <div
               v-if="col.items.length === 0"
-              class="rounded border border-dashed border-[var(--jl-border)] p-4 text-center text-xs text-[var(--jl-text-subtle)]"
+              class="rounded-md border border-dashed border-[var(--jl-border)] p-4 text-center text-xs text-[var(--jl-text-subtle)]"
             >
               {{ t('table.empty') }}
             </div>
@@ -797,10 +824,10 @@ async function handleSaveProjectDetails(): Promise<void> {
                   v-for="targetStatus in (['TODO', 'IN_PROGRESS', 'BLOCKED', 'DONE'] as const)"
                   :key="targetStatus"
                   type="button"
-                  class="rounded border px-1.5 py-0.5 text-[10px] font-medium cursor-pointer"
+                  class="rounded-md border px-1.5 py-0.5 text-[10px] font-medium cursor-pointer"
                   :class="
                     item.status === targetStatus
-                      ? 'border-[var(--jl-accent)] bg-[#B3202F]/10 text-[var(--jl-accent)]'
+                      ? 'border-[var(--jl-accent)] bg-[var(--jl-accent-soft)] text-[var(--jl-accent)]'
                       : 'border-[var(--jl-border)] text-[var(--jl-text-subtle)] hover:text-[var(--jl-text)]'
                   "
                   @click="moveKanbanActivity(item, targetStatus)"
@@ -811,25 +838,29 @@ async function handleSaveProjectDetails(): Promise<void> {
             </div>
           </div>
 
-          <div class="flex items-center justify-between border-t border-[var(--jl-border)] bg-[var(--jl-surface)]/50 px-3 py-2 text-[11px] tabular-nums">
+          <div class="flex items-center justify-between border-t border-[var(--jl-border)] bg-[var(--jl-surface-muted)] px-3 py-2 text-[11px] tabular-nums">
             <span>{{ t('table.page') }} {{ col.page }} / {{ Math.max(1, col.totalPages) }}</span>
             <div class="flex items-center gap-1">
-              <button
+              <UiButton
                 type="button"
-                class="inline-flex h-6 w-6 items-center justify-center rounded border border-[var(--jl-border)] bg-[var(--jl-card)] disabled:opacity-40 cursor-pointer"
+                variant="outline"
+                size="icon"
+                class="h-6 w-6"
                 :disabled="col.page <= 1"
                 @click="loadKanbanColumnPage(col.status, col.page - 1)"
               >
                 <ChevronLeft class="h-3.5 w-3.5" />
-              </button>
-              <button
+              </UiButton>
+              <UiButton
                 type="button"
-                class="inline-flex h-6 w-6 items-center justify-center rounded border border-[var(--jl-border)] bg-[var(--jl-card)] disabled:opacity-40 cursor-pointer"
+                variant="outline"
+                size="icon"
+                class="h-6 w-6"
                 :disabled="col.page >= col.totalPages"
                 @click="loadKanbanColumnPage(col.status, col.page + 1)"
               >
                 <ChevronRight class="h-3.5 w-3.5" />
-              </button>
+              </UiButton>
             </div>
           </div>
         </div>
@@ -854,55 +885,21 @@ async function handleSaveProjectDetails(): Promise<void> {
       </template>
 
       <template #metadata>
-        <div
+        <UiAlert
           v-if="drawerError"
-          class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-        >
-          {{ drawerError }}
-        </div>
+          variant="destructive"
+          :description="drawerError"
+        />
 
         <!-- Drawer Section Switcher -->
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--jl-border)] pb-3">
-          <div class="flex items-center gap-1.5">
-            <button
-              type="button"
-              class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium cursor-pointer"
-              :class="
-                drawerTab === 'gantt'
-                  ? 'border-[var(--jl-accent)] bg-[#B3202F]/10 text-[var(--jl-accent)]'
-                  : 'border-[var(--jl-border)] text-[var(--jl-text-muted)]'
-              "
-              @click="drawerTab = 'gantt'"
-            >
-              <GanttChartSquare class="h-3.5 w-3.5" />
-              {{ t('projects.tabs.gantt') }}
-            </button>
-            <button
-              type="button"
-              class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium cursor-pointer"
-              :class="
-                drawerTab === 'risks'
-                  ? 'border-[var(--jl-accent)] bg-[#B3202F]/10 text-[var(--jl-accent)]'
-                  : 'border-[var(--jl-border)] text-[var(--jl-text-muted)]'
-              "
-              @click="drawerTab = 'risks'"
-            >
-              <ShieldAlert class="h-3.5 w-3.5" />
-              {{ t('projects.tabs.risks') }} ({{ risksList.length }})
-            </button>
-            <button
-              type="button"
-              class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium cursor-pointer"
-              :class="
-                drawerTab === 'details'
-                  ? 'border-[var(--jl-accent)] bg-[#B3202F]/10 text-[var(--jl-accent)]'
-                  : 'border-[var(--jl-border)] text-[var(--jl-text-muted)]'
-              "
-              @click="drawerTab = 'details'"
-            >
-              {{ t('projects.tabs.details') }}
-            </button>
-          </div>
+          <UiTabs
+            :model-value="drawerTab"
+            :tabs="drawerTabs"
+            variant="underline"
+            class="w-auto"
+            @update:model-value="drawerTab = $event as DrawerTab"
+          />
 
           <div v-if="ganttData" class="flex items-center gap-2 text-xs tabular-nums">
             <span class="text-[var(--jl-text-subtle)]">{{ t('projects.columns.weightedProgress') }}:</span>
@@ -974,8 +971,8 @@ async function handleSaveProjectDetails(): Promise<void> {
                     class="sm:col-span-2"
                   />
                   <UiInput v-model="newActivity.weight" placeholder="Weight" class="font-mono tabular-nums" />
-                  <input v-model="newActivity.baseline_start" type="date" class="h-9 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs" />
-                  <input v-model="newActivity.baseline_end" type="date" class="h-9 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs" />
+                  <UiInput v-model="newActivity.baseline_start" type="date" />
+                  <UiInput v-model="newActivity.baseline_end" type="date" />
                   <UiButton size="sm" :disabled="drawerBusy" @click="handleAddActivity(phase.id)">
                     {{ t('projects.gantt.saveActivity') }}
                   </UiButton>
@@ -1012,28 +1009,24 @@ async function handleSaveProjectDetails(): Promise<void> {
                         <span>w={{ act.weight }}</span>
                         <span>·</span>
                         <span class="font-mono font-semibold text-[var(--jl-text)]">{{ act.percent_complete }}%</span>
-                        <select
-                          :value="act.status"
-                          class="ml-auto h-6 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-1 text-[10px]"
-                          @change="
+                        <UiSelect
+                          :model-value="act.status"
+                          :options="activityStatusOptions"
+                          size="sm"
+                          class="ml-auto w-32"
+                          @update:model-value="
                             handleQuickActivityUpdate(act.id, {
-                              status: ($event.target as HTMLSelectElement).value as ProjectActivity['status'],
-                              percent_complete:
-                                ($event.target as HTMLSelectElement).value === 'DONE' ? '100.00' : act.percent_complete,
+                              status: $event as ProjectActivity['status'],
+                              percent_complete: $event === 'DONE' ? '100.00' : act.percent_complete,
                             })
                           "
-                        >
-                          <option value="TODO">TODO</option>
-                          <option value="IN_PROGRESS">IN_PROGRESS</option>
-                          <option value="BLOCKED">BLOCKED</option>
-                          <option value="DONE">DONE</option>
-                        </select>
+                        />
                       </div>
                     </div>
 
                     <!-- Dual Baseline vs Actual Gantt Track -->
                     <div class="lg:col-span-7 space-y-1">
-                      <div class="relative h-5 w-full rounded bg-[var(--jl-surface)] border border-[var(--jl-border)]">
+                      <div class="relative h-5 w-full rounded-md bg-[var(--jl-surface-muted)] border border-[var(--jl-border)]">
                         <div
                           v-if="computeBarPercent(act.baseline_start, act.baseline_end, ganttBounds.minMs, ganttBounds.maxMs)"
                           class="absolute top-0.5 h-1.5 rounded-sm bg-slate-400/80"
@@ -1045,7 +1038,7 @@ async function handleSaveProjectDetails(): Promise<void> {
                         <div
                           v-if="computeBarPercent(act.actual_start ?? act.baseline_start, act.actual_end ?? act.baseline_end, ganttBounds.minMs, ganttBounds.maxMs)"
                           class="absolute bottom-0.5 h-2 rounded-sm"
-                          :class="act.status === 'DONE' ? 'bg-emerald-600' : 'bg-[var(--jl-accent)]'"
+                          :class="act.status === 'DONE' ? 'bg-slate-900' : 'bg-[var(--jl-accent)]'"
                           :style="{
                             left: `${computeBarPercent(act.actual_start ?? act.baseline_start, act.actual_end ?? act.baseline_end, ganttBounds.minMs, ganttBounds.maxMs)!.leftPct}%`,
                             width: `${computeBarPercent(act.actual_start ?? act.baseline_start, act.actual_end ?? act.baseline_end, ganttBounds.minMs, ganttBounds.maxMs)!.widthPct}%`,
@@ -1082,19 +1075,17 @@ async function handleSaveProjectDetails(): Promise<void> {
               :placeholder="t('projects.risks.titlePlaceholder')"
               class="sm:col-span-2"
             />
-            <select v-model="newRisk.likelihood" class="h-9 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs">
-              <option value="LOW">L: LOW</option>
-              <option value="MEDIUM">L: MEDIUM</option>
-              <option value="HIGH">L: HIGH</option>
-              <option value="CRITICAL">L: CRITICAL</option>
-            </select>
-            <select v-model="newRisk.impact" class="h-9 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs">
-              <option value="LOW">I: LOW</option>
-              <option value="MEDIUM">I: MEDIUM</option>
-              <option value="HIGH">I: HIGH</option>
-              <option value="CRITICAL">I: CRITICAL</option>
-            </select>
-            <input v-model="newRisk.due_date" type="date" class="h-9 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs" />
+            <UiSelect
+              :model-value="newRisk.likelihood"
+              :options="likelihoodOptions"
+              @update:model-value="newRisk.likelihood = $event as CreateRiskItemRequest['likelihood']"
+            />
+            <UiSelect
+              :model-value="newRisk.impact"
+              :options="impactOptions"
+              @update:model-value="newRisk.impact = $event as CreateRiskItemRequest['impact']"
+            />
+            <UiInput v-model="newRisk.due_date" type="date" />
             <UiButton size="sm" :disabled="drawerBusy || !newRisk.title.trim()" @click="handleAddRisk">
               <Plus class="h-3.5 w-3.5" />
               {{ t('projects.risks.addRisk') }}
@@ -1141,15 +1132,13 @@ async function handleSaveProjectDetails(): Promise<void> {
                     {{ risk.due_date ? risk.due_date.slice(0, 10) : '—' }}
                   </td>
                   <td class="px-3 py-2.5">
-                    <select
-                      :value="risk.status"
-                      class="h-7 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-1.5 text-xs"
-                      @change="handleUpdateRiskStatus(risk.id, ($event.target as HTMLSelectElement).value as RiskItem['status'])"
-                    >
-                      <option value="OPEN">OPEN</option>
-                      <option value="MITIGATING">MITIGATING</option>
-                      <option value="CLOSED">CLOSED</option>
-                    </select>
+                    <UiSelect
+                      :model-value="risk.status"
+                      :options="riskStatusOptions"
+                      size="sm"
+                      class="w-32"
+                      @update:model-value="handleUpdateRiskStatus(risk.id, $event as RiskItem['status'])"
+                    />
                   </td>
                 </tr>
               </tbody>
@@ -1161,13 +1150,11 @@ async function handleSaveProjectDetails(): Promise<void> {
         <div v-else class="space-y-4">
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('table.columns.status') }}</label>
-            <select v-model="projectEdit.status" class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm">
-              <option value="PLANNING">PLANNING</option>
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="ON_HOLD">ON_HOLD</option>
-              <option value="COMPLETED">COMPLETED</option>
-              <option value="CANCELLED">CANCELLED</option>
-            </select>
+            <UiSelect
+              :model-value="projectEdit.status"
+              :options="projectStatusOptions"
+              @update:model-value="projectEdit.status = $event as Project['status']"
+            />
           </div>
           <DynamicCustomFields v-model="projectEdit.custom_fields" entity-type="PROJECT" />
           <div class="flex justify-end">

@@ -18,7 +18,7 @@ const { t } = useI18n()
           <h1 class="text-xl font-semibold tracking-tight text-[var(--jl-text)]">
             {{ t(props.titleKey) }}
           </h1>
-          <UiBadge variant="gold">{{ t(props.badgeKey) }}</UiBadge>
+          <UiBadge variant="accent">{{ t(props.badgeKey) }}</UiBadge>
         </div>
         <p class="mt-1 text-sm text-[var(--jl-text-muted)]">
           {{ t(props.subtitleKey) }}
@@ -26,10 +26,10 @@ const { t } = useI18n()
       </div>
     </div>
 
-    <div class="jl-card rounded-lg p-6">
+    <UiCard padding="lg">
       <p class="text-sm text-[var(--jl-text-muted)]">
         {{ t(props.noticeKey) }}
       </p>
-    </div>
+    </UiCard>
   </div>
 </template>

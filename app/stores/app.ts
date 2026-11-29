@@ -1,13 +1,15 @@
 import { defineStore } from 'pinia'
-import type {
-  Currency,
-  Department,
-  MembershipSummary,
+import {
+  useApiClient,
+  type Company,
+  type Currency,
+  type Department,
+  type MembershipSummary,
+  type UserSummary,
 } from '~/composables/useApiClient'
 
 export type DepartmentFilter = string
 export type CurrencyDisplayMode = string
-export type ThemeMode = 'light' | 'dark'
 export type UserRole = MembershipSummary['role']
 
 export interface CompanyProfile {
@@ -73,16 +75,10 @@ export const useAppStore = defineStore('jl-app', {
     activeCurrency: 'USD' as CurrencyDisplayMode,
     currencies: DEFAULT_CURRENCIES as Currency[],
     departments: [] as Department[],
-    theme: 'light' as ThemeMode,
     sidebarCollapsed: false,
     commandPaletteOpen: false,
-    user: {
-      id: 'preview-manager',
-      email: 'manager@sepakamjl.com',
-      name: 'JL Manager',
-      role: 'COMPANY_OWNER',
-      twoFactorEnabled: true,
-    } as SessionUser | null,
+    sessionHydrated: false,
+    user: null as SessionUser | null,
   }),
   getters: {
     activeCompany(state): CompanyProfile {
@@ -175,26 +171,9 @@ export const useAppStore = defineStore('jl-app', {
     setCurrency(mode: CurrencyDisplayMode): void {
       this.activeCurrency = mode
     },
-    setTheme(mode: ThemeMode): void {
-      this.theme = mode
-      if (typeof document !== 'undefined') {
-        document.documentElement.classList.toggle('dark', mode === 'dark')
-      }
-      if (typeof localStorage !== 'undefined') {
-        localStorage.setItem('jl_theme', mode)
-      }
-    },
-    toggleTheme(): void {
-      this.setTheme(this.theme === 'dark' ? 'light' : 'dark')
-    },
     initPreferences(): void {
-      if (typeof localStorage !== 'undefined') {
-        const storedTheme = localStorage.getItem('jl_theme')
-        if (storedTheme === 'dark' || storedTheme === 'light') {
-          this.setTheme(storedTheme)
-        }
-      }
       if (typeof document !== 'undefined') {
+        document.documentElement.classList.remove('dark')
         document.documentElement.style.setProperty(
           '--jl-accent',
           this.activeCompany.accentColor,
@@ -209,6 +188,45 @@ export const useAppStore = defineStore('jl-app', {
     },
     setUser(user: SessionUser | null): void {
       this.user = user
+    },
+    applyAuthSession(payload: {
+      company: Company
+      user: UserSummary
+      membership: MembershipSummary
+    }): void {
+      this.setCompanyProfile({
+        id: payload.company.id,
+        name: payload.company.name,
+        legalName: payload.company.legal_name,
+        accentColor: payload.company.accent_color,
+        baseCurrency: this.baseCurrencyCode,
+        logoUrl: payload.company.logo_url,
+      })
+      this.setUser({
+        id: payload.user.id,
+        email: payload.user.email,
+        name: payload.user.name,
+        role: payload.membership.role,
+        twoFactorEnabled: payload.user.totp_enabled,
+        preferredLocale: payload.user.preferred_locale,
+      })
+      this.sessionHydrated = true
+    },
+    async hydrateSession(force = false): Promise<void> {
+      if (this.sessionHydrated && !force) return
+      try {
+        const api = useApiClient()
+        const { data } = await api.GET('/api/v1/auth/session')
+        if (data) {
+          this.applyAuthSession(data)
+        } else {
+          this.user = null
+        }
+      } catch {
+        this.user = null
+      } finally {
+        this.sessionHydrated = true
+      }
     },
   },
 })

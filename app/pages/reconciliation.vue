@@ -157,10 +157,10 @@ const lineTabs = computed<ServerTableTab[]>(() => [
   { id: 'MATCHED', label: t('reconciliation.tabs.matched'), countKey: 'MATCHED' },
 ])
 
-function matchVariant(status: BankStatementLine['match_status']): 'success' | 'warning' | 'default' {
-  if (status === 'MATCHED') return 'success'
-  if (status === 'SUGGESTED') return 'warning'
-  return 'default'
+function matchVariant(status: BankStatementLine['match_status']): 'default' | 'accent' | 'muted' {
+  if (status === 'MATCHED') return 'default'
+  if (status === 'SUGGESTED') return 'accent'
+  return 'muted'
 }
 
 async function handleBatchFileChange(event: Event): Promise<void> {
@@ -294,7 +294,7 @@ const isBatchReconciled = computed(() => {
           <h1 class="text-xl font-semibold tracking-tight text-[var(--jl-text)]">
             {{ t('reconciliation.title') }}
           </h1>
-          <UiBadge v-if="isBatchReconciled" variant="success">
+          <UiBadge v-if="isBatchReconciled" variant="default">
             <CheckCircle2 class="h-3 w-3" />
             {{ t('reconciliation.reconciledBadge') }}
           </UiBadge>
@@ -321,21 +321,17 @@ const isBatchReconciled = computed(() => {
       </div>
     </div>
 
-    <div
-      v-if="actionError"
-      class="rounded-md border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-    >
+    <UiAlert v-if="actionError" variant="destructive">
       {{ actionError }}
-    </div>
-    <div
+    </UiAlert>
+    <UiAlert
       v-if="actionSuccess"
-      class="flex items-center justify-between rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+      variant="default"
+      dismissible
+      @dismiss="actionSuccess = null"
     >
-      <span>{{ actionSuccess }}</span>
-      <button type="button" class="cursor-pointer" @click="actionSuccess = null">
-        <X class="h-3.5 w-3.5" />
-      </button>
-    </div>
+      {{ actionSuccess }}
+    </UiAlert>
 
     <!-- Upload Batch Form -->
     <form
@@ -345,9 +341,9 @@ const isBatchReconciled = computed(() => {
     >
       <div class="flex items-center justify-between border-b border-[var(--jl-border)] pb-3">
         <h2 class="text-sm font-semibold">{{ t('reconciliation.actions.uploadBatch') }}</h2>
-        <button type="button" class="cursor-pointer" @click="showUploadPanel = false">
+        <UiButton type="button" variant="ghost" size="icon" @click="showUploadPanel = false">
           <X class="h-4 w-4" />
-        </button>
+        </UiButton>
       </div>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -367,14 +363,10 @@ const isBatchReconciled = computed(() => {
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">
             {{ t('header.currency') }}
           </label>
-          <select
+          <UiSelect
             v-model="uploadForm.currency_code"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option v-for="c in appStore.activeCurrencies" :key="c.code" :value="c.code">
-              {{ c.code }}
-            </option>
-          </select>
+            :options="appStore.activeCurrencies.map((c) => ({ value: c.code, label: c.code }))"
+          />
         </div>
       </div>
 
@@ -384,12 +376,12 @@ const isBatchReconciled = computed(() => {
           <span>{{ uploadForm.filename || t('reconciliation.fields.chooseStatementFile') }}</span>
           <input type="file" accept=".csv,.json,.xlsx,.xls" class="sr-only" @change="handleBatchFileChange" />
         </label>
-        <textarea
+        <UiTextarea
           v-if="uploadForm.source_format !== 'XLSX'"
           v-model="uploadForm.csv_text"
-          rows="4"
+          :rows="4"
           :placeholder="t('reconciliation.fields.csvPlaceholder')"
-          class="w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] p-2.5 font-mono text-xs"
+          class="font-mono text-xs"
         />
       </div>
 
@@ -410,15 +402,19 @@ const isBatchReconciled = computed(() => {
           <label class="text-xs font-medium text-[var(--jl-text-muted)]">
             {{ t('reconciliation.fields.activeBatch') }}
           </label>
-          <select
-            v-model="selectedBatchId"
-            class="h-8 rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] px-2.5 text-xs font-medium text-[var(--jl-text)]"
-          >
-            <option value="">{{ t('reconciliation.fields.allBatches') }}</option>
-            <option v-for="b in batches" :key="b.id" :value="b.id">
-              {{ b.batch_no }} · {{ b.bank_name }} ({{ b.matched_lines }}/{{ b.total_lines }})
-            </option>
-          </select>
+          <UiSelect
+            :model-value="selectedBatchId || '__all__'"
+            size="sm"
+            :options="[
+              { value: '__all__', label: t('reconciliation.fields.allBatches') },
+              ...batches.map((b) => ({
+                value: b.id,
+                label: `${b.batch_no} · ${b.bank_name} (${b.matched_lines}/${b.total_lines})`,
+              })),
+            ]"
+            class="w-72"
+            @update:model-value="selectedBatchId = $event === '__all__' ? '' : $event"
+          />
         </div>
 
         <div v-if="activeBatch" class="flex flex-wrap items-center gap-5 text-xs tabular-nums">
@@ -428,7 +424,7 @@ const isBatchReconciled = computed(() => {
           </div>
           <div>
             <span class="text-[var(--jl-text-subtle)]">{{ t('reconciliation.summary.matched') }}: </span>
-            <strong class="font-mono text-emerald-700 dark:text-emerald-400">{{ activeBatch.matched_lines }}</strong>
+            <strong class="font-mono text-[var(--jl-text)]">{{ activeBatch.matched_lines }}</strong>
           </div>
           <div>
             <span class="text-[var(--jl-text-subtle)]">{{ t('reconciliation.summary.totalAmount') }}: </span>
@@ -453,36 +449,29 @@ const isBatchReconciled = computed(() => {
               {{ t('reconciliation.panes.bankLinesHint') }}
             </p>
           </div>
-          <div class="flex items-center gap-1">
-            <button
-              v-for="tab in lineTabs"
-              :key="tab.id"
-              type="button"
-              class="rounded border px-2 py-1 text-[11px] font-medium cursor-pointer"
-              :class="
-                lineTableQuery.state.value.tab === tab.id
-                  ? 'border-[var(--jl-accent)] bg-[var(--jl-accent)]/10 text-[var(--jl-accent)]'
-                  : 'border-[var(--jl-border)] text-[var(--jl-text-muted)]'
-              "
-              @click="lineTableQuery.setTab(tab.id)"
-            >
-              {{ tab.label }}
-              <span v-if="linesMeta?.tabCounts?.[tab.id] !== undefined" class="ml-1 font-mono tabular-nums">
-                ({{ linesMeta.tabCounts[tab.id] }})
-              </span>
-            </button>
-          </div>
+          <UiTabs
+            :model-value="lineTableQuery.state.value.tab"
+            variant="pill"
+            :tabs="
+              lineTabs.map((tab) => ({
+                id: tab.id,
+                label: tab.label,
+                count: linesMeta?.tabCounts?.[tab.id],
+              }))
+            "
+            @update:model-value="lineTableQuery.setTab($event)"
+          />
         </div>
 
         <div class="border-b border-[var(--jl-border)] px-4 py-2">
           <div class="relative">
             <Search class="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[var(--jl-text-subtle)]" />
-            <input
-              :value="lineTableQuery.state.value.q"
-              type="text"
+            <UiInput
+              :model-value="lineTableQuery.state.value.q"
+              size="sm"
               :placeholder="t('table.searchPlaceholder')"
-              class="h-8 w-full rounded border border-[var(--jl-border)] bg-[var(--jl-surface)] pl-8 pr-3 text-xs"
-              @input="lineTableQuery.setSearch(($event.target as HTMLInputElement).value)"
+              class="pl-8"
+              @update:model-value="lineTableQuery.setSearch($event)"
             />
           </div>
         </div>
@@ -506,8 +495,8 @@ const isBatchReconciled = computed(() => {
             class="px-4 py-3 text-xs transition-colors cursor-pointer"
             :class="
               selectedLineId === line.id
-                ? 'bg-[var(--jl-accent)]/5 border-l-2 border-l-[var(--jl-accent)]'
-                : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                ? 'bg-[var(--jl-accent-soft)] border-l-2 border-l-[var(--jl-accent)]'
+                : 'hover:bg-[var(--jl-surface-muted)]'
             "
             @click="selectedLineId = line.id"
           >
@@ -530,10 +519,10 @@ const isBatchReconciled = computed(() => {
                 <div v-if="line.reference" class="font-mono text-[11px] text-[var(--jl-text-subtle)]">
                   {{ t('payments.columns.bankRef') }}: {{ line.reference }}
                 </div>
-                <div v-if="line.matched_payment" class="text-[11px] text-emerald-700 dark:text-emerald-400 font-mono">
+                <div v-if="line.matched_payment" class="text-[11px] text-[var(--jl-text-muted)] font-mono">
                   {{ t('reconciliation.linkedTo') }}: {{ line.matched_payment.voucher_no }}
                 </div>
-                <div v-else-if="line.suggested_payment" class="text-[11px] text-amber-700 dark:text-amber-400 font-mono">
+                <div v-else-if="line.suggested_payment" class="text-[11px] text-[var(--jl-accent)] font-mono">
                   {{ t('reconciliation.suggestedMatch') }}: {{ line.suggested_payment.voucher_no }}
                 </div>
               </div>
@@ -590,11 +579,11 @@ const isBatchReconciled = computed(() => {
         <div class="border-b border-[var(--jl-border)] px-4 py-2">
           <div class="relative">
             <Search class="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[var(--jl-text-subtle)]" />
-            <input
+            <UiInput
               v-model="paymentSearch"
-              type="text"
+              size="sm"
               :placeholder="t('reconciliation.panes.searchPayments')"
-              class="h-8 w-full rounded border border-[var(--jl-border)] bg-[var(--jl-surface)] pl-8 pr-3 text-xs"
+              class="pl-8"
             />
           </div>
         </div>
@@ -615,7 +604,7 @@ const isBatchReconciled = computed(() => {
           <div
             v-for="pay in recordedPayments"
             :key="pay.id"
-            class="flex items-center justify-between gap-3 px-4 py-3 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/50"
+            class="flex items-center justify-between gap-3 px-4 py-3 text-xs hover:bg-[var(--jl-surface-muted)]"
           >
             <div class="min-w-0 space-y-0.5">
               <div class="flex items-center gap-2">

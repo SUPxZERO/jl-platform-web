@@ -93,32 +93,15 @@ function fmt(val: string | undefined): string {
         </p>
       </div>
 
-      <div class="inline-flex rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-0.5 text-xs">
-        <button
-          type="button"
-          class="rounded px-2.5 py-1 font-medium cursor-pointer tabular-nums"
-          :class="
-            monthsHorizon === 3
-              ? 'border border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text)]'
-              : 'border border-transparent text-[var(--jl-text-subtle)]'
-          "
-          @click="monthsHorizon = 3"
-        >
-          {{ t('forecast.threeMonths') }}
-        </button>
-        <button
-          type="button"
-          class="rounded px-2.5 py-1 font-medium cursor-pointer tabular-nums"
-          :class="
-            monthsHorizon === 6
-              ? 'border border-[var(--jl-border)] bg-[var(--jl-card)] text-[var(--jl-text)]'
-              : 'border border-transparent text-[var(--jl-text-subtle)]'
-          "
-          @click="monthsHorizon = 6"
-        >
-          {{ t('forecast.sixMonths') }}
-        </button>
-      </div>
+      <UiTabs
+        :model-value="String(monthsHorizon)"
+        variant="pill"
+        :tabs="[
+          { id: '3', label: t('forecast.threeMonths') },
+          { id: '6', label: t('forecast.sixMonths') },
+        ]"
+        @update:model-value="monthsHorizon = $event === '3' ? 3 : 6"
+      />
     </div>
 
     <!-- Totals Strip -->
@@ -167,15 +150,15 @@ function fmt(val: string | undefined): string {
             {{ t('forecast.categories.installments') }}
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-xs bg-amber-500" />
+            <span class="h-2.5 w-2.5 rounded-xs bg-slate-900" />
             {{ t('forecast.categories.payroll') }}
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-xs bg-emerald-600" />
+            <span class="h-2.5 w-2.5 rounded-xs bg-slate-500" />
             {{ t('forecast.categories.saasRenewals') }}
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-xs bg-slate-500" />
+            <span class="h-2.5 w-2.5 rounded-xs bg-slate-300" />
             {{ t('forecast.categories.commitments') }}
           </span>
         </div>
@@ -196,11 +179,11 @@ function fmt(val: string | undefined): string {
         <div
           v-for="bucket in buckets"
           :key="bucket.month"
-          class="flex h-full flex-col items-center justify-end gap-1 rounded-t px-1 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 cursor-pointer"
+          class="flex h-full flex-col items-center justify-end gap-1 rounded-t-md px-1 hover:bg-[var(--jl-surface-elevated)] cursor-pointer"
           @mouseenter="hoveredMonth = bucket.month"
           @mouseleave="hoveredMonth = null"
         >
-          <div class="flex w-8 sm:w-10 flex-1 flex-col-reverse justify-start overflow-hidden rounded-t-xs">
+          <div class="flex w-8 sm:w-10 flex-1 flex-col-reverse justify-start overflow-hidden rounded-t-md">
             <div
               v-if="parseDecimal(bucket.installments_amount) > 0"
               class="w-full bg-[var(--jl-accent)] transition-all"
@@ -209,19 +192,19 @@ function fmt(val: string | undefined): string {
             />
             <div
               v-if="parseDecimal(bucket.payroll_amount) > 0"
-              class="w-full bg-amber-500 transition-all"
+              class="w-full bg-slate-900 transition-all"
               :style="{ height: `${segmentPct(bucket.payroll_amount)}%` }"
               :title="`${t('forecast.categories.payroll')}: ${fmt(bucket.payroll_amount)}`"
             />
             <div
               v-if="parseDecimal(bucket.saas_renewals_amount) > 0"
-              class="w-full bg-emerald-600 transition-all"
+              class="w-full bg-slate-500 transition-all"
               :style="{ height: `${segmentPct(bucket.saas_renewals_amount)}%` }"
               :title="`${t('forecast.categories.saasRenewals')}: ${fmt(bucket.saas_renewals_amount)}`"
             />
             <div
               v-if="parseDecimal(bucket.commitments_amount) > 0"
-              class="w-full bg-slate-500 transition-all"
+              class="w-full bg-slate-300 transition-all"
               :style="{ height: `${segmentPct(bucket.commitments_amount)}%` }"
               :title="`${t('forecast.categories.commitments')}: ${fmt(bucket.commitments_amount)}`"
             />

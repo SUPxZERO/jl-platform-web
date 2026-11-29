@@ -4,22 +4,29 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '~/lib/utils'
 
 const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium border tabular-nums',
+  'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium border tabular-nums',
   {
     variants: {
       variant: {
         default:
-          'bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700',
+          'bg-[var(--jl-surface-elevated)] text-[var(--jl-text)] border-[var(--jl-border)]',
+        outline:
+          'bg-[var(--jl-card)] text-[var(--jl-text-muted)] border-[var(--jl-border-strong)]',
+        muted:
+          'bg-[var(--jl-surface-muted)] text-[var(--jl-text-muted)] border-[var(--jl-border)]',
         accent:
-          'bg-[#B3202F]/10 text-[#B3202F] border-[#B3202F]/25 dark:bg-[#B3202F]/20 dark:text-red-300 dark:border-[#B3202F]/40',
+          'bg-[var(--jl-accent-soft)] text-[var(--jl-accent)] border-[var(--jl-accent-border)]',
+        crimson:
+          'bg-[var(--jl-accent)] text-[var(--jl-accent-foreground)] border-transparent',
+        // Temporary Wave 1 aliases mapped to strict 3-color Slate/Crimson styles (migrated in Wave 2)
         gold:
-          'bg-[#C99A2E]/10 text-[#96701A] border-[#C99A2E]/30 dark:bg-[#C99A2E]/20 dark:text-amber-300 dark:border-[#C99A2E]/40',
+          'bg-[var(--jl-surface-elevated)] text-[var(--jl-text)] border-[var(--jl-border-strong)]',
         success:
-          'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+          'bg-[var(--jl-card)] text-[var(--jl-text)] border-[var(--jl-border-strong)]',
         warning:
-          'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
+          'bg-[var(--jl-accent-soft)] text-[var(--jl-accent)] border-[var(--jl-accent-border)]',
         destructive:
-          'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800',
+          'bg-[var(--jl-accent)] text-[var(--jl-accent-foreground)] border-transparent',
       },
     },
     defaultVariants: {

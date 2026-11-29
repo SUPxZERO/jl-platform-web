@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { Check, Lock, Wallet, XCircle } from 'lucide-vue-next'
+import type { SelectOption } from '~/components/ui/Select.vue'
 import { useAppStore } from '~/stores/app'
 import {
   extractApiError,
@@ -83,12 +84,23 @@ const subtitle = computed(() => {
 
 function statusVariant(
   status: string,
-): 'success' | 'warning' | 'destructive' | 'gold' | 'default' {
-  if (status === 'APPROVED' || status === 'PAID' || status === 'SETTLED') return 'success'
-  if (status === 'PENDING' || status === 'PARTIALLY_SETTLED') return 'warning'
-  if (status === 'REJECTED' || status === 'CANCELLED') return 'destructive'
-  return 'default'
+): 'default' | 'outline' | 'muted' | 'crimson' {
+  if (status === 'APPROVED' || status === 'PAID' || status === 'SETTLED') return 'default'
+  if (status === 'PENDING' || status === 'PARTIALLY_SETTLED') return 'outline'
+  if (status === 'REJECTED' || status === 'CANCELLED') return 'crimson'
+  return 'muted'
 }
+
+const budgetLineOptions = computed<SelectOption[]>(() => [
+  { value: '__none__', label: `${t('budget.views.lines')} (—)` },
+  ...props.budgetLines.map((l) => ({ value: l.id, label: `${l.category_code} — ${l.name}` })),
+])
+
+const settleMethodOptions: SelectOption[] = [
+  { value: 'RECEIPT', label: 'RECEIPT' },
+  { value: 'PAYROLL_DEDUCTION', label: 'PAYROLL_DEDUCTION' },
+  { value: 'CASH_RETURN', label: 'CASH_RETURN' },
+]
 
 async function handleApproveClaim(): Promise<void> {
   if (props.item?.kind !== 'claim') return
@@ -233,25 +245,23 @@ async function handleRejectLeave(): Promise<void> {
     </template>
 
     <template #metadata>
-      <div
+      <UiAlert
         v-if="actionError"
-        class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-      >
-        {{ actionError }}
-      </div>
-      <div
+        variant="destructive"
+        :description="actionError"
+      />
+      <UiAlert
         v-if="actionSuccess"
-        class="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-      >
-        {{ actionSuccess }}
-      </div>
+        variant="accent"
+        :description="actionSuccess"
+      />
 
       <!-- Expense Claim Detail -->
       <template v-if="props.item?.kind === 'claim'">
         <div class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-3.5 space-y-2">
           <div class="flex items-center justify-between text-xs">
             <span class="inline-flex items-center gap-1.5 font-semibold">
-              <Lock class="h-3.5 w-3.5 text-[var(--jl-gold)]" />
+              <Lock class="h-3.5 w-3.5 text-[var(--jl-accent)]" />
               {{ t('expenses.drawer.lockedSnapshot') }}
             </span>
             <span class="font-mono text-[11px] text-[var(--jl-text-subtle)] tabular-nums">
@@ -302,19 +312,20 @@ async function handleRejectLeave(): Promise<void> {
           class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-3.5 space-y-2.5"
         >
           <label class="flex items-center gap-2 text-xs font-medium">
-            <input v-model="createPaymentRequestOnApprove" type="checkbox" />
+            <input
+              v-model="createPaymentRequestOnApprove"
+              type="checkbox"
+              class="h-4 w-4 rounded border-[var(--jl-border-strong)] accent-[var(--jl-accent)]"
+            />
             <span>{{ t('hr.claims.createFinanceRequest') }}</span>
           </label>
-          <select
+          <UiSelect
             v-if="createPaymentRequestOnApprove"
-            v-model="selectedBudgetLineId"
-            class="flex h-8 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 text-xs"
-          >
-            <option value="">{{ t('budget.views.lines') }} (—)</option>
-            <option v-for="l in props.budgetLines" :key="l.id" :value="l.id">
-              {{ l.category_code }} — {{ l.name }}
-            </option>
-          </select>
+            :model-value="selectedBudgetLineId || '__none__'"
+            :options="budgetLineOptions"
+            size="sm"
+            @update:model-value="selectedBudgetLineId = $event === '__none__' ? '' : $event"
+          />
         </div>
       </template>
 
@@ -329,7 +340,7 @@ async function handleRejectLeave(): Promise<void> {
           </div>
           <div class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-2.5">
             <div class="text-[10px] uppercase text-[var(--jl-text-subtle)]">{{ t('hr.advances.settledAmount') }}</div>
-            <div class="mt-0.5 text-sm font-semibold font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
+            <div class="mt-0.5 text-sm font-semibold font-mono tabular-nums text-[var(--jl-text)]">
               {{ formatMoney(props.item.data.settled_amount, props.item.data.currency_code, appStore.currencies) }}
             </div>
           </div>
@@ -376,14 +387,11 @@ async function handleRejectLeave(): Promise<void> {
               <label class="block text-[11px] font-medium text-[var(--jl-text-muted)]">
                 {{ t('hr.advances.settlementMethod') }}
               </label>
-              <select
-                v-model="settleMethod"
-                class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-xs"
-              >
-                <option value="RECEIPT">RECEIPT</option>
-                <option value="PAYROLL_DEDUCTION">PAYROLL_DEDUCTION</option>
-                <option value="CASH_RETURN">CASH_RETURN</option>
-              </select>
+              <UiSelect
+                :model-value="settleMethod"
+                :options="settleMethodOptions"
+                @update:model-value="settleMethod = $event as SettleCashAdvanceRequest['settlement_method']"
+              />
             </div>
           </div>
           <UiInput v-model="settleNote" :placeholder="t('hr.advances.settlementNote')" />
@@ -405,7 +413,7 @@ async function handleRejectLeave(): Promise<void> {
           </div>
           <div class="flex justify-between px-4 py-2">
             <dt class="text-[var(--jl-text-subtle)]">{{ t('hr.leave.fields.leaveType') }}</dt>
-            <dd><UiBadge variant="gold">{{ props.item.data.leave_type }}</UiBadge></dd>
+            <dd><UiBadge variant="outline">{{ props.item.data.leave_type }}</UiBadge></dd>
           </div>
           <div class="flex justify-between px-4 py-2">
             <dt class="text-[var(--jl-text-subtle)]">{{ t('hr.leave.fields.dateRange') }}</dt>
@@ -431,16 +439,15 @@ async function handleRejectLeave(): Promise<void> {
       <!-- Reject Form -->
       <div
         v-if="rejectOpen"
-        class="rounded-md border border-red-200 bg-red-50/70 p-3 space-y-2 dark:border-red-900 dark:bg-red-950/30"
+        class="rounded-md border border-[var(--jl-accent-border)] bg-[var(--jl-accent-soft)] p-3 space-y-2"
       >
-        <label class="block text-xs font-semibold text-red-800 dark:text-red-300">
+        <label class="block text-xs font-semibold text-[var(--jl-accent)]">
           {{ t('expenses.actions.rejectReasonLabel') }}
         </label>
-        <textarea
+        <UiTextarea
           v-model="rejectReason"
-          rows="2"
+          :rows="2"
           :placeholder="t('expenses.actions.rejectReasonPlaceholder')"
-          class="w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 py-1.5 text-xs"
         />
         <div class="flex justify-end gap-2">
           <UiButton size="sm" variant="outline" @click="rejectOpen = false">
@@ -483,13 +490,13 @@ async function handleRejectLeave(): Promise<void> {
             v-if="previewDoc.attachment.mime_type.startsWith('image/')"
             :src="previewDoc.downloadUrl"
             :alt="previewDoc.attachment.file_name"
-            class="max-h-96 w-full rounded border border-[var(--jl-border)] object-contain bg-white"
+            class="max-h-96 w-full rounded-md border border-[var(--jl-border)] object-contain bg-white"
           />
           <iframe
             v-else
             :src="previewDoc.downloadUrl"
             title="Claim Receipt Preview"
-            class="h-96 w-full rounded border border-[var(--jl-border)] bg-white"
+            class="h-96 w-full rounded-md border border-[var(--jl-border)] bg-white"
           />
         </div>
       </div>

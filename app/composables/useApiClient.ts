@@ -245,10 +245,58 @@ export function extractApiError(error: unknown, fallback: string): ParsedApiErro
   return { message: fallback }
 }
 
-export function useApiClient() {
+export interface DevLoginRequest {
+  email?: string
+  role?: MembershipSummary['role']
+}
+
+export interface DevRolePreset {
+  role: MembershipSummary['role']
+  email: string
+}
+
+export const DEV_ROLE_PRESETS: readonly DevRolePreset[] = [
+  { role: 'DEVELOPER_ADMIN', email: 'admin@jl.local' },
+  { role: 'COMPANY_OWNER', email: 'manager@jl.local' },
+  { role: 'DEPARTMENT_LEAD', email: 'lead@jl.local' },
+  { role: 'FINANCE_OFFICER', email: 'finance@jl.local' },
+  { role: 'MEMBER', email: 'member@jl.local' },
+]
+
+export function resolveApiBaseUrl(): string {
   const config = useRuntimeConfig()
+  // In browser dev mode, route through same-origin Nuxt dev proxy (/api/** -> API)
+  // so HTTP-only session cookies work on localhost, 127.0.0.1, and LAN IPs.
+  if (import.meta.client && import.meta.dev) {
+    return ''
+  }
+  return config.public.apiBaseUrl
+}
+
+export async function postDevLogin(
+  payload: DevLoginRequest,
+): Promise<{ data?: LoginResponse; error?: ParsedApiError }> {
+  const baseUrl = resolveApiBaseUrl()
+  const response = await fetch(`${baseUrl}/api/v1/auth/dev-login`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+
+  const raw: unknown = await response.json().catch(() => null)
+  if (!response.ok || !raw || typeof raw !== 'object' || 'error' in raw) {
+    return {
+      error: extractApiError(raw, `Dev login failed (${response.status})`),
+    }
+  }
+
+  return { data: raw as LoginResponse }
+}
+
+export function useApiClient() {
   return createClient<paths>({
-    baseUrl: config.public.apiBaseUrl,
+    baseUrl: resolveApiBaseUrl(),
     credentials: 'include',
   })
 }

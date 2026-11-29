@@ -48,21 +48,21 @@ function formatRawJson(value: unknown): string {
 
 function getKindBadgeClass(kind: JsonDiffEntry['kind']): string {
   if (kind === 'added') {
-    return 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300'
+    return 'border-slate-300 bg-slate-100 text-slate-900'
   }
   if (kind === 'removed') {
-    return 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300'
+    return 'border-[var(--jl-accent-border)] bg-[var(--jl-accent-soft)] text-[var(--jl-accent)]'
   }
   if (kind === 'changed') {
-    return 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300'
+    return 'border-slate-300 bg-slate-50 text-slate-700'
   }
   return 'border-[var(--jl-border)] bg-[var(--jl-surface)] text-[var(--jl-text-subtle)]'
 }
 
 function getRowTintClass(kind: JsonDiffEntry['kind']): string {
-  if (kind === 'added') return 'bg-emerald-50/40 dark:bg-emerald-950/15'
-  if (kind === 'removed') return 'bg-red-50/40 dark:bg-red-950/15'
-  if (kind === 'changed') return 'bg-amber-50/40 dark:bg-amber-950/15'
+  if (kind === 'added') return 'bg-slate-100/70'
+  if (kind === 'removed') return 'bg-[var(--jl-accent-soft)]/50'
+  if (kind === 'changed') return 'bg-slate-50'
   return ''
 }
 </script>
@@ -72,17 +72,17 @@ function getRowTintClass(kind: JsonDiffEntry['kind']): string {
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-2">
         <span
-          class="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-700 tabular-nums dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300"
+          class="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-900 tabular-nums"
         >
           +{{ props.diffResult.summary.added }} {{ t('workspaces.securityBackups.diff.added') }}
         </span>
         <span
-          class="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-2 py-0.5 font-mono text-[11px] font-medium text-red-700 tabular-nums dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
+          class="inline-flex items-center gap-1 rounded-md border border-[var(--jl-accent-border)] bg-[var(--jl-accent-soft)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--jl-accent)] tabular-nums"
         >
           -{{ props.diffResult.summary.removed }} {{ t('workspaces.securityBackups.diff.removed') }}
         </span>
         <span
-          class="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-800 tabular-nums dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300"
+          class="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-700 tabular-nums"
         >
           ~{{ props.diffResult.summary.changed }} {{ t('workspaces.securityBackups.diff.changed') }}
         </span>
@@ -103,33 +103,25 @@ function getRowTintClass(kind: JsonDiffEntry['kind']): string {
           </span>
         </label>
 
-        <div class="inline-flex rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-0.5">
-          <button
-            type="button"
-            class="inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer"
-            :class="
-              viewMode === 'diff'
-                ? 'bg-[var(--jl-card)] text-[var(--jl-text)] shadow-none border border-[var(--jl-border)]'
-                : 'text-[var(--jl-text-muted)] hover:text-[var(--jl-text)]'
-            "
+        <div class="inline-flex items-center gap-0.5 rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-0.5">
+          <UiButton
+            size="sm"
+            :variant="viewMode === 'diff' ? 'secondary' : 'ghost'"
+            class="h-7 px-2.5 text-xs"
             @click="viewMode = 'diff'"
           >
             <GitCompareArrows class="h-3.5 w-3.5" />
             {{ t('workspaces.securityBackups.diff.fieldDiffMode') }}
-          </button>
-          <button
-            type="button"
-            class="inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer"
-            :class="
-              viewMode === 'raw'
-                ? 'bg-[var(--jl-card)] text-[var(--jl-text)] shadow-none border border-[var(--jl-border)]'
-                : 'text-[var(--jl-text-muted)] hover:text-[var(--jl-text)]'
-            "
+          </UiButton>
+          <UiButton
+            size="sm"
+            :variant="viewMode === 'raw' ? 'secondary' : 'ghost'"
+            class="h-7 px-2.5 text-xs"
             @click="viewMode = 'raw'"
           >
             <Code2 class="h-3.5 w-3.5" />
             {{ t('workspaces.securityBackups.diff.rawJsonMode') }}
-          </button>
+          </UiButton>
         </div>
       </div>
     </div>
@@ -142,12 +134,11 @@ function getRowTintClass(kind: JsonDiffEntry['kind']): string {
       {{ t('workspaces.securityBackups.diff.loading') }}
     </div>
 
-    <div
+    <UiAlert
       v-else-if="props.error"
-      class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-    >
-      {{ props.error }}
-    </div>
+      variant="destructive"
+      :description="props.error"
+    />
 
     <div v-else-if="viewMode === 'diff'" class="overflow-hidden rounded-md border border-[var(--jl-border)]">
       <div v-if="visibleEntries.length === 0" class="p-4 text-xs italic text-[var(--jl-text-subtle)]">
@@ -174,14 +165,14 @@ function getRowTintClass(kind: JsonDiffEntry['kind']): string {
                   <code class="font-mono text-xs font-medium text-[var(--jl-text)]">
                     {{ entry.path }}
                   </code>
-                  <UiBadge v-if="entry.isHighlightedField" variant="gold">
+                  <UiBadge v-if="entry.isHighlightedField" variant="accent">
                     {{ t('workspaces.securityBackups.diff.keyFieldBadge') }}
                   </UiBadge>
                 </div>
               </td>
               <td class="px-3 py-2 align-top">
                 <span
-                  class="inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase"
+                  class="inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase"
                   :class="getKindBadgeClass(entry.kind)"
                 >
                   {{ entry.kind }}
@@ -192,7 +183,7 @@ function getRowTintClass(kind: JsonDiffEntry['kind']): string {
                   v-if="entry.beforeValue !== null"
                   :class="
                     entry.kind === 'removed' || entry.kind === 'changed'
-                      ? 'text-red-700 dark:text-red-300'
+                      ? 'text-[var(--jl-accent)]'
                       : 'text-[var(--jl-text-muted)]'
                   "
                 >
@@ -205,9 +196,9 @@ function getRowTintClass(kind: JsonDiffEntry['kind']): string {
                   v-if="entry.afterValue !== null"
                   :class="
                     entry.kind === 'added'
-                      ? 'text-emerald-700 dark:text-emerald-300 font-medium'
+                      ? 'text-slate-900 font-medium'
                       : entry.kind === 'changed'
-                        ? 'text-amber-800 dark:text-amber-300 font-medium'
+                        ? 'text-slate-700 font-medium'
                         : 'text-[var(--jl-text-muted)]'
                   "
                 >

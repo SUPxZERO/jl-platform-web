@@ -21,6 +21,7 @@ import {
 } from '~/composables/useApiClient'
 import { formatMoney, resolveDisplayMoney, sumManualTax } from '~/composables/useCurrencyFormat'
 import type { ServerTableTab } from '~/components/ui/ServerDataTable.vue'
+import type { SelectOption } from '~/components/ui/Select.vue'
 import UiBadge from '~/components/ui/Badge.vue'
 
 const { t } = useI18n()
@@ -132,11 +133,35 @@ const planTabs = computed<ServerTableTab[]>(() => [
   { id: 'CANCELLED', label: t('plan.tabs.cancelled'), countKey: 'CANCELLED' },
 ])
 
-function statusVariant(status: PlanItem['status']): 'default' | 'success' | 'destructive' {
-  if (status === 'CONVERTED') return 'success'
-  if (status === 'CANCELLED') return 'destructive'
-  return 'default'
+function statusVariant(status: PlanItem['status']): 'accent' | 'crimson' | 'muted' {
+  if (status === 'CONVERTED') return 'accent'
+  if (status === 'CANCELLED') return 'crimson'
+  return 'muted'
 }
+
+const departmentSelectOptions = computed<SelectOption[]>(() => [
+  { value: '__none__', label: t('common.selectDefault') },
+  ...appStore.departments.map((d) => ({ value: d.id, label: `${d.name} (${d.code})` })),
+])
+
+const budgetLineSelectOptions = computed<SelectOption[]>(() => [
+  { value: '__none__', label: '—' },
+  ...budgetLines.value.map((l) => ({ value: l.id, label: `${l.category_code} — ${l.name}` })),
+])
+
+const currencySelectOptions = computed<SelectOption[]>(() =>
+  appStore.activeCurrencies.map((c) => ({ value: c.code, label: c.code })),
+)
+
+const requestTypeSelectOptions = computed<SelectOption[]>(() => [
+  { value: '__none__', label: '—' },
+  ...requestTypes.value.map((rt) => ({ value: rt.id, label: rt.name })),
+])
+
+const payeeSelectOptions = computed<SelectOption[]>(() => [
+  { value: '__none__', label: '—' },
+  ...payees.value.map((p) => ({ value: p.id, label: p.name })),
+])
 
 function formatPlanMoney(row: PlanItem): string {
   const resolved = resolveDisplayMoney({
@@ -336,14 +361,15 @@ async function handleConvertToRequest(): Promise<void> {
       </UiButton>
     </div>
 
-    <div
+    <UiAlert
       v-if="actionBanner"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+      variant="accent"
+      :description="actionBanner.text"
+      dismissible
+      @dismiss="actionBanner = null"
     >
-      <span>{{ actionBanner.text }}</span>
-      <div class="flex items-center gap-2">
+      <template v-if="actionBanner.requestId" #action>
         <UiButton
-          v-if="actionBanner.requestId"
           size="sm"
           variant="outline"
           @click="router.push({ path: '/expenses', query: { focus: actionBanner.requestId } })"
@@ -351,11 +377,8 @@ async function handleConvertToRequest(): Promise<void> {
           {{ t('plan.actions.openRequest') }}
           <ArrowRight class="h-3.5 w-3.5" />
         </UiButton>
-        <button type="button" class="cursor-pointer" @click="actionBanner = null">
-          <X class="h-3.5 w-3.5" />
-        </button>
-      </div>
-    </div>
+      </template>
+    </UiAlert>
 
     <!-- Create Plan Item Form -->
     <form
@@ -365,42 +388,33 @@ async function handleConvertToRequest(): Promise<void> {
     >
       <div class="flex items-center justify-between border-b border-[var(--jl-border)] pb-3">
         <h2 class="text-sm font-semibold">{{ t('plan.actions.newItem') }}</h2>
-        <button type="button" class="cursor-pointer" @click="createOpen = false">
+        <UiButton type="button" variant="ghost" size="icon" @click="createOpen = false">
           <X class="h-4 w-4" />
-        </button>
+        </UiButton>
       </div>
 
-      <div
+      <UiAlert
         v-if="createError"
-        class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-      >
-        {{ createError }}
-      </div>
+        variant="destructive"
+        :description="createError"
+      />
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('nav.departments') }}</label>
-          <select
-            v-model="form.department_id"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option value="">{{ t('common.selectDefault') }}</option>
-            <option v-for="d in appStore.departments" :key="d.id" :value="d.id">
-              {{ d.name }} ({{ d.code }})
-            </option>
-          </select>
+          <UiSelect
+            :model-value="form.department_id || '__none__'"
+            :options="departmentSelectOptions"
+            @update:model-value="form.department_id = $event === '__none__' ? '' : $event"
+          />
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('budget.views.lines') }}</label>
-          <select
-            v-model="form.budget_line_id"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          >
-            <option value="">—</option>
-            <option v-for="l in budgetLines" :key="l.id" :value="l.id">
-              {{ l.category_code }} — {{ l.name }}
-            </option>
-          </select>
+          <UiSelect
+            :model-value="form.budget_line_id || '__none__'"
+            :options="budgetLineSelectOptions"
+            @update:model-value="form.budget_line_id = $event === '__none__' ? '' : $event"
+          />
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('plan.columns.title') }}</label>
@@ -412,23 +426,15 @@ async function handleConvertToRequest(): Promise<void> {
         </div>
         <div class="space-y-1">
           <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('plan.columns.targetDate') }}</label>
-          <input
-            v-model="form.target_date"
-            type="date"
-            class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm"
-          />
+          <UiInput v-model="form.target_date" type="date" />
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div class="space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('header.currency') }}</label>
-            <select
+            <UiSelect
               v-model="form.currency_code"
-              class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-sm"
-            >
-              <option v-for="c in appStore.activeCurrencies" :key="c.code" :value="c.code">
-                {{ c.code }}
-              </option>
-            </select>
+              :options="currencySelectOptions"
+            />
           </div>
           <div class="col-span-2 space-y-1">
             <label class="block text-xs font-medium text-[var(--jl-text-muted)]">{{ t('plan.columns.estimated') }}</label>
@@ -499,70 +505,63 @@ async function handleConvertToRequest(): Promise<void> {
               {{ t('plan.actions.convertToRequest') }}
             </h3>
 
-            <div
+            <UiAlert
               v-if="convertError"
-              class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-            >
-              {{ convertError }}
-            </div>
+              variant="destructive"
+              :description="convertError"
+            />
 
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div class="space-y-1">
                 <label class="block text-xs text-[var(--jl-text-muted)]">{{ t('expenses.fields.requestType') }}</label>
-                <select
-                  v-model="convertForm.request_type_id"
-                  class="flex h-8 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs"
-                >
-                  <option value="">—</option>
-                  <option v-for="rt in requestTypes" :key="rt.id" :value="rt.id">
-                    {{ rt.name }}
-                  </option>
-                </select>
+                <UiSelect
+                  :model-value="convertForm.request_type_id || '__none__'"
+                  :options="requestTypeSelectOptions"
+                  size="sm"
+                  @update:model-value="convertForm.request_type_id = $event === '__none__' ? '' : $event"
+                />
               </div>
               <div class="space-y-1">
                 <label class="block text-xs text-[var(--jl-text-muted)]">{{ t('expenses.fields.payee') }}</label>
-                <select
-                  v-model="convertForm.payee_id"
-                  class="flex h-8 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs"
-                >
-                  <option value="">—</option>
-                  <option v-for="p in payees" :key="p.id" :value="p.id">
-                    {{ p.name }}
-                  </option>
-                </select>
+                <UiSelect
+                  :model-value="convertForm.payee_id || '__none__'"
+                  :options="payeeSelectOptions"
+                  size="sm"
+                  @update:model-value="convertForm.payee_id = $event === '__none__' ? '' : $event"
+                />
               </div>
               <div class="space-y-1">
                 <label class="block text-xs text-[var(--jl-text-muted)]">{{ t('expenses.fields.subtotal') }}</label>
-                <input
+                <UiInput
                   v-model="convertForm.subtotal_amount"
-                  type="text"
-                  class="flex h-8 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs font-mono tabular-nums"
-                  @input="updateConvertTaxTotal"
+                  size="sm"
+                  class="font-mono tabular-nums"
+                  @update:model-value="updateConvertTaxTotal"
                 />
               </div>
               <div class="space-y-1">
                 <label class="block text-xs text-[var(--jl-text-muted)]">{{ t('expenses.fields.taxAmount') }}</label>
-                <input
+                <UiInput
                   v-model="convertForm.tax_amount"
-                  type="text"
-                  class="flex h-8 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs font-mono tabular-nums"
-                  @input="updateConvertTaxTotal"
+                  size="sm"
+                  class="font-mono tabular-nums"
+                  @update:model-value="updateConvertTaxTotal"
                 />
               </div>
               <div class="space-y-1">
                 <label class="block text-xs text-[var(--jl-text-muted)]">{{ t('expenses.fields.totalAmount') }}</label>
-                <input
+                <UiInput
                   v-model="convertForm.total_amount"
-                  type="text"
-                  class="flex h-8 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs font-mono tabular-nums"
+                  size="sm"
+                  class="font-mono tabular-nums"
                 />
               </div>
               <div class="space-y-1">
                 <label class="block text-xs text-[var(--jl-text-muted)]">{{ t('expenses.fields.taxInvoiceNo') }}</label>
-                <input
+                <UiInput
                   v-model="convertForm.tax_invoice_no"
-                  type="text"
-                  class="flex h-8 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 text-xs font-mono"
+                  size="sm"
+                  class="font-mono"
                 />
               </div>
             </div>

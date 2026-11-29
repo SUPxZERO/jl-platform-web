@@ -132,8 +132,7 @@ const guardrailStatus = computed<'ok' | 'soft' | 'hard'>(() => {
   return 'ok'
 })
 
-function handleDeptSelectChange(event: Event): void {
-  const val = (event.target as HTMLSelectElement).value
+function handleDeptSelectChange(val: string): void {
   appStore.setDepartment(val)
   void tableQuery.setDepartment(val)
 }
@@ -347,10 +346,10 @@ const departmentPresets = computed<ServerTablePreset[]>(() => [
   },
 ])
 
-function statusBadgeVariant(status: Department['status']): 'success' | 'warning' | 'default' {
-  if (status === 'ACTIVE') return 'success'
-  if (status === 'INACTIVE') return 'warning'
-  return 'default'
+function statusBadgeVariant(status: Department['status']): 'default' | 'muted' | 'outline' {
+  if (status === 'ACTIVE') return 'default'
+  if (status === 'INACTIVE') return 'muted'
+  return 'outline'
 }
 
 const columns = computed<ColumnDef<Department, unknown>[]>(() => [
@@ -539,31 +538,28 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <select
+        <UiSelect
           :aria-label="t('nav.departments')"
-          :value="activeDeptQuery"
-          class="h-9 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 text-xs font-medium text-[var(--jl-text)]"
-          @change="handleDeptSelectChange"
-        >
-          <option value="all">{{ t('departments.all') }}</option>
-          <option
-            v-for="dept in appStore.departments"
-            :key="dept.id"
-            :value="dept.code"
-          >
-            {{ dept.name }} ({{ dept.code }})
-          </option>
-        </select>
+          :model-value="activeDeptQuery || 'all'"
+          :options="[
+            { value: 'all', label: t('departments.all') },
+            ...appStore.departments.map((d) => ({ value: d.code, label: `${d.name} (${d.code})` })),
+          ]"
+          class="w-48"
+          @update:model-value="handleDeptSelectChange"
+        />
 
-        <select
-          v-model.number="fiscalYear"
+        <UiSelect
           :aria-label="t('dashboard.fiscalYear')"
-          class="h-9 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 text-xs font-medium tabular-nums text-[var(--jl-text)]"
-        >
-          <option :value="2025">FY 2025</option>
-          <option :value="2026">FY 2026</option>
-          <option :value="2027">FY 2027</option>
-        </select>
+          :model-value="String(fiscalYear)"
+          :options="[
+            { value: '2025', label: 'FY 2025' },
+            { value: '2026', label: 'FY 2026' },
+            { value: '2027', label: 'FY 2027' },
+          ]"
+          class="w-28 tabular-nums"
+          @update:model-value="fiscalYear = Number($event)"
+        />
 
         <UiButton
           variant="outline"
@@ -584,12 +580,9 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div
-      v-if="exportError"
-      class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-    >
+    <UiAlert v-if="exportError" variant="destructive">
       {{ exportError }}
-    </div>
+    </UiAlert>
 
     <!-- 4-Card KPI Strip -->
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -604,8 +597,8 @@ onBeforeUnmount(() => {
         <div class="text-2xl font-semibold tabular-nums text-[var(--jl-text)]">
           {{ fmtKpi(overview?.kpis.totalBudget) }}
         </div>
-        <div class="h-1.5 w-full rounded-xs bg-slate-200 dark:bg-slate-800">
-          <div class="h-full w-full rounded-xs bg-slate-500" />
+        <div class="h-1.5 w-full rounded-md bg-[var(--jl-surface-elevated)]">
+          <div class="h-full w-full rounded-md bg-slate-500" />
         </div>
         <div class="text-[11px] text-[var(--jl-text-subtle)] tabular-nums">
           FY {{ fiscalYear }} · {{ activeDeptQuery === 'all' ? t('departments.all') : activeDeptQuery }}
@@ -625,9 +618,9 @@ onBeforeUnmount(() => {
         <div class="text-2xl font-semibold tabular-nums text-[var(--jl-text)]">
           {{ fmtKpi(overview?.kpis.committed) }}
         </div>
-        <div class="h-1.5 w-full overflow-hidden rounded-xs bg-slate-200 dark:bg-slate-800">
+        <div class="h-1.5 w-full overflow-hidden rounded-md bg-[var(--jl-surface-elevated)]">
           <div
-            class="h-full rounded-xs bg-amber-500 transition-all"
+            class="h-full rounded-md bg-slate-500 transition-all"
             :style="{ width: `${committedPct}%` }"
           />
         </div>
@@ -649,9 +642,9 @@ onBeforeUnmount(() => {
         <div class="text-2xl font-semibold tabular-nums text-[var(--jl-text)]">
           {{ fmtKpi(overview?.kpis.actualPaid) }}
         </div>
-        <div class="h-1.5 w-full overflow-hidden rounded-xs bg-slate-200 dark:bg-slate-800">
+        <div class="h-1.5 w-full overflow-hidden rounded-md bg-[var(--jl-surface-elevated)]">
           <div
-            class="h-full rounded-xs bg-[var(--jl-accent)] transition-all"
+            class="h-full rounded-md bg-[var(--jl-accent)] transition-all"
             :style="{ width: `${paidPct}%` }"
           />
         </div>
@@ -669,10 +662,10 @@ onBeforeUnmount(() => {
           <UiBadge
             :variant="
               guardrailStatus === 'hard'
-                ? 'destructive'
+                ? 'crimson'
                 : guardrailStatus === 'soft'
-                  ? 'warning'
-                  : 'success'
+                  ? 'accent'
+                  : 'default'
             "
           >
             {{
@@ -686,14 +679,14 @@ onBeforeUnmount(() => {
         </div>
         <div
           class="text-2xl font-semibold tabular-nums"
-          :class="availableNum < 0 ? 'text-red-600 dark:text-red-400' : 'text-[var(--jl-text)]'"
+          :class="availableNum < 0 ? 'text-[var(--jl-accent)]' : 'text-[var(--jl-text)]'"
         >
           {{ fmtKpi(overview?.kpis.availableBalance) }}
         </div>
-        <div class="h-1.5 w-full overflow-hidden rounded-xs bg-slate-200 dark:bg-slate-800">
+        <div class="h-1.5 w-full overflow-hidden rounded-md bg-[var(--jl-surface-elevated)]">
           <div
-            class="h-full rounded-xs transition-all"
-            :class="availableNum < 0 ? 'bg-red-600' : 'bg-emerald-600'"
+            class="h-full rounded-md transition-all"
+            :class="availableNum < 0 ? 'bg-[var(--jl-accent)]' : 'bg-slate-900'"
             :style="{ width: `${Math.max(0, 100 - committedPct)}%` }"
           />
         </div>
@@ -738,35 +731,33 @@ onBeforeUnmount(() => {
             <div class="flex items-center gap-2">
               <span
                 v-if="focusedApprovalId"
-                class="hidden sm:inline-flex items-center gap-1 rounded border border-[var(--jl-border)] bg-[var(--jl-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--jl-text-subtle)]"
+                class="hidden sm:inline-flex items-center gap-1 rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--jl-text-subtle)]"
               >
                 A / R
               </span>
-              <UiBadge variant="warning">
+              <UiBadge variant="muted">
                 {{ overview?.actionQueue.pendingApprovals.length ?? 0 }}
               </UiBadge>
             </div>
           </div>
 
-          <div
-            v-if="queueActionError"
-            class="border-b border-red-200 bg-red-50 px-4 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-          >
-            {{ queueActionError }}
+          <div v-if="queueActionError" class="border-b border-[var(--jl-border)] p-3">
+            <UiAlert variant="destructive">
+              {{ queueActionError }}
+            </UiAlert>
           </div>
 
           <div
             v-if="queueRejectModalOpen"
-            class="border-b border-red-200 bg-red-50/70 p-3 space-y-2 dark:border-red-900 dark:bg-red-950/30"
+            class="border-b border-[var(--jl-accent-border)] bg-[var(--jl-accent-soft)] p-3 space-y-2"
           >
-            <label class="block text-xs font-semibold text-red-800 dark:text-red-300">
+            <label class="block text-xs font-semibold text-[var(--jl-accent)]">
               {{ t('expenses.actions.rejectReasonLabel') }}
             </label>
-            <textarea
+            <UiTextarea
               v-model="queueRejectReason"
-              rows="2"
+              :rows="2"
               :placeholder="t('expenses.actions.rejectReasonPlaceholder')"
-              class="w-full rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 py-1.5 text-xs"
             />
             <div class="flex justify-end gap-2">
               <UiButton size="sm" variant="outline" @click="queueRejectModalOpen = false">
@@ -795,10 +786,10 @@ onBeforeUnmount(() => {
               v-for="item in overview?.actionQueue.pendingApprovals ?? []"
               :key="item.id"
               tabindex="0"
-              class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer focus:outline-none"
+              class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[var(--jl-surface-muted)] cursor-pointer focus:outline-none"
               :class="
                 focusedApprovalId === item.id
-                  ? 'border-l-2 border-l-[var(--jl-accent)] bg-[var(--jl-accent)]/5'
+                  ? 'border-l-2 border-l-[var(--jl-accent)] bg-[var(--jl-accent-soft)]'
                   : ''
               "
               @click="focusedApprovalId = item.id"
@@ -809,7 +800,7 @@ onBeforeUnmount(() => {
                   <span class="font-mono text-xs font-semibold text-[var(--jl-text)] tabular-nums">
                     {{ item.request_no }}
                   </span>
-                  <UiBadge v-if="item.over_budget" variant="destructive">
+                  <UiBadge v-if="item.over_budget" variant="crimson">
                     {{ t('dashboard.actionQueue.overBudgetBadge') }}
                   </UiBadge>
                 </div>
@@ -846,10 +837,10 @@ onBeforeUnmount(() => {
         <div class="jl-card rounded-lg overflow-hidden">
           <div class="flex items-center justify-between border-b border-[var(--jl-border)] px-4 py-3">
             <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--jl-text)]">
-              <Clock class="h-4 w-4 text-red-600" />
+              <Clock class="h-4 w-4 text-[var(--jl-accent)]" />
               {{ t('dashboard.actionQueue.overdueInstallments') }}
             </div>
-            <UiBadge variant="destructive">
+            <UiBadge variant="crimson">
               {{ overview?.actionQueue.overdueInstallments.length ?? 0 }}
             </UiBadge>
           </div>
@@ -865,14 +856,14 @@ onBeforeUnmount(() => {
             <div
               v-for="inst in overview?.actionQueue.overdueInstallments ?? []"
               :key="inst.id"
-              class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+              class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[var(--jl-surface-muted)]"
             >
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
                   <span class="font-mono text-xs font-semibold text-[var(--jl-text)] tabular-nums">
                     {{ inst.commitment_no }}
                   </span>
-                  <UiBadge variant="destructive">
+                  <UiBadge variant="crimson">
                     <AlertCircle class="h-3 w-3" />
                     {{ new Date(inst.due_date).toLocaleDateString() }}
                   </UiBadge>
@@ -884,7 +875,7 @@ onBeforeUnmount(() => {
 
               <div class="flex shrink-0 items-center gap-3">
                 <div class="text-right">
-                  <div class="text-sm font-semibold tabular-nums text-red-600 dark:text-red-400">
+                  <div class="text-sm font-semibold tabular-nums text-[var(--jl-accent)]">
                     {{ formatMoney(inst.display_remaining_amount, displayCurrency, appStore.currencies) }}
                   </div>
                   <div class="text-[11px] text-[var(--jl-text-subtle)] tabular-nums">
@@ -940,19 +931,14 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <div
+      <UiAlert
         v-if="createSuccess"
-        class="flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+        variant="default"
+        dismissible
+        @dismiss="createSuccess = null"
       >
-        <span>{{ createSuccess }}</span>
-        <button
-          type="button"
-          class="text-emerald-700 hover:text-emerald-900 dark:text-emerald-300 dark:hover:text-emerald-100 cursor-pointer"
-          @click="createSuccess = null"
-        >
-          <X class="h-3.5 w-3.5" />
-        </button>
-      </div>
+        {{ createSuccess }}
+      </UiAlert>
 
       <form
         v-if="createOpen"
@@ -963,22 +949,20 @@ onBeforeUnmount(() => {
           <h3 class="text-sm font-semibold text-[var(--jl-text)]">
             {{ t('overview.newDepartment.title') }}
           </h3>
-          <button
+          <UiButton
             type="button"
-            class="inline-flex h-7 w-7 items-center justify-center rounded border border-[var(--jl-border)] text-[var(--jl-text-muted)] hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            variant="ghost"
+            size="icon"
             :aria-label="t('overview.newDepartment.cancel')"
             @click="closeCreateForm"
           >
             <X class="h-3.5 w-3.5" />
-          </button>
+          </UiButton>
         </div>
 
-        <div
-          v-if="createError"
-          class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-        >
+        <UiAlert v-if="createError" variant="destructive">
           {{ createError }}
-        </div>
+        </UiAlert>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div class="space-y-1.5">
@@ -1019,16 +1003,17 @@ onBeforeUnmount(() => {
             >
               {{ t('overview.newDepartment.statusLabel') }}
             </label>
-            <select
+            <UiSelect
               id="new-dept-status"
-              v-model="createStatus"
+              :model-value="createStatus"
               :disabled="createSubmitting"
-              class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 py-1.5 text-sm text-[var(--jl-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--jl-ring)] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="INACTIVE">INACTIVE</option>
-              <option value="ARCHIVED">ARCHIVED</option>
-            </select>
+              :options="[
+                { value: 'ACTIVE', label: 'ACTIVE' },
+                { value: 'INACTIVE', label: 'INACTIVE' },
+                { value: 'ARCHIVED', label: 'ARCHIVED' },
+              ]"
+              @update:model-value="createStatus = $event as DepartmentStatus"
+            />
           </div>
         </div>
 
@@ -1079,12 +1064,9 @@ onBeforeUnmount(() => {
       @preview-pdf="generateKhmerPdfPreview"
     >
       <template #metadata>
-        <div
-          v-if="detailError"
-          class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-        >
+        <UiAlert v-if="detailError" variant="destructive">
           {{ detailError }}
-        </div>
+        </UiAlert>
 
         <div
           v-if="detailLoading"

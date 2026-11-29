@@ -36,43 +36,11 @@ import {
 import { useServerTableQuery } from '~/composables/useServerTableQuery'
 import UiBadge from '~/components/ui/Badge.vue'
 
-type BadgeVariant = 'default' | 'accent' | 'gold' | 'success' | 'warning'
+type BadgeVariant = 'default' | 'outline' | 'muted' | 'accent' | 'crimson'
+type SecuritySubView = 'audit' | 'backups' | 'sessions' | 'integrations'
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-
-const ENTITY_SUGGESTIONS = [
-  'PaymentRequest',
-  'Payment',
-  'Commitment',
-  'BudgetLine',
-  'BudgetTransfer',
-  'ChangeOrder',
-  'PayrollBatch',
-  'Employee',
-  'Company',
-  'BackupRun',
-  'SecuritySession',
-  'ApprovalRule',
-  'CustomFieldDefinition',
-  'RolePolicy',
-] as const
-
-const ACTION_SUGGESTIONS = [
-  'CREATE',
-  'UPDATE',
-  'SUBMIT',
-  'APPROVE',
-  'REJECT',
-  'OVERRIDE',
-  'PAY',
-  'VOID',
-  'ARCHIVE_EXPORT',
-  'BACKUP_TRIGGER',
-  'BACKUP_RESTORE_VERIFY',
-  'SESSION_REVOKE',
-  'LOGIN',
-] as const
 
 const { t } = useI18n()
 const route = useRoute()
@@ -81,6 +49,13 @@ const appStore = useAppStore()
 const api = useApiClient()
 
 const activeSessionsCount = ref<number | null>(null)
+const activeSubView = ref<SecuritySubView>('audit')
+const securitySubViewTabs = computed(() => [
+  { id: 'audit', label: t('workspaces.securityBackups.auditTableTitle') },
+  { id: 'backups', label: t('workspaces.securityBackups.backups.title') },
+  { id: 'sessions', label: t('workspaces.securityBackups.sessions.title') },
+  { id: 'integrations', label: t('telegram.title') },
+])
 
 function readQueryString(key: string): string {
   const val = route.query[key]
@@ -236,7 +211,7 @@ function getActionBadgeVariant(action: string): BadgeVariant {
     normalized.includes('FAIL') ||
     normalized.includes('BLOCK')
   ) {
-    return 'accent'
+    return 'crimson'
   }
   if (
     normalized.includes('CREATE') ||
@@ -245,18 +220,18 @@ function getActionBadgeVariant(action: string): BadgeVariant {
     normalized.includes('APPROVE') ||
     normalized.includes('PAY')
   ) {
-    return 'success'
+    return 'default'
   }
   if (normalized.includes('UPDATE') || normalized.includes('PATCH') || normalized.includes('OVERRIDE')) {
-    return 'gold'
+    return 'outline'
   }
-  return 'default'
+  return 'muted'
 }
 
 const healthBadgeVariant = computed<BadgeVariant>(() => {
-  if (isHealthLoading.value) return 'default'
-  if (isHealthError.value || healthData.value?.status !== 'ok') return 'accent'
-  return 'success'
+  if (isHealthLoading.value) return 'muted'
+  if (isHealthError.value || healthData.value?.status !== 'ok') return 'crimson'
+  return 'default'
 })
 
 const healthStatusLabel = computed<string>(() => {
@@ -456,7 +431,7 @@ async function copyTelegramCommand(command: string): Promise<void> {
           <h1 class="text-xl font-semibold tracking-tight text-[var(--jl-text)]">
             {{ t('workspaces.securityBackups.title') }}
           </h1>
-          <UiBadge variant="gold">
+          <UiBadge variant="accent">
             {{ t('workspaces.securityBackups.roleGateBadge') }}
           </UiBadge>
         </div>
@@ -480,7 +455,7 @@ async function copyTelegramCommand(command: string): Promise<void> {
       </p>
       <NuxtLink
         to="/"
-        class="inline-flex h-8 items-center rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] px-3 text-xs font-medium text-[var(--jl-text)] hover:bg-slate-100 dark:hover:bg-slate-800"
+        class="inline-flex h-8 items-center rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] px-3 text-xs font-medium text-[var(--jl-text)] hover:bg-slate-100"
       >
         {{ t('workspaces.securityBackups.backToOverview') }}
       </NuxtLink>
@@ -527,7 +502,7 @@ async function copyTelegramCommand(command: string): Promise<void> {
         <div class="jl-card flex flex-col justify-between gap-3 rounded-lg p-4">
           <div class="flex items-center justify-between gap-2">
             <span class="flex items-center gap-1.5 text-xs font-medium text-[var(--jl-text-subtle)]">
-              <ShieldCheck class="h-3.5 w-3.5 text-[var(--jl-gold)]" />
+              <ShieldCheck class="h-3.5 w-3.5 text-[var(--jl-accent)]" />
               {{ t('workspaces.securityBackups.rlsCardTitle') }}
             </span>
           </div>
@@ -540,7 +515,7 @@ async function copyTelegramCommand(command: string): Promise<void> {
             <span class="text-xs text-[var(--jl-text-subtle)]">
               {{ t('workspaces.securityBackups.twoFactorCardTitle') }}
             </span>
-            <UiBadge :variant="appStore.user?.twoFactorEnabled ? 'success' : 'warning'">
+            <UiBadge :variant="appStore.user?.twoFactorEnabled ? 'default' : 'outline'">
               {{
                 appStore.user?.twoFactorEnabled
                   ? t('header.twoFactorActive')
@@ -585,14 +560,24 @@ async function copyTelegramCommand(command: string): Promise<void> {
         </div>
       </div>
 
+      <!-- Sub-View Navigation Tabs -->
+      <UiTabs
+        v-model="activeSubView"
+        :tabs="securitySubViewTabs"
+        variant="underline"
+      />
+
       <!-- Full Company Archive Export + Nightly AES-256 Backup & Restore Drill -->
-      <SecurityBackupAndArchivePanel />
+      <SecurityBackupAndArchivePanel v-show="activeSubView === 'backups'" />
 
       <!-- Active Sessions & 2FA Management -->
-      <SecuritySessionsAndTwoFactorPanel @active-count="activeSessionsCount = $event" />
+      <SecuritySessionsAndTwoFactorPanel
+        v-show="activeSubView === 'sessions'"
+        @active-count="activeSessionsCount = $event"
+      />
 
       <!-- Telegram Account Linking Card -->
-      <div class="jl-card rounded-lg p-5 space-y-4">
+      <div v-show="activeSubView === 'integrations'" class="jl-card rounded-lg p-5 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--jl-border)] pb-3">
           <div>
             <div class="flex items-center gap-2">
@@ -600,7 +585,7 @@ async function copyTelegramCommand(command: string): Promise<void> {
               <h2 class="text-sm font-semibold text-[var(--jl-text)]">
                 {{ t('telegram.title') }}
               </h2>
-              <UiBadge :variant="telegramStatus?.linked ? 'success' : 'warning'">
+              <UiBadge :variant="telegramStatus?.linked ? 'default' : 'outline'">
                 {{ telegramStatus?.linked ? t('telegram.statusLinked') : t('telegram.statusUnlinked') }}
               </UiBadge>
             </div>
@@ -640,12 +625,11 @@ async function copyTelegramCommand(command: string): Promise<void> {
           </div>
         </div>
 
-        <div
+        <UiAlert
           v-if="telegramError"
-          class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-        >
-          {{ telegramError }}
-        </div>
+          variant="destructive"
+          :description="telegramError"
+        />
 
         <div v-if="telegramStatus?.linked" class="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
           <div class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-3">
@@ -680,7 +664,7 @@ async function copyTelegramCommand(command: string): Promise<void> {
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <code class="rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 py-1.5 font-mono text-xs text-[var(--jl-text)]">
+            <code class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 py-1.5 font-mono text-xs text-[var(--jl-text)]">
               {{ telegramTokenInfo.command }}
             </code>
             <UiButton
@@ -688,7 +672,7 @@ async function copyTelegramCommand(command: string): Promise<void> {
               variant="outline"
               @click="copyTelegramCommand(telegramTokenInfo.command)"
             >
-              <Check v-if="telegramCopied" class="h-3.5 w-3.5 text-emerald-600" />
+              <Check v-if="telegramCopied" class="h-3.5 w-3.5 text-slate-900" />
               <Copy v-else class="h-3.5 w-3.5" />
               {{ telegramCopied ? t('schedule.icsModal.copied') : t('telegram.actions.copyCommand') }}
             </UiButton>
@@ -697,7 +681,7 @@ async function copyTelegramCommand(command: string): Promise<void> {
               :href="telegramTokenInfo.deep_link"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-xs font-medium text-[var(--jl-accent)] hover:bg-slate-50 dark:hover:bg-slate-800"
+              class="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-xs font-medium text-[var(--jl-accent)] hover:bg-slate-50"
             >
               <ExternalLink class="h-3.5 w-3.5" />
               {{ t('telegram.actions.openBot') }}
@@ -707,7 +691,7 @@ async function copyTelegramCommand(command: string): Promise<void> {
       </div>
 
       <!-- Immutable Audit Log & URL-Synced Server Filters -->
-      <div class="space-y-3">
+      <div v-show="activeSubView === 'audit'" class="space-y-3">
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 class="text-sm font-semibold text-[var(--jl-text)]">
@@ -734,19 +718,15 @@ async function copyTelegramCommand(command: string): Promise<void> {
             <label class="mb-1 block text-[11px] font-medium text-[var(--jl-text-subtle)]">
               {{ t('workspaces.securityBackups.filters.actorUserId') }}
             </label>
-            <input
-              :value="actorFilter"
-              type="text"
+            <UiInput
+              :model-value="actorFilter"
+              size="sm"
+              :invalid="isActorFilterInvalid"
+              class="font-mono"
               :placeholder="t('workspaces.securityBackups.filters.actorPlaceholder')"
-              class="h-8 w-full rounded-md border bg-[var(--jl-surface)] px-2.5 font-mono text-xs text-[var(--jl-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--jl-ring)]"
-              :class="
-                isActorFilterInvalid
-                  ? 'border-amber-500'
-                  : 'border-[var(--jl-border)]'
-              "
-              @change="setAuditFilter('actor_user_id', ($event.target as HTMLInputElement).value)"
+              @update:model-value="setAuditFilter('actor_user_id', $event)"
             />
-            <p v-if="isActorFilterInvalid" class="mt-0.5 text-[10px] text-amber-700 dark:text-amber-300">
+            <p v-if="isActorFilterInvalid" class="mt-0.5 text-[10px] text-[var(--jl-accent)]">
               {{ t('workspaces.securityBackups.filters.actorUuidHint') }}
             </p>
           </div>
@@ -755,45 +735,38 @@ async function copyTelegramCommand(command: string): Promise<void> {
             <label class="mb-1 block text-[11px] font-medium text-[var(--jl-text-subtle)]">
               {{ t('workspaces.securityBackups.filters.entityType') }}
             </label>
-            <input
-              :value="entityTypeFilter"
-              list="audit-entity-types"
-              type="text"
+            <UiInput
+              :model-value="entityTypeFilter"
+              size="sm"
+              class="font-mono"
               :placeholder="t('workspaces.securityBackups.filters.entityPlaceholder')"
-              class="h-8 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] px-2.5 font-mono text-xs text-[var(--jl-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--jl-ring)]"
-              @change="setAuditFilter('entity_type', ($event.target as HTMLInputElement).value)"
+              @update:model-value="setAuditFilter('entity_type', $event)"
             />
-            <datalist id="audit-entity-types">
-              <option v-for="item in ENTITY_SUGGESTIONS" :key="item" :value="item" />
-            </datalist>
           </div>
 
           <div>
             <label class="mb-1 block text-[11px] font-medium text-[var(--jl-text-subtle)]">
               {{ t('workspaces.securityBackups.filters.action') }}
             </label>
-            <input
-              :value="actionFilter"
-              list="audit-actions"
-              type="text"
+            <UiInput
+              :model-value="actionFilter"
+              size="sm"
+              class="font-mono"
               :placeholder="t('workspaces.securityBackups.filters.actionPlaceholder')"
-              class="h-8 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] px-2.5 font-mono text-xs text-[var(--jl-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--jl-ring)]"
-              @change="setAuditFilter('action', ($event.target as HTMLInputElement).value)"
+              @update:model-value="setAuditFilter('action', $event)"
             />
-            <datalist id="audit-actions">
-              <option v-for="item in ACTION_SUGGESTIONS" :key="item" :value="item" />
-            </datalist>
           </div>
 
           <div>
             <label class="mb-1 block text-[11px] font-medium text-[var(--jl-text-subtle)]">
               {{ t('workspaces.securityBackups.filters.dateFrom') }}
             </label>
-            <input
-              :value="dateFromFilter"
+            <UiInput
+              :model-value="dateFromFilter"
               type="date"
-              class="h-8 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] px-2.5 font-mono text-xs text-[var(--jl-text)] tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--jl-ring)]"
-              @change="setAuditFilter('date_from', ($event.target as HTMLInputElement).value)"
+              size="sm"
+              class="font-mono tabular-nums"
+              @update:model-value="setAuditFilter('date_from', $event)"
             />
           </div>
 
@@ -801,11 +774,12 @@ async function copyTelegramCommand(command: string): Promise<void> {
             <label class="mb-1 block text-[11px] font-medium text-[var(--jl-text-subtle)]">
               {{ t('workspaces.securityBackups.filters.dateTo') }}
             </label>
-            <input
-              :value="dateToFilter"
+            <UiInput
+              :model-value="dateToFilter"
               type="date"
-              class="h-8 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] px-2.5 font-mono text-xs text-[var(--jl-text)] tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--jl-ring)]"
-              @change="setAuditFilter('date_to', ($event.target as HTMLInputElement).value)"
+              size="sm"
+              class="font-mono tabular-nums"
+              @update:model-value="setAuditFilter('date_to', $event)"
             />
           </div>
         </div>

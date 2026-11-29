@@ -53,7 +53,9 @@
     "signIn": "ចូលប្រព័ន្ធ",
     "roleManager": "អ្នកគ្រប់គ្រង",
     "roleAdmin": "អភិបាលប្រព័ន្ធ",
-    "roleFinance": "ហិរញ្ញវត្ថុ"
+    "roleFinance": "ហិរញ្ញវត្ថុ",
+    "quickRoleSwitcher": "តួនាទី Dev",
+    "devRoleSwitching": "កំពុងប្តូរតួនាទី..."
   },
   "commandPalette": {
     "title": "ផ្ទាំងបញ្ជារហ័ស",
@@ -411,9 +413,11 @@
     "title": "ចូលប្រើប្រាស់ប្រព័ន្ធ សិប្បកម្ម JL",
     "subtitle": "SEPAKAM JL FOOD PRODUCT INDUSTRIES CO., LTD.",
     "emailLabel": "អ៊ីមែលការងារ",
-    "emailPlaceholder": "manager{'@'}sepakamjl.com",
+    "emailPlaceholder": "admin{'@'}jl.local",
     "passwordLabel": "ពាក្យសម្ងាត់",
     "passwordPlaceholder": "បញ្ចូលពាក្យសម្ងាត់របស់អ្នក",
+    "showPassword": "បង្ហាញពាក្យសម្ងាត់",
+    "hidePassword": "លាក់ពាក្យសម្ងាត់",
     "signInButton": "បន្ត",
     "signingIn": "កំពុងផ្ទៀងផ្ទាត់គណនី...",
     "totpTitle": "ការផ្ទៀងផ្ទាត់ពីរជាន់ (2FA)",
@@ -425,7 +429,32 @@
     "backToLogin": "ត្រឡប់ទៅការចូលវិញ",
     "errorGeneric": "ការចូលប្រព័ន្ធបរាជ័យ។ សូមពិនិត្យអ៊ីមែល និងពាក្យសម្ងាត់។",
     "errorTotp": "លេខកូដ 2FA មិនត្រឹមត្រូវទេ។",
-    "sessionCookieHint": "ការពារដោយ HTTP-only session cookies និង 2FA។"
+    "sessionCookieHint": "ការពារដោយ HTTP-only session cookies និង 2FA។",
+    "fastLoginTitle": "ចូលរហ័ស (Fast Login)",
+    "fastLoginSubtitle": "ចូលប្រើដោយចុច ១ ដងតាមតួនាទីសាកល្បង (រំលងពាក្យសម្ងាត់ និង 2FA)។",
+    "fastLoginBadge": "សម្រាប់ DEV",
+    "roles": {
+      "DEVELOPER_ADMIN": {
+        "label": "អភិបាលប្រព័ន្ធ (Dev Admin)",
+        "summary": "សិទ្ធិពេញលេញ Admin Studio សុវត្ថិភាព និងបម្រុងទុក"
+      },
+      "COMPANY_OWNER": {
+        "label": "ម្ចាស់ក្រុមហ៊ុន",
+        "summary": "អនុម័តជាន់ខ្ពស់ កែសម្រួលថវិកា និងគ្រប់ផ្នែកទាំងអស់"
+      },
+      "DEPARTMENT_LEAD": {
+        "label": "ប្រធានផ្នែក",
+        "summary": "សំណើផ្នែក OPS ការអនុម័ត HR និងកាលវិភាគ"
+      },
+      "FINANCE_OFFICER": {
+        "label": "មន្ត្រីហិរញ្ញវត្ថុ",
+        "summary": "ថវិកា ការទូទាត់ ផ្ទៀងផ្ទាត់ធនាគារ និងព្យាករណ៍"
+      },
+      "MEMBER": {
+        "label": "សមាជិក",
+        "summary": "ដាក់សំណើចំណាយ ទាមទារប្រាក់ សុំច្បាប់ និងការងារ"
+      }
+    }
   },
   "common": {
     "cancel": "បោះបង់",

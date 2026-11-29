@@ -26,7 +26,7 @@ import { useAppStore } from '~/stores/app'
 import UiBadge from '~/components/ui/Badge.vue'
 
 type BackupKindTab = 'all' | 'FULL_DB_AES256' | 'COMPANY_ARCHIVE'
-type BadgeVariant = 'default' | 'accent' | 'gold' | 'success' | 'warning'
+type BadgeVariant = 'default' | 'outline' | 'muted' | 'accent' | 'crimson'
 
 const { t } = useI18n()
 const api = useApiClient()
@@ -158,10 +158,10 @@ function shortChecksum(hash: string | null | undefined): string {
 }
 
 function getStatusVariant(status: BackupRun['status']): BadgeVariant {
-  if (status === 'VERIFIED') return 'success'
-  if (status === 'COMPLETED') return 'gold'
-  if (status === 'FAILED') return 'accent'
-  return 'default'
+  if (status === 'VERIFIED') return 'default'
+  if (status === 'COMPLETED') return 'outline'
+  if (status === 'FAILED') return 'crimson'
+  return 'muted'
 }
 
 function getMirrorVariant(mirrorState: string): BadgeVariant {
@@ -173,16 +173,22 @@ function getMirrorVariant(mirrorState: string): BadgeVariant {
     normalized.includes('OK') ||
     normalized.includes('VERIFIED')
   ) {
-    return 'success'
+    return 'default'
   }
   if (normalized.includes('FAIL') || normalized.includes('ERR')) {
-    return 'accent'
+    return 'crimson'
   }
   if (normalized.includes('SKIP') || normalized.includes('DISABL') || normalized.includes('LOCAL')) {
-    return 'warning'
+    return 'muted'
   }
-  return 'default'
+  return 'outline'
 }
+
+const historyTabItems = computed(() => [
+  { id: 'all', label: t('table.tabs.all') },
+  { id: 'FULL_DB_AES256', label: t('workspaces.securityBackups.backups.tabAes256') },
+  { id: 'COMPANY_ARCHIVE', label: t('workspaces.securityBackups.backups.tabArchive') },
+])
 
 function formatMirrorLabel(key: string): string {
   const normalized = key.toLowerCase()
@@ -303,7 +309,7 @@ async function handleVerifyRestore(backupId: string): Promise<void> {
                 <h2 class="text-sm font-semibold text-[var(--jl-text)]">
                   {{ t('workspaces.securityBackups.archive.title') }}
                 </h2>
-                <UiBadge variant="gold">
+                <UiBadge variant="accent">
                   {{ t('workspaces.securityBackups.archive.zipBadge') }}
                 </UiBadge>
               </div>
@@ -334,12 +340,11 @@ async function handleVerifyRestore(backupId: string): Promise<void> {
             </div>
           </div>
 
-          <div
+          <UiAlert
             v-if="archiveError"
-            class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-          >
-            {{ archiveError }}
-          </div>
+            variant="destructive"
+            :description="archiveError"
+          />
 
           <div
             v-if="latestArchiveRun"
@@ -415,7 +420,7 @@ async function handleVerifyRestore(backupId: string): Promise<void> {
           <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--jl-border)] pb-3">
             <div>
               <div class="flex items-center gap-2">
-                <DatabaseBackup class="h-4 w-4 text-[var(--jl-gold)]" />
+                <DatabaseBackup class="h-4 w-4 text-[var(--jl-accent)]" />
                 <h2 class="text-sm font-semibold text-[var(--jl-text)]">
                   {{ t('workspaces.securityBackups.backups.title') }}
                 </h2>
@@ -439,18 +444,16 @@ async function handleVerifyRestore(backupId: string): Promise<void> {
             </UiButton>
           </div>
 
-          <div
+          <UiAlert
             v-if="backupActionError"
-            class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-          >
-            {{ backupActionError }}
-          </div>
-          <div
+            variant="destructive"
+            :description="backupActionError"
+          />
+          <UiAlert
             v-if="backupActionMessage"
-            class="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300"
-          >
-            {{ backupActionMessage }}
-          </div>
+            variant="default"
+            :description="backupActionMessage"
+          />
 
           <div
             v-if="latestFullBackup"
@@ -484,16 +487,17 @@ async function handleVerifyRestore(backupId: string): Promise<void> {
                   >
                     {{ shortChecksum(latestFullBackup.sha256_checksum) }}
                   </span>
-                  <button
+                  <UiButton
                     v-if="latestFullBackup.sha256_checksum"
-                    type="button"
-                    class="inline-flex h-5 w-5 items-center justify-center rounded border border-[var(--jl-border)] text-[var(--jl-text-muted)] hover:bg-[var(--jl-card)] cursor-pointer"
+                    variant="outline"
+                    size="icon"
+                    class="h-6 w-6"
                     :aria-label="t('workspaces.securityBackups.backups.copyChecksum')"
                     @click="copyChecksum(latestFullBackup)"
                   >
-                    <Check v-if="copiedChecksumId === latestFullBackup.id" class="h-3 w-3 text-emerald-600" />
+                    <Check v-if="copiedChecksumId === latestFullBackup.id" class="h-3 w-3 text-slate-900" />
                     <Copy v-else class="h-3 w-3" />
-                  </button>
+                  </UiButton>
                 </div>
               </div>
             </div>
@@ -507,7 +511,7 @@ async function handleVerifyRestore(backupId: string): Promise<void> {
                   <div
                     v-for="[mirrorKey, mirrorState] in Object.entries(latestFullBackup.mirror_status)"
                     :key="mirrorKey"
-                    class="inline-flex items-center gap-1.5 rounded border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 py-1"
+                    class="inline-flex items-center gap-1.5 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2 py-1"
                   >
                     <HardDrive class="h-3 w-3 text-[var(--jl-text-subtle)]" />
                     <span class="font-medium text-[var(--jl-text)]">
@@ -526,7 +530,7 @@ async function handleVerifyRestore(backupId: string): Promise<void> {
               v-if="latestFullBackup.restored_verified_at"
               class="flex items-center justify-between border-t border-[var(--jl-border)] pt-2 text-[11px]"
             >
-              <span class="flex items-center gap-1 text-emerald-700 dark:text-emerald-300">
+              <span class="flex items-center gap-1 text-slate-700">
                 <CheckCircle2 class="h-3.5 w-3.5" />
                 {{ t('workspaces.securityBackups.backups.lastVerifiedAt') }}
               </span>
@@ -546,26 +550,26 @@ async function handleVerifyRestore(backupId: string): Promise<void> {
           <!-- Restore Verification Drill Output -->
           <div
             v-if="lastVerification"
-            class="rounded-md border border-emerald-200 bg-emerald-50/60 p-3 text-xs space-y-2 dark:border-emerald-900 dark:bg-emerald-950/30"
+            class="rounded-md border border-slate-300 bg-slate-50 p-3 text-xs space-y-2"
           >
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="flex items-center gap-1.5 font-semibold text-emerald-800 dark:text-emerald-300">
+              <span class="flex items-center gap-1.5 font-semibold text-slate-900">
                 <ShieldCheck class="h-4 w-4" />
                 {{ t('workspaces.securityBackups.backups.drillReportTitle') }}
               </span>
-              <span class="font-mono text-[11px] text-emerald-700 tabular-nums dark:text-emerald-300">
+              <span class="font-mono text-[11px] text-slate-700 tabular-nums">
                 {{ lastVerification.schema_name }} · {{ lastVerification.elapsed_ms }} ms
               </span>
             </div>
 
             <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <div class="rounded border border-emerald-200/80 bg-[var(--jl-card)] px-2.5 py-1.5 dark:border-emerald-900">
+              <div class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 py-1.5">
                 <div class="text-[10px] text-[var(--jl-text-subtle)]">SHA-256</div>
-                <div class="font-mono font-semibold text-emerald-700 dark:text-emerald-300">
+                <div class="font-mono font-semibold text-slate-900">
                   {{ lastVerification.verified_checksum ? 'MATCH' : 'MISMATCH' }}
                 </div>
               </div>
-              <div class="rounded border border-emerald-200/80 bg-[var(--jl-card)] px-2.5 py-1.5 dark:border-emerald-900">
+              <div class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 py-1.5">
                 <div class="text-[10px] text-[var(--jl-text-subtle)]">
                   {{ t('workspaces.securityBackups.backups.decryptedSize') }}
                 </div>
@@ -573,7 +577,7 @@ async function handleVerifyRestore(backupId: string): Promise<void> {
                   {{ formatBytes(lastVerification.decrypted_bytes) }}
                 </div>
               </div>
-              <div class="rounded border border-emerald-200/80 bg-[var(--jl-card)] px-2.5 py-1.5 dark:border-emerald-900">
+              <div class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 py-1.5">
                 <div class="text-[10px] text-[var(--jl-text-subtle)]">
                   {{ t('workspaces.securityBackups.backups.restoredTables') }}
                 </div>
@@ -581,7 +585,7 @@ async function handleVerifyRestore(backupId: string): Promise<void> {
                   {{ lastVerification.restored_tables }}
                 </div>
               </div>
-              <div class="rounded border border-emerald-200/80 bg-[var(--jl-card)] px-2.5 py-1.5 dark:border-emerald-900">
+              <div class="rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-2.5 py-1.5">
                 <div class="text-[10px] text-[var(--jl-text-subtle)]">
                   {{ t('workspaces.securityBackups.backups.verifiedAt') }}
                 </div>
@@ -637,28 +641,12 @@ async function handleVerifyRestore(backupId: string): Promise<void> {
           </p>
         </div>
 
-        <div class="inline-flex rounded-md border border-[var(--jl-border)] bg-[var(--jl-surface)] p-0.5 text-xs">
-          <button
-            v-for="tabOption in (['all', 'FULL_DB_AES256', 'COMPANY_ARCHIVE'] as const)"
-            :key="tabOption"
-            type="button"
-            class="rounded px-2.5 py-1 font-medium transition-colors cursor-pointer"
-            :class="
-              activeTab === tabOption
-                ? 'bg-[var(--jl-card)] text-[var(--jl-text)] border border-[var(--jl-border)]'
-                : 'text-[var(--jl-text-muted)] hover:text-[var(--jl-text)]'
-            "
-            @click="switchTab(tabOption)"
-          >
-            {{
-              tabOption === 'all'
-                ? t('table.tabs.all')
-                : tabOption === 'FULL_DB_AES256'
-                  ? t('workspaces.securityBackups.backups.tabAes256')
-                  : t('workspaces.securityBackups.backups.tabArchive')
-            }}
-          </button>
-        </div>
+        <UiTabs
+          :model-value="activeTab"
+          :tabs="historyTabItems"
+          variant="pill"
+          @update:model-value="switchTab($event as BackupKindTab)"
+        />
       </div>
 
       <div class="overflow-x-auto">

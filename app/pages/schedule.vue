@@ -94,43 +94,35 @@ const calendarApp = shallowRef(
     views: [createViewMonthGrid(), createViewWeek(), createViewMonthAgenda()],
     defaultView: 'month-grid',
     locale: locale.value === 'km' ? 'km-KH' : 'en-US',
-    isDark: appStore.theme === 'dark',
     plugins: [eventsService],
     calendars: {
       installment: {
         colorName: 'installment',
-        lightColors: { main: '#b3202f', container: '#fde8ea', onContainer: '#7f1d1d' },
-        darkColors: { main: '#f87171', container: '#450a0a', onContainer: '#fecaca' },
+        lightColors: { main: '#b3202f', container: '#fdf2f3', onContainer: '#b3202f' },
       },
       leave: {
         colorName: 'leave',
-        lightColors: { main: '#c99a2e', container: '#fef3c7', onContainer: '#78350f' },
-        darkColors: { main: '#fbbf24', container: '#451a03', onContainer: '#fde68a' },
+        lightColors: { main: '#334155', container: '#f1f5f9', onContainer: '#0f172a' },
       },
       publicHoliday: {
         colorName: 'publicHoliday',
-        lightColors: { main: '#047857', container: '#d1fae5', onContainer: '#064e3b' },
-        darkColors: { main: '#34d399', container: '#022c22', onContainer: '#a7f3d0' },
+        lightColors: { main: '#0f172a', container: '#f1f5f9', onContainer: '#0f172a' },
       },
       companyHoliday: {
         colorName: 'companyHoliday',
-        lightColors: { main: '#334155', container: '#e2e8f0', onContainer: '#0f172a' },
-        darkColors: { main: '#94a3b8', container: '#1e293b', onContainer: '#e2e8f0' },
+        lightColors: { main: '#64748b', container: '#f1f5f9', onContainer: '#334155' },
       },
       saasRenewal: {
         colorName: 'saasRenewal',
-        lightColors: { main: '#0284c7', container: '#e0f2fe', onContainer: '#0c4a6e' },
-        darkColors: { main: '#38bdf8', container: '#082f49', onContainer: '#bae6fd' },
+        lightColors: { main: '#334155', container: '#f1f5f9', onContainer: '#0f172a' },
       },
       domainExpiry: {
         colorName: 'domainExpiry',
-        lightColors: { main: '#7c3aed', container: '#ede9fe', onContainer: '#4c1d95' },
-        darkColors: { main: '#a78bfa', container: '#2e1065', onContainer: '#ddd6fe' },
+        lightColors: { main: '#64748b', container: '#f1f5f9', onContainer: '#334155' },
       },
       sslExpiry: {
         colorName: 'sslExpiry',
-        lightColors: { main: '#d97706', container: '#fef3c7', onContainer: '#78350f' },
-        darkColors: { main: '#fbbf24', container: '#451a03', onContainer: '#fde68a' },
+        lightColors: { main: '#b3202f', container: '#fdf2f3', onContainer: '#b3202f' },
       },
     },
     callbacks: {
@@ -157,13 +149,6 @@ watch(
   },
 )
 
-watch(
-  () => appStore.theme,
-  (nextTheme) => {
-    calendarApp.value.setTheme(nextTheme)
-  },
-)
-
 const selectedCategoryLabel = computed(() => {
   if (!selectedEvent.value) return ''
   const cat = resolveScheduleCategory(selectedEvent.value)
@@ -172,13 +157,13 @@ const selectedCategoryLabel = computed(() => {
 
 function categoryBadgeVariant(
   event: ScheduleEvent,
-): 'accent' | 'gold' | 'success' | 'warning' | 'default' {
+): 'crimson' | 'accent' | 'default' | 'muted' | 'outline' {
   const cat = resolveScheduleCategory(event)
-  if (cat === 'installment') return 'accent'
-  if (cat === 'leave' || cat === 'sslExpiry') return 'warning'
-  if (cat === 'publicHoliday') return 'success'
-  if (cat === 'saasRenewal' || cat === 'domainExpiry') return 'gold'
-  return 'default'
+  if (cat === 'installment') return 'crimson'
+  if (cat === 'sslExpiry') return 'accent'
+  if (cat === 'leave' || cat === 'saasRenewal') return 'outline'
+  if (cat === 'publicHoliday') return 'default'
+  return 'muted'
 }
 </script>
 
@@ -210,32 +195,32 @@ function categoryBadgeVariant(
     <!-- Category Pills & Range Counts -->
     <div class="jl-card flex flex-wrap items-center justify-between gap-3 rounded-lg px-4 py-3">
       <div class="flex flex-wrap items-center gap-2">
-        <UiBadge variant="accent">
-          <span class="h-2 w-2 rounded-full bg-[#B3202F]" />
+        <UiBadge variant="crimson">
+          <span class="h-2 w-2 rounded-full bg-[#b3202f]" />
           {{ t('schedule.categories.installment') }} ({{ counts.installments }})
         </UiBadge>
-        <UiBadge variant="gold">
-          <span class="h-2 w-2 rounded-full bg-[#C99A2E]" />
+        <UiBadge variant="outline">
+          <span class="h-2 w-2 rounded-full bg-slate-700" />
           {{ t('schedule.categories.leave') }} ({{ counts.leaves }})
         </UiBadge>
-        <UiBadge variant="success">
-          <span class="h-2 w-2 rounded-full bg-emerald-600" />
+        <UiBadge variant="default">
+          <span class="h-2 w-2 rounded-full bg-slate-900" />
           {{ t('schedule.categories.publicHoliday') }} ({{ counts.holidays }})
         </UiBadge>
-        <UiBadge variant="default">
-          <span class="h-2 w-2 rounded-full bg-slate-600" />
+        <UiBadge variant="muted">
+          <span class="h-2 w-2 rounded-full bg-slate-500" />
           {{ t('schedule.categories.companyHoliday') }}
         </UiBadge>
-        <UiBadge variant="gold">
-          <span class="h-2 w-2 rounded-full bg-sky-600" />
+        <UiBadge variant="outline">
+          <span class="h-2 w-2 rounded-full bg-slate-700" />
           {{ t('schedule.categories.saasRenewal') }} ({{ counts.saas_renewals }})
         </UiBadge>
-        <UiBadge variant="gold">
-          <span class="h-2 w-2 rounded-full bg-violet-600" />
+        <UiBadge variant="muted">
+          <span class="h-2 w-2 rounded-full bg-slate-500" />
           {{ t('schedule.categories.domainExpiry') }} ({{ counts.domain_expiries }})
         </UiBadge>
-        <UiBadge variant="warning">
-          <span class="h-2 w-2 rounded-full bg-amber-600" />
+        <UiBadge variant="accent">
+          <span class="h-2 w-2 rounded-full bg-[#b3202f]" />
           {{ t('schedule.categories.sslExpiry') }} ({{ counts.ssl_expiries }})
         </UiBadge>
       </div>
@@ -247,12 +232,11 @@ function categoryBadgeVariant(
       </div>
     </div>
 
-    <div
+    <UiAlert
       v-if="loadError"
-      class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
-    >
-      {{ loadError }}
-    </div>
+      variant="destructive"
+      :description="loadError"
+    />
 
     <!-- Schedule-X Interactive Calendar -->
     <div class="jl-card overflow-hidden rounded-lg p-2">

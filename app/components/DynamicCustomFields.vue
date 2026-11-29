@@ -162,23 +162,22 @@ function formatReadonlyValue(field: CustomFieldDefinition): string {
       >
         <label class="flex items-center gap-1.5 text-xs font-medium text-[var(--jl-text-muted)]">
           <span>{{ field.label }}</span>
-          <span v-if="field.is_required" class="text-red-600">*</span>
-          <UiBadge v-if="field.status === 'DRAFT'" variant="warning">
+          <span v-if="field.is_required" class="text-[var(--jl-accent)]">*</span>
+          <UiBadge v-if="field.status === 'DRAFT'" variant="accent">
             {{ t('adminStudio.customFields.draft') }}
           </UiBadge>
         </label>
 
-        <textarea
+        <UiTextarea
           v-if="field.field_type === 'TEXTAREA'"
-          rows="2"
-          :value="readStringValue(field.field_key)"
-          class="w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 py-1.5 text-sm text-[var(--jl-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--jl-ring)]"
-          @input="updateField(field.field_key, ($event.target as HTMLTextAreaElement).value)"
+          :rows="2"
+          :model-value="readStringValue(field.field_key)"
+          @update:model-value="updateField(field.field_key, $event)"
         />
 
         <label
           v-else-if="field.field_type === 'BOOLEAN'"
-          class="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-xs text-[var(--jl-text)] cursor-pointer"
+          class="inline-flex h-9 items-center gap-2 rounded-md border border-[var(--jl-border-strong)] bg-[var(--jl-card)] px-3 text-xs text-[var(--jl-text)] cursor-pointer"
         >
           <input
             type="checkbox"
@@ -189,34 +188,28 @@ function formatReadonlyValue(field: CustomFieldDefinition): string {
           <span>{{ field.label }}</span>
         </label>
 
-        <select
+        <UiSelect
           v-else-if="field.field_type === 'SELECT'"
-          :value="readStringValue(field.field_key)"
-          class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm text-[var(--jl-text)]"
-          @change="updateField(field.field_key, ($event.target as HTMLSelectElement).value)"
-        >
-          <option value="">—</option>
-          <option
-            v-for="opt in extractSelectOptions(field)"
-            :key="opt"
-            :value="opt"
-          >
-            {{ opt }}
-          </option>
-        </select>
+          :model-value="readStringValue(field.field_key) || '__empty__'"
+          :options="[
+            { value: '__empty__', label: '—' },
+            ...extractSelectOptions(field).map((opt) => ({ value: opt, label: opt })),
+          ]"
+          @update:model-value="updateField(field.field_key, $event === '__empty__' ? '' : $event)"
+        />
 
         <div
           v-else-if="field.field_type === 'MULTI_SELECT'"
-          class="flex flex-wrap gap-1.5 rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] p-2"
+          class="flex flex-wrap gap-1.5 rounded-md border border-[var(--jl-border-strong)] bg-[var(--jl-card)] p-2"
         >
           <button
             v-for="opt in extractSelectOptions(field)"
             :key="opt"
             type="button"
-            class="rounded border px-2 py-0.5 text-xs transition-colors cursor-pointer"
+            class="rounded-md border px-2 py-0.5 text-xs transition-colors cursor-pointer"
             :class="
               readMultiValue(field.field_key).includes(opt)
-                ? 'border-[var(--jl-accent)] bg-[var(--jl-accent)]/10 text-[var(--jl-accent)]'
+                ? 'border-[var(--jl-accent)] bg-[var(--jl-accent-soft)] text-[var(--jl-accent)]'
                 : 'border-[var(--jl-border)] text-[var(--jl-text-muted)]'
             "
             @click="toggleMultiOption(field.field_key, opt)"
@@ -225,21 +218,20 @@ function formatReadonlyValue(field: CustomFieldDefinition): string {
           </button>
         </div>
 
-        <input
+        <UiInput
           v-else-if="field.field_type === 'DATE'"
           type="date"
-          :value="readStringValue(field.field_key)"
-          class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm text-[var(--jl-text)]"
-          @input="updateField(field.field_key, ($event.target as HTMLInputElement).value)"
+          :model-value="readStringValue(field.field_key)"
+          @update:model-value="updateField(field.field_key, $event)"
         />
 
-        <input
+        <UiInput
           v-else-if="field.field_type === 'NUMBER' || field.field_type === 'DECIMAL'"
           type="number"
           :step="field.field_type === 'DECIMAL' ? '0.01' : '1'"
-          :value="readStringValue(field.field_key)"
-          class="flex h-9 w-full rounded-md border border-[var(--jl-border)] bg-[var(--jl-card)] px-3 text-sm font-mono tabular-nums text-[var(--jl-text)]"
-          @input="updateField(field.field_key, ($event.target as HTMLInputElement).value)"
+          :model-value="readStringValue(field.field_key)"
+          class="font-mono tabular-nums"
+          @update:model-value="updateField(field.field_key, $event)"
         />
 
         <UiInput
